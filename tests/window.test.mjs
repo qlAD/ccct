@@ -11,7 +11,6 @@ async function loadWindowModule() {
     entryPoints: [fileURLToPath(new URL('../src/window.jsx', import.meta.url))],
     platform: 'node',
     format: 'esm',
-    jsx: 'automatic',
     bundle: true,
     write: false,
     loader: { '.css': 'empty' },
