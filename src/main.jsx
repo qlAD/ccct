@@ -68,6 +68,7 @@ import {
 import { Form, fields, queryFields } from './fields.jsx'
 import { Command, Operations } from './secondary.jsx'
 import { Preview, Tips, IconBtn, Issues } from './ui.jsx'
+import { WindowControls } from './window.jsx'
 import './styles.css'
 
 const icons = {
@@ -171,7 +172,7 @@ function Side({ scope, page, go, show, search, setSearch, searchBox, menu, close
     <>
       {menu && <div className="shade" onClick={close} />}
       <aside className={menu ? 'opened' : ''}>
-        <header className="brand">
+        <header className="brand" data-tauri-drag-region="">
           <img src="/mark.svg" alt="" />
           <div>
             <strong>Claude Code</strong>
@@ -251,7 +252,7 @@ function Top({ scope, navigate, disk, show, openMenu, error, apply, busy, scopes
     }
   }, [])
   return (
-    <header className="top">
+    <header className="top" data-tauri-drag-region="">
       <button className="mobileMenu iconBtn" aria-label="打开导航" onClick={openMenu}>
         <Menu size={20} />
       </button>
@@ -290,7 +291,7 @@ function Top({ scope, navigate, disk, show, openMenu, error, apply, busy, scopes
       <button className="filePath" title={disk.path} onClick={() => show({ type: 'location' })}>
         {hints[scope]}
       </button>
-      <div className="spacer" />
+      <div className="spacer" data-tauri-drag-region="" />
       <div className="buttons">
         <button className="btn plain" title="导入" onClick={() => show({ type: 'import' })}>
           <Download />
@@ -324,6 +325,7 @@ function Top({ scope, navigate, disk, show, openMenu, error, apply, busy, scopes
           {scope.startsWith('managed') ? '导出策略' : '应用配置'}
         </button>
       </div>
+      <WindowControls />
     </header>
   )
 }
@@ -829,7 +831,9 @@ request()
   })
   .catch((err) =>
     root.render(
-      <div className="empty">
+      <div className="empty errorScreen">
+        <div className="windowDrag" data-tauri-drag-region="" />
+        <WindowControls />
         <h2>无法读取配置工作区</h2>
         <p>{err.message}</p>
         <button className="btn" onClick={() => location.reload()}>
