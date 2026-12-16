@@ -1,0 +1,179 @@
+{
+  "templates": [
+    {
+      "id": "balanced",
+      "name": "均衡开发",
+      "description": "日常开发的稳妥起点：Sonnet 模型、较高推理强度、自动接受编辑，并默认拦截 .env 读取。",
+      "tags": [
+        "推荐",
+        "日常"
+      ],
+      "settings": {
+        "model": "sonnet",
+        "effortLevel": "high",
+        "autoCompactEnabled": true,
+        "showTurnDuration": true,
+        "permissions": {
+          "defaultMode": "acceptEdits",
+          "allow": [
+            "Bash(npm run *)",
+            "Bash(git status)",
+            "Bash(git diff *)"
+          ],
+          "deny": [
+            "Read(./.env)",
+            "Read(./.env.*)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "security",
+      "name": "安全加固",
+      "description": "开启 Bash 沙箱与工作目录读写边界，禁止绕过权限模式，拦截敏感文件与管道执行脚本。",
+      "tags": [
+        "安全",
+        "沙箱",
+        "推荐"
+      ],
+      "settings": {
+        "permissions": {
+          "defaultMode": "default",
+          "allow": [
+            "Bash(git status)",
+            "Bash(git diff *)"
+          ],
+          "ask": [
+            "Bash(git push *)"
+          ],
+          "deny": [
+            "Read(./.env)",
+            "Read(./.env.*)",
+            "Read(./secrets/**)",
+            "Read(~/.ssh/**)",
+            "Read(~/.aws/**)",
+            "Bash(curl * | sh)"
+          ],
+          "blockReadsOutsideWorkingDirectories": true,
+          "blockWritesOutsideWorkingDirectories": true,
+          "disableBypassPermissionsMode": "disable"
+        },
+        "sandbox": {
+          "enabled": true,
+          "autoAllowBashIfSandboxed": true,
+          "allowUnsandboxedCommands": false,
+          "network": {
+            "allowedDomains": [
+              "registry.npmjs.org",
+              "pypi.org"
+            ]
+          },
+          "filesystem": {
+            "denyRead": [
+              "~/.ssh",
+              "~/.aws"
+            ]
+          }
+        },
+        "cleanupPeriodDays": 14
+      }
+    },
+    {
+      "id": "efficient",
+      "name": "高效编码",
+      "description": "面向快速迭代：自动接受编辑，预批准常见包管理器、Git 与测试命令，开启检查点与快速模式。",
+      "tags": [
+        "效率",
+        "迭代"
+      ],
+      "settings": {
+        "model": "sonnet",
+        "effortLevel": "medium",
+        "fastMode": true,
+        "autoCompactEnabled": true,
+        "fileCheckpointingEnabled": true,
+        "spinnerTipsEnabled": false,
+        "permissions": {
+          "defaultMode": "acceptEdits",
+          "allow": [
+            "Bash(npm run *)",
+            "Bash(pnpm *)",
+            "Bash(yarn *)",
+            "Bash(git add *)",
+            "Bash(git commit *)",
+            "Bash(git diff *)",
+            "Bash(git status)",
+            "Bash(pytest *)",
+            "Bash(python -m pytest *)"
+          ],
+          "deny": [
+            "Read(./.env)",
+            "Read(./.env.*)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "team",
+      "name": "团队协作",
+      "description": "适合提交到仓库 .claude/settings.json：共享权限规则、保存后自动 Prettier 格式化与团队公告。",
+      "tags": [
+        "团队",
+        "项目"
+      ],
+      "settings": {
+        "permissions": {
+          "allow": [
+            "Bash(npm run lint)",
+            "Bash(npm run test *)"
+          ],
+          "deny": [
+            "Read(./.env)",
+            "Read(./.env.*)"
+          ]
+        },
+        "hooks": {
+          "PostToolUse": [
+            {
+              "matcher": "Edit|Write",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "jq -r '.tool_input.file_path' | xargs -r npx prettier --write",
+                  "timeout": 60,
+                  "statusMessage": "格式化代码"
+                }
+              ]
+            }
+          ]
+        },
+        "companyAnnouncements": [
+          "本仓库使用团队共享配置：提交前请运行 npm test。"
+        ],
+        "enableAllProjectMcpServers": false,
+        "includeGitInstructions": true
+      }
+    },
+    {
+      "id": "minimal",
+      "name": "极简省流",
+      "description": "降低 token 消耗与界面噪音：Haiku 模型、低推理强度、Concise 输出风格，关闭思考、提示与回执摘要。",
+      "tags": [
+        "省流",
+        "轻量"
+      ],
+      "settings": {
+        "model": "haiku",
+        "effortLevel": "low",
+        "alwaysThinkingEnabled": false,
+        "outputStyle": "Concise",
+        "maxProseWidth": 100,
+        "spinnerTipsEnabled": false,
+        "promptSuggestionEnabled": false,
+        "emojiCompletionEnabled": false,
+        "awaySummaryEnabled": false,
+        "includeGitInstructions": false
+      }
+    }
+  ]
+}

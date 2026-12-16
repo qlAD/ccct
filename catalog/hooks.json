@@ -1,0 +1,739 @@
+{
+ "meta": {
+  "count": 35,
+  "generatedAt": "2026-12-16T00:53:04.457Z",
+  "docsSha256": "946295cc59fd850f3e8113381f0174e06e9904fc9d674e3c89dd0421e2d10fd1"
+ },
+ "groups": [
+  {
+   "id": "session",
+   "label": "会话生命周期"
+  },
+  {
+   "id": "turn",
+   "label": "对话轮次"
+  },
+  {
+   "id": "tool",
+   "label": "工具调用"
+  },
+  {
+   "id": "agents",
+   "label": "子代理、任务与压缩"
+  },
+  {
+   "id": "system",
+   "label": "配置、环境与通知"
+  }
+ ],
+ "handlerTypes": [
+  {
+   "id": "command",
+   "label": "Shell 命令",
+   "hint": "运行命令，从 stdin 读取 JSON；通过退出码和 stdout 交流结果。"
+  },
+  {
+   "id": "http",
+   "label": "HTTP 端点",
+   "hint": "把事件 JSON POST 到 URL，用响应体返回结果。"
+  },
+  {
+   "id": "mcp_tool",
+   "label": "MCP 工具",
+   "hint": "调用已配置 MCP 服务器上的工具。"
+  },
+  {
+   "id": "prompt",
+   "label": "LLM 提示",
+   "hint": "单轮模型判定，返回 { ok, reason } JSON。"
+  },
+  {
+   "id": "agent",
+   "label": "子代理验证",
+   "hint": "启动可调用工具的验证子代理（实验性）。"
+  }
+ ],
+ "events": [
+  {
+   "name": "SessionStart",
+   "group": "session",
+   "summary": "Runs when Claude Code starts a new session or resumes an existing session. Useful for loading development context like existing issues or recent changes to your codebase, or setting up environment variables.",
+   "description": "Runs when Claude Code starts a new session or resumes an existing session. Useful for loading development context like existing issues or recent changes to your codebase, or setting up environment variables.",
+   "matcherSupported": true,
+   "matcherFilters": "how the session started",
+   "matcherExamples": "startup, resume, clear, compact, fork",
+   "matcherValues": [
+    "startup",
+    "resume",
+    "clear",
+    "compact",
+    "fork"
+   ],
+   "handlerTypes": [
+    "command",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#sessionstart"
+  },
+  {
+   "name": "Setup",
+   "group": "session",
+   "summary": "Fires when you launch Claude Code with --init-only, or with --init or --maintenance in non-interactive mode with the -p flag. Use it for one-time dependency installation or scheduled cleanup that you trigger explicitly from CI or scripts. For per-session initialization, use…",
+   "description": "Fires when you launch Claude Code with --init-only, or with --init or --maintenance in non-interactive mode with the -p flag. Use it for one-time dependency installation or scheduled cleanup that you trigger explicitly from CI or scripts. For per-session initialization, use SessionStart instead.",
+   "matcherSupported": true,
+   "matcherFilters": "which CLI flag triggered setup",
+   "matcherExamples": "init, maintenance",
+   "matcherValues": [
+    "init",
+    "maintenance"
+   ],
+   "handlerTypes": [
+    "command"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#setup"
+  },
+  {
+   "name": "InstructionsLoaded",
+   "group": "session",
+   "summary": "Fires when a CLAUDE.md or .claude/rules/*.md file is loaded into context. This event fires at session start for eagerly loaded files and again later when files are lazily loaded, for example when Claude accesses a subdirectory that contains a nested CLAUDE.md or when…",
+   "description": "Fires when a CLAUDE.md or .claude/rules/*.md file is loaded into context. This event fires at session start for eagerly loaded files and again later when files are lazily loaded, for example when Claude accesses a subdirectory that contains a nested CLAUDE.md or when conditional rules with paths: frontmatter match. The hook doesn't support blocking or decision control. It runs asynchronously for observability purposes.",
+   "matcherSupported": true,
+   "matcherFilters": "load reason",
+   "matcherExamples": "session_start, nested_traversal, path_glob_match, include, compact",
+   "matcherValues": [
+    "session_start",
+    "nested_traversal",
+    "path_glob_match",
+    "include",
+    "compact"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#instructionsloaded"
+  },
+  {
+   "name": "UserPromptSubmit",
+   "group": "turn",
+   "summary": "Runs when a prompt is submitted, before Claude processes it. This allows you",
+   "description": "Runs when a prompt is submitted, before Claude processes it. This allows you",
+   "matcherSupported": false,
+   "matcherFilters": null,
+   "matcherExamples": null,
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#userpromptsubmit"
+  },
+  {
+   "name": "UserPromptExpansion",
+   "group": "turn",
+   "summary": "Runs when a user-typed command expands into a prompt before reaching Claude. Use this to block specific commands from direct invocation, inject context for a particular skill, or log which commands users invoke. For example, a hook matching deploy can block /deploy unless an…",
+   "description": "Runs when a user-typed command expands into a prompt before reaching Claude. Use this to block specific commands from direct invocation, inject context for a particular skill, or log which commands users invoke. For example, a hook matching deploy can block /deploy unless an approval file is present, or a hook matching a review skill can append the team's review checklist as additionalContext.",
+   "matcherSupported": true,
+   "matcherFilters": "command name",
+   "matcherExamples": "your skill or command names",
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#userpromptexpansion"
+  },
+  {
+   "name": "PreSkillShellCommand",
+   "group": "turn",
+   "summary": "Runs before an injected command, a shell command that runs while a skill or a command such as /security-review loads. PreToolUse hooks don't fire for injected commands. To log or block them with a script you already run on PreToolUse, add the script to this event too. In a…",
+   "description": "Runs before an injected command, a shell command that runs while a skill or a command such as /security-review loads. PreToolUse hooks don't fire for injected commands. To log or block them with a script you already run on PreToolUse, add the script to this event too. In a skill's file, injected commands appear as ` !<command> or in a ``! block.",
+   "matcherSupported": true,
+   "matcherFilters": "tool that runs the command",
+   "matcherExamples": "Bash, PowerShell",
+   "matcherValues": [
+    "Bash",
+    "PowerShell"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#preskillshellcommand"
+  },
+  {
+   "name": "MessageDisplay",
+   "group": "turn",
+   "summary": "Runs while an assistant message streams to the screen. Claude Code displays the message in increments: each time a batch of newly completed lines is ready to render, the hook runs once with those lines and Claude Code renders the hook's replacement text in their place. A long…",
+   "description": "Runs while an assistant message streams to the screen. Claude Code displays the message in increments: each time a batch of newly completed lines is ready to render, the hook runs once with those lines and Claude Code renders the hook's replacement text in their place. A long message produces several calls; a short message may produce only one.",
+   "matcherSupported": false,
+   "matcherFilters": null,
+   "matcherExamples": null,
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#messagedisplay"
+  },
+  {
+   "name": "PreToolUse",
+   "group": "tool",
+   "summary": "Runs after Claude creates tool parameters and before processing the tool call. Matches on tool names other than EndConversation: built-in tools such as Bash, PowerShell, Edit, Write, Read, Glob, Grep, Agent, Workflow, WebFetch, WebSearch, AskUserQuestion, and ExitPlanMode,…",
+   "description": "Runs after Claude creates tool parameters and before processing the tool call. Matches on tool names other than EndConversation: built-in tools such as Bash, PowerShell, Edit, Write, Read, Glob, Grep, Agent, Workflow, WebFetch, WebSearch, AskUserQuestion, and ExitPlanMode, and any MCP tool names.",
+   "matcherSupported": true,
+   "matcherFilters": "tool name",
+   "matcherExamples": "Bash, Edit|Write, mcp__.*",
+   "matcherValues": [
+    "Bash",
+    "mcp__.*"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#pretooluse"
+  },
+  {
+   "name": "PermissionRequest",
+   "group": "tool",
+   "summary": "Runs when Claude Code is about to ask you for permission to use a tool. For a call that reaches a --permission-prompt-tool or the Agent SDK's canUseTool callback, the hooks run alongside your host, and whichever decides first applies.",
+   "description": "Runs when Claude Code is about to ask you for permission to use a tool. For a call that reaches a --permission-prompt-tool or the Agent SDK's canUseTool callback, the hooks run alongside your host, and whichever decides first applies.",
+   "matcherSupported": true,
+   "matcherFilters": "tool name",
+   "matcherExamples": "Bash, Edit|Write, mcp__.*",
+   "matcherValues": [
+    "Bash",
+    "mcp__.*"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#permissionrequest"
+  },
+  {
+   "name": "PostToolUse",
+   "group": "tool",
+   "summary": "Runs immediately after a tool completes successfully. In the main conversation, PostToolUse hooks from managed settings also run after some failed calls, so write them to handle both.",
+   "description": "Runs immediately after a tool completes successfully. In the main conversation, PostToolUse hooks from managed settings also run after some failed calls, so write them to handle both.",
+   "matcherSupported": true,
+   "matcherFilters": "tool name",
+   "matcherExamples": "Bash, Edit|Write, mcp__.*",
+   "matcherValues": [
+    "Bash",
+    "mcp__.*"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#posttooluse"
+  },
+  {
+   "name": "PostToolUseFailure",
+   "group": "tool",
+   "summary": "Runs when a tool that started executing fails: the tool threw an error, or an MCP tool returned an error result. Use this to log failures, send alerts, or provide corrective feedback to Claude.",
+   "description": "Runs when a tool that started executing fails: the tool threw an error, or an MCP tool returned an error result. Use this to log failures, send alerts, or provide corrective feedback to Claude.",
+   "matcherSupported": true,
+   "matcherFilters": "tool name",
+   "matcherExamples": "Bash, Edit|Write, mcp__.*",
+   "matcherValues": [
+    "Bash",
+    "mcp__.*"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#posttoolusefailure"
+  },
+  {
+   "name": "PostToolBatch",
+   "group": "tool",
+   "summary": "Runs once after every tool call in a batch has resolved, before Claude Code sends the next request to the model. PostToolUse fires once per tool, which means it fires concurrently when Claude makes parallel tool calls. PostToolBatch fires exactly once with the full batch, so…",
+   "description": "Runs once after every tool call in a batch has resolved, before Claude Code sends the next request to the model. PostToolUse fires once per tool, which means it fires concurrently when Claude makes parallel tool calls. PostToolBatch fires exactly once with the full batch, so it is the right place to inject context that depends on the set of tools that ran rather than on any single tool. There is no matcher for this event.",
+   "matcherSupported": false,
+   "matcherFilters": null,
+   "matcherExamples": null,
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#posttoolbatch"
+  },
+  {
+   "name": "PermissionDenied",
+   "group": "tool",
+   "summary": "Runs when the auto mode classifier denies a tool call. That includes a denial with no verdict because a safety check separate from auto mode refused the classifier's own request or the classifier's response didn't parse. Use PermissionDenied to log denials, adjust…",
+   "description": "Runs when the auto mode classifier denies a tool call. That includes a denial with no verdict because a safety check separate from auto mode refused the classifier's own request or the classifier's response didn't parse. Use PermissionDenied to log denials, adjust configuration, or tell the model it may retry the tool call.",
+   "matcherSupported": true,
+   "matcherFilters": "tool name",
+   "matcherExamples": "Bash, Edit|Write, mcp__.*",
+   "matcherValues": [
+    "Bash",
+    "mcp__.*"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#permissiondenied"
+  },
+  {
+   "name": "Notification",
+   "group": "system",
+   "summary": "Runs when Claude Code sends notifications. Matches on notification type. Omit the matcher to run hooks for all notification types.",
+   "description": "Runs when Claude Code sends notifications. Matches on notification type. Omit the matcher to run hooks for all notification types.",
+   "matcherSupported": true,
+   "matcherFilters": "notification type",
+   "matcherExamples": "permission_prompt, idle_prompt, auth_success, auth_storage_failure, elicitation_dialog, elicitation_url_dialog, elicitation_complete, elicitation_response, agent_needs_input, agent_completed, quota_auto_resume_fired, quota_auto_resume_stale, quota_auto_resume_disabled, plugin_notification",
+   "matcherValues": [
+    "permission_prompt",
+    "idle_prompt",
+    "auth_success",
+    "auth_storage_failure",
+    "elicitation_dialog",
+    "elicitation_url_dialog",
+    "elicitation_complete",
+    "elicitation_response",
+    "agent_needs_input",
+    "agent_completed",
+    "quota_auto_resume_fired",
+    "quota_auto_resume_stale",
+    "quota_auto_resume_disabled",
+    "plugin_notification"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#notification"
+  },
+  {
+   "name": "SubagentStart",
+   "group": "agents",
+   "summary": "Runs when Claude spawns a subagent with the Agent tool, when Claude resumes a subagent, and each time an in-process agent team teammate handles a new message. Supports matchers to filter by agent type name. For built-in agents, this is the agent name like general-purpose,…",
+   "description": "Runs when Claude spawns a subagent with the Agent tool, when Claude resumes a subagent, and each time an in-process agent team teammate handles a new message. Supports matchers to filter by agent type name. For built-in agents, this is the agent name like general-purpose, Explore, or Plan. For custom subagents, this is the name field from the agent's frontmatter, not the filename.",
+   "matcherSupported": true,
+   "matcherFilters": "agent type",
+   "matcherExamples": "general-purpose, Explore, Plan, custom agent names, or plugin-scoped names like ^my-plugin:reviewer$",
+   "matcherValues": [
+    "general-purpose",
+    "Explore",
+    "Plan"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#subagentstart"
+  },
+  {
+   "name": "SubagentStop",
+   "group": "agents",
+   "summary": "Runs when a Claude Code subagent has finished responding. Matches on agent type, same values as SubagentStart.",
+   "description": "Runs when a Claude Code subagent has finished responding. Matches on agent type, same values as SubagentStart.",
+   "matcherSupported": true,
+   "matcherFilters": "agent type",
+   "matcherExamples": "general-purpose, Explore, Plan, custom agent names, or plugin-scoped names like ^my-plugin:reviewer$",
+   "matcherValues": [
+    "general-purpose",
+    "Explore",
+    "Plan"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#subagentstop"
+  },
+  {
+   "name": "TaskCreated",
+   "group": "agents",
+   "summary": "Runs when a task is being created via the TaskCreate tool. Use this to enforce naming conventions, require task descriptions, or prevent certain tasks from being created. In a session without the Task tools, this event doesn't fire.",
+   "description": "Runs when a task is being created via the TaskCreate tool. Use this to enforce naming conventions, require task descriptions, or prevent certain tasks from being created. In a session without the Task tools, this event doesn't fire.",
+   "matcherSupported": false,
+   "matcherFilters": null,
+   "matcherExamples": null,
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#taskcreated"
+  },
+  {
+   "name": "TaskCompleted",
+   "group": "agents",
+   "summary": "Runs when a task is being marked as completed. This fires in two situations: when any agent explicitly marks a task as completed through the TaskUpdate tool, or when an agent team teammate finishes its turn with in-progress tasks. Use this to enforce completion criteria like…",
+   "description": "Runs when a task is being marked as completed. This fires in two situations: when any agent explicitly marks a task as completed through the TaskUpdate tool, or when an agent team teammate finishes its turn with in-progress tasks. Use this to enforce completion criteria like passing tests or lint checks before a task can close.",
+   "matcherSupported": false,
+   "matcherFilters": null,
+   "matcherExamples": null,
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#taskcompleted"
+  },
+  {
+   "name": "Stop",
+   "group": "turn",
+   "summary": "Runs when the main Claude Code agent has finished responding. Does not run if",
+   "description": "Runs when the main Claude Code agent has finished responding. Does not run if",
+   "matcherSupported": false,
+   "matcherFilters": null,
+   "matcherExamples": null,
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#stop"
+  },
+  {
+   "name": "StopFailure",
+   "group": "turn",
+   "summary": "Runs instead of Stop when the turn ends due to an API error. Claude Code ignores the hook's output and exit code, apart from terminalSequence. Use this to log failures, send alerts, or take recovery actions.",
+   "description": "Runs instead of Stop when the turn ends due to an API error. Claude Code ignores the hook's output and exit code, apart from terminalSequence. Use this to log failures, send alerts, or take recovery actions.",
+   "matcherSupported": true,
+   "matcherFilters": "error type",
+   "matcherExamples": "rate_limit, authentication_failed, oauth_org_not_allowed, account_on_hold, billing_error, invalid_request, model_not_found, server_error, max_output_tokens, cloud_credential_error, unknown",
+   "matcherValues": [
+    "rate_limit",
+    "authentication_failed",
+    "oauth_org_not_allowed",
+    "account_on_hold",
+    "billing_error",
+    "invalid_request",
+    "model_not_found",
+    "server_error",
+    "max_output_tokens",
+    "cloud_credential_error",
+    "unknown"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#stopfailure"
+  },
+  {
+   "name": "Interrupt",
+   "group": "turn",
+   "summary": "Runs when an interrupt ends Claude's turn in the main conversation, such as when you press Esc. Use it to log an interrupted turn or clean up after one. Apart from terminalSequence, Claude Code ignores the hook's output and exit code.",
+   "description": "Runs when an interrupt ends Claude's turn in the main conversation, such as when you press Esc. Use it to log an interrupted turn or clean up after one. Apart from terminalSequence, Claude Code ignores the hook's output and exit code.",
+   "matcherSupported": true,
+   "matcherFilters": "interrupt source",
+   "matcherExamples": "user, session, system",
+   "matcherValues": [
+    "user",
+    "session",
+    "system"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#interrupt"
+  },
+  {
+   "name": "TeammateIdle",
+   "group": "agents",
+   "summary": "Runs when an agent team teammate is about to go idle after finishing its turn. Use this to enforce quality gates before a teammate stops working, such as requiring passing lint checks or verifying that output files exist.",
+   "description": "Runs when an agent team teammate is about to go idle after finishing its turn. Use this to enforce quality gates before a teammate stops working, such as requiring passing lint checks or verifying that output files exist.",
+   "matcherSupported": false,
+   "matcherFilters": null,
+   "matcherExamples": null,
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool",
+    "prompt",
+    "agent"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#teammateidle"
+  },
+  {
+   "name": "ConfigChange",
+   "group": "system",
+   "summary": "Runs when a configuration file changes during a session. Use this to audit settings changes or block the reload that follows.",
+   "description": "Runs when a configuration file changes during a session. Use this to audit settings changes or block the reload that follows.",
+   "matcherSupported": true,
+   "matcherFilters": "configuration source",
+   "matcherExamples": "user_settings, project_settings, local_settings, policy_settings, skills",
+   "matcherValues": [
+    "user_settings",
+    "project_settings",
+    "local_settings",
+    "policy_settings",
+    "skills"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#configchange"
+  },
+  {
+   "name": "CwdChanged",
+   "group": "system",
+   "summary": "Runs when a shell command in the main conversation changes the working directory, for example when Claude executes a cd command. Use this to react to directory changes: reload environment variables, activate project-specific toolchains, or run setup scripts automatically.…",
+   "description": "Runs when a shell command in the main conversation changes the working directory, for example when Claude executes a cd command. Use this to react to directory changes: reload environment variables, activate project-specific toolchains, or run setup scripts automatically. Pairs with FileChanged for tools like direnv that manage per-directory environment.",
+   "matcherSupported": false,
+   "matcherFilters": null,
+   "matcherExamples": null,
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#cwdchanged"
+  },
+  {
+   "name": "DirectoryAdded",
+   "group": "system",
+   "summary": "Runs after you add a working directory mid-session with the /add-dir command, or after an SDK client adds one with the register_repo_root control request. Use this to prepare a newly added repository, for example by installing its dependencies.",
+   "description": "Runs after you add a working directory mid-session with the /add-dir command, or after an SDK client adds one with the register_repo_root control request. Use this to prepare a newly added repository, for example by installing its dependencies.",
+   "matcherSupported": true,
+   "matcherFilters": "how the directory was added",
+   "matcherExamples": "slash_command, register_repo_root",
+   "matcherValues": [
+    "slash_command",
+    "register_repo_root"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#directoryadded"
+  },
+  {
+   "name": "FileChanged",
+   "group": "system",
+   "summary": "Runs when a watched file changes on disk. Claude Code detects changes with a filesystem watcher, not by inspecting tool calls, so it runs the hook no matter what changed the file: an Edit or Write tool call, a script Claude runs with Bash, or a process outside Claude Code…",
+   "description": "Runs when a watched file changes on disk. Claude Code detects changes with a filesystem watcher, not by inspecting tool calls, so it runs the hook no matter what changed the file: an Edit or Write tool call, a script Claude runs with Bash, or a process outside Claude Code entirely. A common use is reloading environment variables when project configuration files change.",
+   "matcherSupported": true,
+   "matcherFilters": "literal filenames to watch (see FileChanged)",
+   "matcherExamples": ".envrc|.env",
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#filechanged"
+  },
+  {
+   "name": "WorktreeCreate",
+   "group": "agents",
+   "summary": "Runs when Claude Code creates a worktree in cases such as these:",
+   "description": "Runs when Claude Code creates a worktree in cases such as these:",
+   "matcherSupported": false,
+   "matcherFilters": null,
+   "matcherExamples": null,
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#worktreecreate"
+  },
+  {
+   "name": "WorktreeRemove",
+   "group": "agents",
+   "summary": "Runs when Claude Code cleans up a worktree that your WorktreeCreate hook created. The event fires when:",
+   "description": "Runs when Claude Code cleans up a worktree that your WorktreeCreate hook created. The event fires when:",
+   "matcherSupported": false,
+   "matcherFilters": null,
+   "matcherExamples": null,
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#worktreeremove"
+  },
+  {
+   "name": "PreCompact",
+   "group": "agents",
+   "summary": "Runs before Claude Code is about to run a compact operation.",
+   "description": "Runs before Claude Code is about to run a compact operation.",
+   "matcherSupported": true,
+   "matcherFilters": "what triggered compaction",
+   "matcherExamples": "manual, auto",
+   "matcherValues": [
+    "manual",
+    "auto"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#precompact"
+  },
+  {
+   "name": "PostCompact",
+   "group": "agents",
+   "summary": "Runs after Claude Code completes a compact operation. Use this event to react to the new compacted state, for example to log the generated summary or update external state. Claude Code discards a PostCompact hook's systemMessage and continue fields.",
+   "description": "Runs after Claude Code completes a compact operation. Use this event to react to the new compacted state, for example to log the generated summary or update external state. Claude Code discards a PostCompact hook's systemMessage and continue fields.",
+   "matcherSupported": true,
+   "matcherFilters": "what triggered compaction",
+   "matcherExamples": "manual, auto",
+   "matcherValues": [
+    "manual",
+    "auto"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#postcompact"
+  },
+  {
+   "name": "PreModelSwitch",
+   "group": "system",
+   "summary": "Runs before Claude Code applies a model switch that you or a client requested. Use it to block a switch, require confirmation, or show what the switch will cost before it happens.",
+   "description": "Runs before Claude Code applies a model switch that you or a client requested. Use it to block a switch, require confirmation, or show what the switch will cost before it happens.",
+   "matcherSupported": true,
+   "matcherFilters": "canonical name of the model the session switches to, as described under PreModelSwitch",
+   "matcherExamples": "claude-opus-5, claude-opus-4-6|claude-opus-5, .*opus.*",
+   "matcherValues": [
+    "claude-opus-5",
+    ".*opus.*"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#premodelswitch"
+  },
+  {
+   "name": "PostModelSwitch",
+   "group": "system",
+   "summary": "Runs after the session's model changes. Use it to give Claude model-specific guidance without editing every CLAUDE.md, for example an organization-wide instruction that applies on certain models.",
+   "description": "Runs after the session's model changes. Use it to give Claude model-specific guidance without editing every CLAUDE.md, for example an organization-wide instruction that applies on certain models.",
+   "matcherSupported": true,
+   "matcherFilters": "canonical name of the model the session switches to, as described under PreModelSwitch",
+   "matcherExamples": "claude-opus-5, claude-opus-4-6|claude-opus-5, .*opus.*",
+   "matcherValues": [
+    "claude-opus-5",
+    ".*opus.*"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#postmodelswitch"
+  },
+  {
+   "name": "SessionEnd",
+   "group": "session",
+   "summary": "Runs when a Claude Code session ends. Useful for cleanup tasks, logging session",
+   "description": "Runs when a Claude Code session ends. Useful for cleanup tasks, logging session",
+   "matcherSupported": true,
+   "matcherFilters": "why the session ended",
+   "matcherExamples": "clear, resume, logout, prompt_input_exit, other",
+   "matcherValues": [
+    "clear",
+    "resume",
+    "logout",
+    "prompt_input_exit",
+    "other"
+   ],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#sessionend"
+  },
+  {
+   "name": "Elicitation",
+   "group": "system",
+   "summary": "Runs when an MCP server requests user input mid-task. By default, Claude Code shows an interactive dialog for the user to respond. Hooks can intercept this request and respond programmatically, skipping the dialog entirely.",
+   "description": "Runs when an MCP server requests user input mid-task. By default, Claude Code shows an interactive dialog for the user to respond. Hooks can intercept this request and respond programmatically, skipping the dialog entirely.",
+   "matcherSupported": true,
+   "matcherFilters": "MCP server name",
+   "matcherExamples": "your configured MCP server names",
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#elicitation"
+  },
+  {
+   "name": "ElicitationResult",
+   "group": "system",
+   "summary": "Runs after a user responds to an MCP elicitation. Hooks can observe, modify, or block the response before it is sent back to the MCP server.",
+   "description": "Runs after a user responds to an MCP elicitation. Hooks can observe, modify, or block the response before it is sent back to the MCP server.",
+   "matcherSupported": true,
+   "matcherFilters": "MCP server name",
+   "matcherExamples": "your configured MCP server names",
+   "matcherValues": [],
+   "handlerTypes": [
+    "command",
+    "http",
+    "mcp_tool"
+   ],
+   "docUrl": "https://code.claude.com/docs/en/hooks#elicitationresult"
+  }
+ ]
+}

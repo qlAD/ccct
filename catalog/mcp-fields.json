@@ -1,0 +1,168 @@
+{
+ "docsUrl": "https://code.claude.com/docs/en/mcp",
+ "namePattern": "^[A-Za-z0-9_-]+$",
+ "scopes": [
+  {
+   "id": "project",
+   "label": "项目共享",
+   "fileLabel": ".mcp.json",
+   "description": "随仓库提交，团队共享；首次使用需要在 Claude Code 中批准。",
+   "precedence": 2
+  },
+  {
+   "id": "user",
+   "label": "用户全局",
+   "fileLabel": "~/.claude.json · mcpServers",
+   "description": "仅自己可见，在所有项目中生效。",
+   "precedence": 3
+  },
+  {
+   "id": "local",
+   "label": "项目本地",
+   "fileLabel": "~/.claude.json · projects[项目].mcpServers",
+   "description": "仅当前项目可见，存储在用户目录的全局配置中。",
+   "precedence": 1
+  }
+ ],
+ "transports": [
+  {
+   "id": "stdio",
+   "label": "本地进程 (stdio)",
+   "description": "在本机启动子进程，通过标准输入输出通信。",
+   "fields": [
+    {
+     "name": "command",
+     "label": "可执行命令",
+     "control": "command",
+     "required": true,
+     "placeholder": "npx"
+    },
+    {
+     "name": "args",
+     "label": "参数列表",
+     "control": "list",
+     "itemType": "string",
+     "placeholder": "每行一个参数，例如 -y\\nairtable-mcp-server"
+    },
+    {
+     "name": "env",
+     "label": "环境变量",
+     "control": "map",
+     "placeholder": "KEY=value 或每行一条"
+    }
+   ]
+  },
+  {
+   "id": "http",
+   "label": "远程 HTTP",
+   "description": "现代远程 MCP 传输，支持 OAuth 与请求头。",
+   "fields": [
+    {
+     "name": "url",
+     "label": "服务器 URL",
+     "control": "url",
+     "required": true,
+     "placeholder": "https://mcp.example.com/mcp"
+    }
+   ],
+   "common": [
+    "headers",
+    "headersHelper",
+    "oauth",
+    "timeout",
+    "alwaysLoad"
+   ]
+  },
+  {
+   "id": "sse",
+   "label": "远程 SSE",
+   "description": "旧版 Server-Sent Events 传输，仍受支持。",
+   "fields": [
+    {
+     "name": "url",
+     "label": "服务器 URL",
+     "control": "url",
+     "required": true,
+     "placeholder": "https://api.example.com/sse"
+    }
+   ],
+   "common": [
+    "headers",
+    "headersHelper",
+    "oauth",
+    "timeout",
+    "alwaysLoad"
+   ]
+  },
+  {
+   "id": "ws",
+   "label": "WebSocket",
+   "description": "持久双向连接；认证仅支持请求头，不支持 OAuth。",
+   "fields": [
+    {
+     "name": "url",
+     "label": "WebSocket URL",
+     "control": "url",
+     "required": true,
+     "placeholder": "wss://mcp.example.com/socket"
+    }
+   ],
+   "common": [
+    "headers",
+    "headersHelper",
+    "timeout",
+    "alwaysLoad"
+   ]
+  }
+ ],
+ "commonFields": {
+  "headers": {
+   "label": "HTTP 请求头",
+   "control": "map",
+   "placeholder": "Authorization=Bearer ${TOKEN}"
+  },
+  "headersHelper": {
+   "label": "动态请求头命令",
+   "control": "command",
+   "placeholder": "/opt/bin/get-mcp-auth-headers.sh"
+  },
+  "timeout": {
+   "label": "工具执行超时（毫秒，≥ 1000）",
+   "control": "number",
+   "integer": true,
+   "minimum": 1000,
+   "placeholder": "600000"
+  },
+  "alwaysLoad": {
+   "label": "始终加载该服务器的工具（跳过工具搜索延迟）",
+   "control": "toggle"
+  }
+ },
+ "oauthFields": [
+  {
+   "name": "clientId",
+   "label": "OAuth Client ID",
+   "control": "text"
+  },
+  {
+   "name": "callbackPort",
+   "label": "回调端口",
+   "control": "number",
+   "integer": true,
+   "minimum": 1,
+   "maximum": 65535
+  },
+  {
+   "name": "authServerMetadataUrl",
+   "label": "授权服务器元数据 URL（https）",
+   "control": "url",
+   "placeholder": "https://auth.example.com/.well-known/openid-configuration"
+  },
+  {
+   "name": "scopes",
+   "label": "限定 Scopes（空格分隔）",
+   "control": "text",
+   "placeholder": "channels:read chat:write"
+  }
+ ]
+}
