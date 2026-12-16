@@ -1,22 +1,37 @@
 //! 系统托盘与窗口关闭策略。
 
+use crate::models::CloseBehavior;
+use crate::state::AppState;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     App, AppHandle, Manager, Runtime, WindowEvent,
 };
+use tauri_plugin_dialog::{
+    DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult,
+};
 
 pub const MENU_SHOW: &str = "tray-show";
+pub const MENU_CLOSE_BEHAVIOR: &str = "tray-close-behavior";
 pub const MENU_QUIT: &str = "tray-quit";
+
+const DIALOG_TITLE: &str = "关闭按钮行为";
+const DIALOG_LABEL_TRAY: &str = "最小化到托盘";
+const DIALOG_LABEL_QUIT: &str = "退出应用";
+const DIALOG_LABEL_CANCEL: &str = "取消";
+const DIALOG_MESSAGE: &str = "关闭主窗口时希望执行哪种操作？\n\n最小化到托盘：应用继续在后台运行，可从托盘图标恢复窗口。\n退出应用：结束 CCCT 进程。\n\n此选择会被记住，可在托盘菜单的「关闭按钮行为…」中随时更改。";
 
 static TRAY_ACTIVE: AtomicBool = AtomicBool::new(false);
 static QUITTING: AtomicBool = AtomicBool::new(false);
+static CLOSE_DIALOG_OPEN: AtomicBool = AtomicBool::new(false);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CloseAction {
-    HideToTray,
+pub enum CloseOutcome {
     AllowClose,
+    Prompt,
+    HideToTray,
+    Quit,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,14 +43,32 @@ pub enum ClickAction {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuAction {
     Show,
+    ConfigureCloseBehavior,
     Quit,
 }
 
-pub fn close_action(tray_active: bool, quitting: bool) -> CloseAction {
-    if tray_active && !quitting {
-        CloseAction::HideToTray
+pub fn close_outcome(
+    tray_active: bool,
+    quitting: bool,
+    behavior: Option<CloseBehavior>,
+) -> CloseOutcome {
+    if !tray_active || quitting {
+        return CloseOutcome::AllowClose;
+    }
+    match behavior {
+        None => CloseOutcome::Prompt,
+        Some(CloseBehavior::MinimizeToTray) => CloseOutcome::HideToTray,
+        Some(CloseBehavior::Quit) => CloseOutcome::Quit,
+    }
+}
+
+pub fn choice_from_label(label: &str) -> Option<CloseBehavior> {
+    if label == DIALOG_LABEL_TRAY {
+        Some(CloseBehavior::MinimizeToTray)
+    } else if label == DIALOG_LABEL_QUIT {
+        Some(CloseBehavior::Quit)
     } else {
-        CloseAction::AllowClose
+        None
     }
 }
 
@@ -50,6 +83,7 @@ pub fn click_action(visible: bool, minimized: bool, focused: bool) -> ClickActio
 pub fn menu_action(id: &str) -> Option<MenuAction> {
     match id {
         MENU_SHOW => Some(MenuAction::Show),
+        MENU_CLOSE_BEHAVIOR => Some(MenuAction::ConfigureCloseBehavior),
         MENU_QUIT => Some(MenuAction::Quit),
         _ => None,
     }
@@ -74,10 +108,19 @@ pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), String> {
 
     let show = MenuItem::with_id(app, MENU_SHOW, "显示主窗口", true, None::<&str>)
         .map_err(|e| e.to_string())?;
+    let close_behavior = MenuItem::with_id(
+        app,
+        MENU_CLOSE_BEHAVIOR,
+        "关闭按钮行为…",
+        true,
+        None::<&str>,
+    )
+    .map_err(|e| e.to_string())?;
     let separator = PredefinedMenuItem::separator(app).map_err(|e| e.to_string())?;
     let quit = MenuItem::with_id(app, MENU_QUIT, "退出 CCCT", true, None::<&str>)
         .map_err(|e| e.to_string())?;
-    let menu = Menu::with_items(app, &[&show, &separator, &quit]).map_err(|e| e.to_string())?;
+    let menu = Menu::with_items(app, &[&show, &close_behavior, &separator, &quit])
+        .map_err(|e| e.to_string())?;
 
     let mut builder = TrayIconBuilder::with_id("ccct")
         .menu(&menu)
@@ -85,6 +128,7 @@ pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), String> {
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match menu_action(event.id().as_ref()) {
             Some(MenuAction::Show) => show_main_window(app),
+            Some(MenuAction::ConfigureCloseBehavior) => prompt_close_behavior(app, false),
             Some(MenuAction::Quit) => quit_from_tray(app),
             None => {}
         })
@@ -107,12 +151,27 @@ pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
 
     if let Some(window) = app.get_webview_window("main") {
+        let handle = app.handle().clone();
         let window_for_event = window.clone();
         window.on_window_event(move |event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
-                if close_action(is_tray_active(), is_quitting()) == CloseAction::HideToTray {
-                    api.prevent_close();
-                    let _ = window_for_event.hide();
+                let behavior = handle
+                    .try_state::<AppState>()
+                    .and_then(|state| state.close_behavior());
+                match close_outcome(is_tray_active(), is_quitting(), behavior) {
+                    CloseOutcome::AllowClose => {}
+                    CloseOutcome::Prompt => {
+                        api.prevent_close();
+                        prompt_close_behavior(&handle, true);
+                    }
+                    CloseOutcome::HideToTray => {
+                        api.prevent_close();
+                        let _ = window_for_event.hide();
+                    }
+                    CloseOutcome::Quit => {
+                        api.prevent_close();
+                        quit_from_tray(&handle);
+                    }
                 }
             }
         });
@@ -148,6 +207,59 @@ fn toggle_from_tray<R: Runtime>(app: &AppHandle<R>) {
 fn quit_from_tray<R: Runtime>(app: &AppHandle<R>) {
     QUITTING.store(true, Ordering::SeqCst);
     app.exit(0);
+}
+
+fn save_close_behavior<R: Runtime>(app: &AppHandle<R>, behavior: CloseBehavior) {
+    let Some(state) = app.try_state::<AppState>() else {
+        return;
+    };
+    if let Err(err) = state.set_close_behavior(behavior) {
+        eprintln!("CCCT: 保存关闭按钮行为失败：{}", err.message);
+    }
+}
+
+fn prompt_close_behavior<R: Runtime>(app: &AppHandle<R>, apply: bool) {
+    if CLOSE_DIALOG_OPEN
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        return;
+    }
+    let handle = app.clone();
+    let mut dialog = app
+        .dialog()
+        .message(DIALOG_MESSAGE)
+        .title(DIALOG_TITLE)
+        .kind(MessageDialogKind::Info)
+        .buttons(MessageDialogButtons::YesNoCancelCustom(
+            DIALOG_LABEL_TRAY.to_string(),
+            DIALOG_LABEL_QUIT.to_string(),
+            DIALOG_LABEL_CANCEL.to_string(),
+        ));
+    if let Some(window) = app.get_webview_window("main") {
+        dialog = dialog.parent(&window);
+    }
+    dialog.show_with_result(move |result| {
+        CLOSE_DIALOG_OPEN.store(false, Ordering::SeqCst);
+        let MessageDialogResult::Custom(label) = result else {
+            return;
+        };
+        let Some(behavior) = choice_from_label(&label) else {
+            return;
+        };
+        save_close_behavior(&handle, behavior);
+        if !apply {
+            return;
+        }
+        match behavior {
+            CloseBehavior::MinimizeToTray => {
+                if let Some(window) = handle.get_webview_window("main") {
+                    let _ = window.hide();
+                }
+            }
+            CloseBehavior::Quit => quit_from_tray(&handle),
+        }
+    });
 }
 
 #[cfg(target_os = "linux")]

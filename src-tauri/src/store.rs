@@ -46,9 +46,9 @@ pub fn read_device_settings(private_dir: &Path) -> DeviceSettings {
                 }
                 s
             }
-            Err(_) => DeviceSettings { version: 1, last_project: None },
+            Err(_) => DeviceSettings { version: 1, last_project: None, close_behavior: None },
         },
-        _ => DeviceSettings { version: 1, last_project: None },
+        _ => DeviceSettings { version: 1, last_project: None, close_behavior: None },
     }
 }
 

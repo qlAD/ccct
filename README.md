@@ -44,7 +44,7 @@ npm run build:renderer # 仅构建前端到 dist/
 
 项目目录选择优先级：`--project` > 上次在界面中选择的项目（`<home>/.ccct/device-settings.json` 的 `lastProject`，仍存在时）> 非根目录且非主目录的当前工作目录 > 用户主目录。运行中可点击顶栏文件路径打开「配置文件位置」弹窗，再点击「切换项目目录…」，或按 `Ctrl/⌘+Shift+O` 选择新的项目根目录；切换后状态与草稿会重新载入。
 
-应用常驻系统托盘：关闭主窗口会隐藏到托盘而不是退出，点击托盘图标（Windows/macOS）或托盘菜单的「显示主窗口」可恢复窗口，托盘菜单的「退出 CCCT」才会结束进程。Linux 托盘依赖 `libayatana-appindicator3` 运行库；若托盘创建失败，关闭窗口仍按原行为退出。应用单实例运行，再次启动会聚焦已有窗口（包括从托盘恢复）；窗口位置与尺寸由系统自动记忆。
+应用常驻系统托盘：首次关闭主窗口时会弹出对话框，让你选择「最小化到托盘」或「退出应用」，选择会被记住并写入 `<home>/.ccct/device-settings.json` 的 `closeBehavior`，之后按该方式处理关闭；可随时在托盘菜单的「关闭按钮行为…」中更改。最小化到托盘后，点击托盘图标（Windows/macOS）或托盘菜单的「显示主窗口」可恢复窗口，托盘菜单的「退出 CCCT」随时结束进程。Linux 托盘依赖 `libayatana-appindicator3` 运行库；若托盘创建失败，不弹出提示，关闭窗口仍按原行为退出。应用单实例运行，再次启动会聚焦已有窗口（包括从托盘恢复）；窗口位置与尺寸由系统自动记忆。
 
 ### 无 root / 缺少 WebKitGTK 开发包时的本地构建
 
@@ -96,7 +96,7 @@ npm run build
 ## 数据、安全与校验边界
 
 - **纯桌面 IPC**：页面只通过 Tauri 命令访问 Rust 后端；capabilities 仅开放 `core:default`、`dialog:default`、`opener:default`，CSP 限制脚本与连接来源。不监听本地端口，不上传配置、不调用模型、不执行导入的钩子或连接 MCP 服务；外部链接由 `open_external` 校验 `http/https/mailto` 后交给系统浏览器。
-- **SQLite 数据目录**：方案与备份保存在 `<home>/.ccct/ccct.db`（SQLite WAL，权限 `0600`），设备设置保存在 `<home>/.ccct/device-settings.json`（`lastProject`）。首次启动若数据库为空，会自动迁移旧版 `~/.ccct/profiles/*.json` 与 `~/.ccct/backups/*.json`（校验旧 SHA-256 checksum，损坏条目跳过；原文件保留不删）。JSON 编辑器显示原始值；预览与导出可隐藏环境变量、请求头和常见凭据，无法识别任意命令、Markdown 或文本中的所有密钥。分享前请自行复核。
+- **SQLite 数据目录**：方案与备份保存在 `<home>/.ccct/ccct.db`（SQLite WAL，权限 `0600`），设备设置保存在 `<home>/.ccct/device-settings.json`（`lastProject`、`closeBehavior`）。首次启动若数据库为空，会自动迁移旧版 `~/.ccct/profiles/*.json` 与 `~/.ccct/backups/*.json`（校验旧 SHA-256 checksum，损坏条目跳过；原文件保留不删）。JSON 编辑器显示原始值；预览与导出可隐藏环境变量、请求头和常见凭据，无法识别任意命令、Markdown 或文本中的所有密钥。分享前请自行复核。
 - **校验体系**：共用同一份 `data/` 目录与 `src/reference.json`。前端用 JS 模块做即时字段提示，Rust 后端移植同一套规则，在写入前和 Markdown 方案保存时强制校验；错误阻止写入，警告仅提示。目录元数据、项目自带 JSON Schema、权限规则、Hooks、环境变量、托管 MCP、CIDR、OIDC、路径与版本号等均有覆盖。
 - **文件安全与原子性**：拒绝直接读写符号链接形式的目录/目标文件与硬链接；严格 UTF-8 解码并保留 BOM 以便逐字节备份/恢复；写入前记录 revision，若磁盘被外部修改则拒绝（冲突返回 409）并在替换前再次核对；写入使用同目录临时文件 + `fsync` + `rename`，新文件权限 `0600`，保留已有权限；一般文件/读取上限为 2 MiB，`.claude.json` 可读到 64 MiB。`.claude.json` 的部分更新保留不相关字段，并保持大整数/高精度小数原字面量不丢失。
 - **全局视图与隐私**：`~/.claude.json` 的全局偏好、用户 MCP、本地 MCP 三个视图只读取/备份公开字段，账户、信任与其他项目数据不会返回给页面或写入备份；损坏的 `.claude.json` 只显示错误不暴露原文。全局偏好只允许文档列出的 12 个键。
@@ -109,7 +109,7 @@ npm run build
 
 ```bash
 npm run test:unit      # Node 前端规则测试：catalog / core / editors（20 项）
-npm run test:rust      # Rust 集成测试（cargo test）：校验 11 项 + 存储/迁移 19 项 + 托盘策略 8 项
+npm run test:rust      # Rust 集成测试（cargo test）：校验 11 项 + 存储/迁移 19 项 + 托盘策略 12 项
 npm test               # 先前端测试再 Rust 测试
 npm run build:renderer # 构建前端
 npm run build:icons    # 生成 src-tauri/icons 下 4 种尺寸图标
