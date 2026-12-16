@@ -117,14 +117,14 @@ npm run build
 ## 开发与测试
 
 ```bash
-npm run test:unit      # Node 前端规则测试：catalog / core / editors / usage（27 项）
+npm run test:unit      # Node 前端规则测试：catalog / core / editors / usage / window（29 项）
 npm run test:rust      # Rust 集成测试（cargo test）：校验 11 项 + 存储/迁移 19 项 + 托盘策略 12 项 + 用量统计 16 项（含 3 项单元测试）
 npm test               # 先前端测试再 Rust 测试
 npm run build:renderer # 构建前端
 npm run build:icons    # 生成 src-tauri/icons 下 4 种尺寸图标
 ```
 
-- **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染、用量统计格式化/热力图网格/趋势聚合/范围缓存失效与概览及统计页渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`、`tests/usage.test.mjs`）。
+- **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染、自绘窗口控件渲染、用量统计格式化/热力图网格/趋势聚合/范围缓存失效与概览及统计页渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`、`tests/usage.test.mjs`、`tests/window.test.mjs`）。
 - **Rust 测试**（`src-tauri/tests/`，使用临时目录隔离）：Schema 与行为校验（权限、Hooks、环境变量、托管 MCP、CIDR、OIDC、键位、MCP、指令）、15 作用域读取、原子写入与 stale revision、BOM/CRLF 精确恢复、`.claude.json` 三视图与隐私、无损数字、托管策略合并与只读、符号链接拒绝、方案 CRUD、备份 checksum 篡改、跨项目备份隔离、旧 JSON 迁移、设备设置与项目切换、托盘关闭/点击/菜单策略，以及用量日志解析、去重、增量扫描、磁盘对账、schema v1→v2 迁移与范围聚合（`usage_tests.rs`）。
 - **真实桌面冒烟**：在 Xvfb 下启动编译后的 Tauri 二进制（`--home`/`--project` 指向临时目录，设置 `CCCT_SMOKE_REPORT`），确认首屏通过 IPC 加载 15 个作用域并生成 SQLite 与 `device-settings.json`。
 

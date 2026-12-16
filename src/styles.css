@@ -389,6 +389,48 @@ aside footer .navItem {
   border-bottom: 1px solid var(--line);
   gap: 14px;
 }
+.windowControls {
+  display: flex;
+  align-self: stretch;
+  flex: none;
+  margin: 0 calc(var(--gutter) * -1) 0 6px;
+}
+.winBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  color: #686962;
+}
+.winBtn:hover {
+  background: #0000000d;
+  color: var(--text);
+}
+.winBtn.winClose:hover {
+  background: var(--bad);
+  color: #fff;
+}
+.brand img,
+.brand > div {
+  pointer-events: none;
+}
+.windowDrag {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 44px;
+  z-index: 10;
+}
+.empty > .windowControls {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 44px;
+  margin: 0;
+  z-index: 20;
+}
+.empty.errorScreen {
+  padding-top: 64px;
+}
 .scopeBox {
   position: relative;
   flex: none;

@@ -73,6 +73,7 @@ import { Command, Operations } from './secondary.jsx'
 import { Preview, Tips, IconBtn, Issues } from './ui.jsx'
 import { Overview, UsagePage } from './usage.jsx'
 import { createUsageCache } from './usage.mjs'
+import { WindowControls } from './window.jsx'
 import './styles.css'
 
 const icons = {
@@ -178,7 +179,7 @@ function Side({ scope, page, go, show, search, setSearch, searchBox, menu, close
     <>
       {menu && <div className="shade" onClick={close} />}
       <aside className={menu ? 'opened' : ''}>
-        <header className="brand">
+        <header className="brand" data-tauri-drag-region="">
           <img src="/mark.svg" alt="" />
           <div>
             <strong>Claude Code</strong>
@@ -275,15 +276,15 @@ function Top({
   if (special) {
     const PageIcon = page === 'usage' ? ChartColumn : LayoutDashboard
     return (
-      <header className="top">
+      <header className="top" data-tauri-drag-region="">
         <button className="mobileMenu iconBtn" aria-label="打开导航" onClick={openMenu}>
           <Menu size={20} />
         </button>
-        <span className="topContext">
+        <span className="topContext" data-tauri-drag-region="">
           <PageIcon size={16} />
           {pages[page]}
         </span>
-        <div className="spacer" />
+        <div className="spacer" data-tauri-drag-region="" />
         <button
           type="button"
           className={'iconBtn' + (refreshing ? ' spinning' : '')}
@@ -294,11 +295,12 @@ function Top({
         >
           <RefreshCw size={17} />
         </button>
+        <WindowControls />
       </header>
     )
   }
   return (
-    <header className="top">
+    <header className="top" data-tauri-drag-region="">
       <button className="mobileMenu iconBtn" aria-label="打开导航" onClick={openMenu}>
         <Menu size={20} />
       </button>
@@ -337,7 +339,7 @@ function Top({
       <button className="filePath" title={disk.path} onClick={() => show({ type: 'location' })}>
         {hints[scope]}
       </button>
-      <div className="spacer" />
+      <div className="spacer" data-tauri-drag-region="" />
       <div className="buttons">
         <button className="btn plain" title="导入" onClick={() => show({ type: 'import' })}>
           <Download />
@@ -371,6 +373,7 @@ function Top({
           {scope.startsWith('managed') ? '导出策略' : '应用配置'}
         </button>
       </div>
+      <WindowControls />
     </header>
   )
 }
@@ -962,7 +965,9 @@ request()
   })
   .catch((err) =>
     root.render(
-      <div className="empty">
+      <div className="empty errorScreen">
+        <div className="windowDrag" data-tauri-drag-region="" />
+        <WindowControls />
         <h2>无法读取配置工作区</h2>
         <p>{err.message}</p>
         <button className="btn" onClick={() => location.reload()}>
