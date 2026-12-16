@@ -6,6 +6,7 @@ import {
   Boxes,
   Braces,
   Brain,
+  ChartColumn,
   Check,
   ChevronDown,
   ChevronRight,
@@ -22,6 +23,7 @@ import {
   KeyRound,
   Keyboard,
   Layers3,
+  LayoutDashboard,
   LayoutGrid,
   LockKeyhole,
   Menu,
@@ -64,10 +66,13 @@ import {
   chooseProject,
   openExternal,
   desktopReady,
+  getUsageStats,
 } from './core.mjs'
 import { Form, fields, queryFields } from './fields.jsx'
 import { Command, Operations } from './secondary.jsx'
 import { Preview, Tips, IconBtn, Issues } from './ui.jsx'
+import { Overview, UsagePage } from './usage.jsx'
+import { createUsageCache } from './usage.mjs'
 import './styles.css'
 
 const icons = {
@@ -102,6 +107,8 @@ Object.assign(hints, {
   managedMd: 'CLAUDE.md',
 })
 const nav = [
+  ['overview', LayoutDashboard, '概览'],
+  ['usage', ChartColumn, '用量统计'],
   ['common', Star, '常用设置'],
   ['all', LayoutGrid, '全部设置'],
   ['model', Cpu],
@@ -235,7 +242,22 @@ function Side({ scope, page, go, show, search, setSearch, searchBox, menu, close
     </>
   )
 }
-function Top({ scope, navigate, disk, show, openMenu, error, apply, busy, scopes, profile }) {
+function Top({
+  scope,
+  navigate,
+  disk,
+  show,
+  openMenu,
+  error,
+  apply,
+  busy,
+  scopes,
+  profile,
+  page,
+  special,
+  refreshing,
+  onRefresh,
+}) {
   const [open, set] = useState(false)
   const box = useRef()
   const I = icons[scope] || FileText
@@ -250,6 +272,31 @@ function Top({ scope, navigate, disk, show, openMenu, error, apply, busy, scopes
       window.removeEventListener('keydown', hide)
     }
   }, [])
+  if (special) {
+    const PageIcon = page === 'usage' ? ChartColumn : LayoutDashboard
+    return (
+      <header className="top">
+        <button className="mobileMenu iconBtn" aria-label="打开导航" onClick={openMenu}>
+          <Menu size={20} />
+        </button>
+        <span className="topContext">
+          <PageIcon size={16} />
+          {pages[page]}
+        </span>
+        <div className="spacer" />
+        <button
+          type="button"
+          className={'iconBtn' + (refreshing ? ' spinning' : '')}
+          aria-label="重新扫描本地记录"
+          title="重新扫描本地记录"
+          disabled={refreshing}
+          onClick={onRefresh}
+        >
+          <RefreshCw size={17} />
+        </button>
+      </header>
+    )
+  }
   return (
     <header className="top">
       <button className="mobileMenu iconBtn" aria-label="打开导航" onClick={openMenu}>
@@ -384,7 +431,8 @@ function App({ initial }) {
   const [drafts, updateDrafts] = useState(() => ({
     user: init(initial.scopes.user, !initial.scopes.user.exists && !initial.scopes.user.error),
   }))
-  const [page, setPage] = useState('common')
+  const [page, setPage] = useState('overview')
+  const special = ['overview', 'usage'].includes(page)
   const [last, lastScope] = useState('user')
   const [mode, setMode] = useState(initial.scopes.user.raw != null ? 'json' : 'form')
   const [modal, showModal] = useState(null)
@@ -395,8 +443,48 @@ function App({ initial }) {
   const [focus, setFocus] = useState('')
   const [menu, openMenu] = useState(false)
   const [toast, message] = useState('')
+  const [usageDays, setUsageDays] = useState(30)
+  const [usage, setUsage] = useState({ key: null, data: null, loading: false, error: '' })
+  const usageCache = useRef(null)
+  if (!usageCache.current) usageCache.current = createUsageCache(getUsageStats)
+  const usageSeq = useRef(0)
   const searchBox = useRef(),
     delay = useRef()
+  function loadUsage(days, force = false) {
+    const key = days || 0
+    const seq = ++usageSeq.current
+    if (!force) {
+      const cached = usageCache.current.peek(key)
+      if (cached !== undefined) {
+        setUsage({ key, data: cached, loading: false, error: '' })
+        return
+      }
+    }
+    setUsage((prev) => ({
+      key,
+      data: prev.key === key ? prev.data : null,
+      loading: true,
+      error: '',
+    }))
+    usageCache.current
+      .fetch(days, { force })
+      .then((data) => {
+        if (usageSeq.current === seq) setUsage({ key, data, loading: false, error: '' })
+      })
+      .catch((err) => {
+        if (usageSeq.current === seq)
+          setUsage((prev) => ({
+            key,
+            data: prev.key === key ? prev.data : null,
+            loading: false,
+            error: err?.message || String(err),
+          }))
+      })
+  }
+  useEffect(() => {
+    if (page === 'overview') loadUsage(365)
+    else if (page === 'usage') loadUsage(usageDays)
+  }, [page, usageDays])
   const disk = state.scopes[scope]
   const draft = drafts[scope] || init(disk)
   const { data, error } = parse(draft.raw)
@@ -432,6 +520,10 @@ function App({ initial }) {
     updateDrafts((prev) => ({ ...prev, [scope]: { ...draft, raw, modified: true } }))
   }
   function setSearch(v) {
+    if (v.trim() && special) {
+      setScope(last)
+      setPage('common')
+    }
     searchText(v)
     setFocus('')
     if (!error) setMode('form')
@@ -449,6 +541,13 @@ function App({ initial }) {
     if (k) setTimeout(() => document.getElementById('field-' + k)?.scrollIntoView({ block: 'center' }), 70)
   }
   function go(p) {
+    if (p === 'overview' || p === 'usage') {
+      setPage(p)
+      searchText('')
+      setFocus('')
+      openMenu(false)
+      return
+    }
     if (p === 'instructions') navigate('projectMd', p)
     else if (['keybindings', 'global'].includes(p)) navigate(p, p)
     else if (p === 'mcp' && mcpScopes.includes(scope)) navigate(last, p)
@@ -618,7 +717,7 @@ function App({ initial }) {
         if (!input) setSearch('')
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault()
-        if (!error) show({ type: 'save', id: profile?.id, name: profile?.name })
+        if (!error && !special) show({ type: 'save', id: profile?.id, name: profile?.name })
       }
     }
     const unload = (e) => {
@@ -673,8 +772,40 @@ function App({ initial }) {
         close={() => openMenu(false)}
       />
       <div className="workspace">
-        <Top {...commonProps} scopes={state.scopes} openMenu={() => openMenu(true)} apply={beginApply} />
+        <Top
+          {...commonProps}
+          page={page}
+          scopes={state.scopes}
+          openMenu={() => openMenu(true)}
+          apply={beginApply}
+          special={special}
+          refreshing={
+            special && usage.key === (page === 'overview' ? 365 : usageDays || 0) && usage.loading
+          }
+          onRefresh={() => loadUsage(page === 'overview' ? 365 : usageDays, true)}
+        />
         <main>
+          {special ? (
+            page === 'overview' ? (
+              <Overview
+                data={usage.key === 365 ? usage.data : null}
+                loading={usage.key === 365 && usage.loading}
+                error={usage.key === 365 ? usage.error : ''}
+                onRefresh={() => loadUsage(365, true)}
+                onOpenDetail={() => go('usage')}
+              />
+            ) : (
+              <UsagePage
+                data={usage.key === (usageDays || 0) ? usage.data : null}
+                loading={usage.key === (usageDays || 0) && usage.loading}
+                error={usage.key === (usageDays || 0) ? usage.error : ''}
+                days={usageDays}
+                onDays={setUsageDays}
+                onRefresh={() => loadUsage(usageDays, true)}
+              />
+            )
+          ) : (
+            <>
           <div className="pageTitle">
             <div className="headline">
               <h1>{title}</h1>
@@ -779,6 +910,8 @@ function App({ initial }) {
             <Eye size={16} />
             预览{issues.length ? ' · ' + issues.length + ' 条提示' : ''}
           </button>
+            </>
+          )}
         </main>
       </div>
       {modal &&

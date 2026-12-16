@@ -1,10 +1,10 @@
 # Claude Code Configure Tool
 
-本地桌面应用，用于可视化管理本机 Claude Code 配置。配置目录、校验规则和界面随包提供，无需 API 密钥，不联网。程序是独立的第三方工具。
+本地桌面应用，用于可视化管理本机 Claude Code 配置，并在打开后的「概览」首屏查看本机 Token 热力图与用量统计。配置目录、校验规则和界面随包提供，无需 API 密钥，不联网。程序是独立的第三方工具。
 
 ![常用设置与实时预览](docs/preview.png)
 
-基于 **Tauri 2 + Rust + React 19 + Vite**：Rust 后端直接读写 15 个配置作用域，方案与备份保存在 SQLite（`~/.ccct/ccct.db`）；桌面窗口通过 Tauri IPC 调用后端，不监听任何本地端口，也不再需要浏览器或 Node 服务。
+基于 **Tauri 2 + Rust + React 19 + Vite**：Rust 后端直接读写 15 个配置作用域，方案、备份与用量缓存保存在 SQLite（`~/.ccct/ccct.db`）；桌面窗口通过 Tauri IPC 调用后端，不监听任何本地端口，也不再需要浏览器或 Node 服务。
 
 ## 开始使用
 
@@ -68,6 +68,15 @@ npm run build
 
 其他桌面交互：文档等外部链接在系统默认浏览器打开；复制按钮在 WebView 剪贴板不可用时回退到选区复制。配置项、快捷键与 CLI 参数参考仍随包离线提供。
 
+## 用量统计
+
+应用打开后默认进入「概览」首屏，展示最近 12 个月的总 Token、请求数、会话数、缓存命中率，以及按日着色的 Token 热力图；热力图悬停或聚焦可查看当日 token 拆分与请求数，也可展开每日数值表。侧栏「概览」与「用量统计」两项均可随时切换，「用量统计」支持近 7 天 / 30 天 / 90 天 / 12 个月 / 全部时间，展示 token 构成、按日（长周期按周）趋势，以及按模型、项目、最近会话的明细（会话列表最多显示最近 100 条）。
+
+- **数据来源**：只读取用户配置目录下的 `projects/**/*.jsonl` 会话日志（`--home` 模式为 `<home>/.claude/projects`；否则尊重 `CLAUDE_CONFIG_DIR`，默认 `~/.claude/projects`），提取 `assistant` 记录的 `message.usage`（输入、输出、缓存写入、缓存读取 token）与时间、模型、会话、项目路径。
+- **去重与缓存**：同一响应按内容块重复写入的行按 `message.id`（其次 `requestId`、`uuid`）去重，一次响应只计一次请求；解析结果只缓存元数据与 token 数字到 `~/.ccct/ccct.db`（schema v2 的 `usage_files` / `usage_events` 表），并按文件大小、mtime、前缀哈希与读取偏移做增量扫描。
+- **磁盘对账**：每次扫描会清理已不存在或不再位于当前 `projects/` 下的缓存记录；删除会话日志或切换 `CLAUDE_CONFIG_DIR` 后，统计随之反映当前日志，不残留旧元数据。
+- **边界**：不读取、不保存、不显示对话正文与工具输入输出；不估算费用（不同模型与供应商定价不在本地离线快照内）；损坏/超长行、无法读取的文件会被跳过并提示；`projects/` 不存在时显示空状态。界面与后端均只提供中文文案。
+
 ## 配置覆盖
 
 根据 [官方文档汇编](https://code.claude.com/docs/llms-full.txt) 的本地快照整理。具体来源、生成方式及计数见 [目录说明](data/SOURCES.md) 和 [快照摘要](data/coverage.json)。
@@ -96,7 +105,7 @@ npm run build
 ## 数据、安全与校验边界
 
 - **纯桌面 IPC**：页面只通过 Tauri 命令访问 Rust 后端；capabilities 仅开放 `core:default`、`dialog:default`、`opener:default`，CSP 限制脚本与连接来源。不监听本地端口，不上传配置、不调用模型、不执行导入的钩子或连接 MCP 服务；外部链接由 `open_external` 校验 `http/https/mailto` 后交给系统浏览器。
-- **SQLite 数据目录**：方案与备份保存在 `<home>/.ccct/ccct.db`（SQLite WAL，权限 `0600`），设备设置保存在 `<home>/.ccct/device-settings.json`（`lastProject`、`closeBehavior`）。首次启动若数据库为空，会自动迁移旧版 `~/.ccct/profiles/*.json` 与 `~/.ccct/backups/*.json`（校验旧 SHA-256 checksum，损坏条目跳过；原文件保留不删）。JSON 编辑器显示原始值；预览与导出可隐藏环境变量、请求头和常见凭据，无法识别任意命令、Markdown 或文本中的所有密钥。分享前请自行复核。
+- **SQLite 数据目录**：方案、备份与用量缓存（`usage_files`/`usage_events`，仅文件元数据与 token 数字，不含对话正文）保存在 `<home>/.ccct/ccct.db`（SQLite WAL，权限 `0600`），设备设置保存在 `<home>/.ccct/device-settings.json`（`lastProject`、`closeBehavior`）。首次启动若数据库为空，会自动迁移旧版 `~/.ccct/profiles/*.json` 与 `~/.ccct/backups/*.json`（校验旧 SHA-256 checksum，损坏条目跳过；原文件保留不删）。JSON 编辑器显示原始值；预览与导出可隐藏环境变量、请求头和常见凭据，无法识别任意命令、Markdown 或文本中的所有密钥。分享前请自行复核。
 - **校验体系**：共用同一份 `data/` 目录与 `src/reference.json`。前端用 JS 模块做即时字段提示，Rust 后端移植同一套规则，在写入前和 Markdown 方案保存时强制校验；错误阻止写入，警告仅提示。目录元数据、项目自带 JSON Schema、权限规则、Hooks、环境变量、托管 MCP、CIDR、OIDC、路径与版本号等均有覆盖。
 - **文件安全与原子性**：拒绝直接读写符号链接形式的目录/目标文件与硬链接；严格 UTF-8 解码并保留 BOM 以便逐字节备份/恢复；写入前记录 revision，若磁盘被外部修改则拒绝（冲突返回 409）并在替换前再次核对；写入使用同目录临时文件 + `fsync` + `rename`，新文件权限 `0600`，保留已有权限；一般文件/读取上限为 2 MiB，`.claude.json` 可读到 64 MiB。`.claude.json` 的部分更新保留不相关字段，并保持大整数/高精度小数原字面量不丢失。
 - **全局视图与隐私**：`~/.claude.json` 的全局偏好、用户 MCP、本地 MCP 三个视图只读取/备份公开字段，账户、信任与其他项目数据不会返回给页面或写入备份；损坏的 `.claude.json` 只显示错误不暴露原文。全局偏好只允许文档列出的 12 个键。
@@ -108,15 +117,15 @@ npm run build
 ## 开发与测试
 
 ```bash
-npm run test:unit      # Node 前端规则测试：catalog / core / editors（20 项）
-npm run test:rust      # Rust 集成测试（cargo test）：校验 11 项 + 存储/迁移 19 项 + 托盘策略 12 项
+npm run test:unit      # Node 前端规则测试：catalog / core / editors / usage（27 项）
+npm run test:rust      # Rust 集成测试（cargo test）：校验 11 项 + 存储/迁移 19 项 + 托盘策略 12 项 + 用量统计 16 项（含 3 项单元测试）
 npm test               # 先前端测试再 Rust 测试
 npm run build:renderer # 构建前端
 npm run build:icons    # 生成 src-tauri/icons 下 4 种尺寸图标
 ```
 
-- **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`）。
-- **Rust 测试**（`src-tauri/tests/`，使用临时目录隔离）：Schema 与行为校验（权限、Hooks、环境变量、托管 MCP、CIDR、OIDC、键位、MCP、指令）、15 作用域读取、原子写入与 stale revision、BOM/CRLF 精确恢复、`.claude.json` 三视图与隐私、无损数字、托管策略合并与只读、符号链接拒绝、方案 CRUD、备份 checksum 篡改、跨项目备份隔离、旧 JSON 迁移、设备设置与项目切换、托盘关闭/点击/菜单策略。
+- **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染、用量统计格式化/热力图网格/趋势聚合/范围缓存失效与概览及统计页渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`、`tests/usage.test.mjs`）。
+- **Rust 测试**（`src-tauri/tests/`，使用临时目录隔离）：Schema 与行为校验（权限、Hooks、环境变量、托管 MCP、CIDR、OIDC、键位、MCP、指令）、15 作用域读取、原子写入与 stale revision、BOM/CRLF 精确恢复、`.claude.json` 三视图与隐私、无损数字、托管策略合并与只读、符号链接拒绝、方案 CRUD、备份 checksum 篡改、跨项目备份隔离、旧 JSON 迁移、设备设置与项目切换、托盘关闭/点击/菜单策略，以及用量日志解析、去重、增量扫描、磁盘对账、schema v1→v2 迁移与范围聚合（`usage_tests.rs`）。
 - **真实桌面冒烟**：在 Xvfb 下启动编译后的 Tauri 二进制（`--home`/`--project` 指向临时目录，设置 `CCCT_SMOKE_REPORT`），确认首屏通过 IPC 加载 15 个作用域并生成 SQLite 与 `device-settings.json`。
 
 如需手动试用而不触碰真实用户与项目配置，可同时指定两个隔离目录：
