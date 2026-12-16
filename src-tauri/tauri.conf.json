@@ -30,7 +30,7 @@
   "bundle": {
     "active": true,
     "targets": ["deb"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png", "icons/icon.ico"],
     "category": "DeveloperTool",
     "shortDescription": "Claude Code Configure Tool",
     "longDescription": "本地可视化浏览、编辑、校验并应用 Claude Code 配置。"
