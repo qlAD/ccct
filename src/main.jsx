@@ -1,0 +1,840 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  ArrowUpRight,
+  BookOpen,
+  Boxes,
+  Braces,
+  Brain,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Cloud,
+  Cpu,
+  Database,
+  Ellipsis,
+  FileJson,
+  FileText,
+  Folder,
+  FolderLock,
+  Globe,
+  History,
+  KeyRound,
+  Keyboard,
+  Layers3,
+  LayoutGrid,
+  LockKeyhole,
+  Menu,
+  Monitor,
+  Plug,
+  RotateCcw,
+  Save,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
+  SquareTerminal,
+  Star,
+  Terminal,
+  Upload,
+  Download,
+  UserRound,
+  Webhook,
+  X,
+  Wrench,
+  GitBranch,
+  Users,
+  Blocks,
+  Eye,
+  RefreshCw,
+} from 'lucide-react'
+import { validate, categories } from '../shared/catalog.mjs'
+import { validateMcp } from '../server/mcp.mjs'
+import { validateInstructions } from '../server/instructions.mjs'
+import { validateKeys } from './keybindings.mjs'
+import {
+  scopeTitles,
+  standard,
+  mcpScopes,
+  instructions,
+  request,
+  parse,
+  pretty,
+  changes,
+  starter,
+  chooseProject,
+  openExternal,
+  desktopReady,
+} from './core.mjs'
+import { Form, fields, queryFields } from './fields.jsx'
+import { Command, Operations } from './secondary.jsx'
+import { Preview, Tips, IconBtn, Issues } from './ui.jsx'
+import './styles.css'
+
+const icons = {
+  user: UserRound,
+  project: Folder,
+  local: FolderLock,
+  managed: LockKeyhole,
+  global: Globe,
+  mcp: Plug,
+  userMcp: Plug,
+  localMcp: Plug,
+  managedMcp: LockKeyhole,
+  keybindings: Keyboard,
+}
+const hints = {
+  user: '~/.claude/settings.json',
+  project: '.claude/settings.json',
+  local: '.claude/settings.local.json',
+  managed: 'managed-settings.json',
+  global: '~/.claude.json',
+  mcp: '.mcp.json',
+  userMcp: '~/.claude.json · mcpServers',
+  localMcp: '~/.claude.json · projects',
+  managedMcp: 'managed-mcp.json',
+  keybindings: '~/.claude/keybindings.json',
+}
+Object.assign(hints, {
+  userMd: '~/.claude/CLAUDE.md',
+  projectMd: './CLAUDE.md',
+  dotMd: '.claude/CLAUDE.md',
+  localMd: './CLAUDE.local.md',
+  managedMd: 'CLAUDE.md',
+})
+const nav = [
+  ['common', Star, '常用设置'],
+  ['all', LayoutGrid, '全部设置'],
+  ['model', Cpu],
+  ['permissions', ShieldCheck, '权限管理'],
+  ['sandbox', Boxes, '沙箱安全'],
+  ['env', SquareTerminal],
+  ['hooks', Webhook, 'Hooks 钩子'],
+  ['mcp', Plug, 'MCP 服务'],
+  ['plugins', Blocks],
+  ['memory', Brain],
+  ['interface', Monitor],
+]
+const extra = [
+  ['agents', Users],
+  ['git', GitBranch],
+  ['auth', KeyRound],
+  ['privacy', Database],
+  ['remote', Cloud],
+  ['updates', RefreshCw],
+  ['tools', Wrench],
+  ['enterprise', LockKeyhole],
+  ['global', Globe, '全局偏好'],
+  ['keybindings', Keyboard, '快捷键'],
+  ['instructions', FileText, '指令文件'],
+]
+const pages = Object.fromEntries(
+  [...nav, ...extra, ['servers', Plug, 'MCP 服务器']].map(([p, , t]) => [p, t || categories[p]]),
+)
+const startPage = (scope) =>
+  instructions.includes(scope)
+    ? 'instructions'
+    : mcpScopes.includes(scope)
+      ? 'servers'
+      : standard.includes(scope)
+        ? 'common'
+        : scope
+const check = (data, scope) =>
+  instructions.includes(scope)
+    ? validateInstructions(data, scope)
+    : scope === 'keybindings'
+      ? validateKeys(data)
+      : mcpScopes.includes(scope)
+        ? validateMcp(data)
+        : validate(data, scope)
+const init = (disk, useStarter = false) => ({
+  name: useStarter ? '入门方案' : disk.exists ? '当前文件' : '空白配置',
+  raw: disk.raw ?? pretty(useStarter ? starter : disk.value),
+  modified: false,
+  origin: disk.revision,
+})
+function Side({ scope, page, go, show, search, setSearch, searchBox, menu, close, profiles }) {
+  const [more, toggle] = useState(false)
+  const hidden = extra.some(([p]) => p === page)
+  const row = ([p, I, t]) => (
+    <button
+      key={p}
+      className={
+        'navItem ' + ((page === p || (p === 'mcp' && page === 'servers')) && !search ? 'current' : '')
+      }
+      onClick={() => go(p)}
+    >
+      <I />
+      {t || categories[p]}
+    </button>
+  )
+  return (
+    <>
+      {menu && <div className="shade" onClick={close} />}
+      <aside className={menu ? 'opened' : ''}>
+        <header className="brand">
+          <img src="/mark.svg" alt="" />
+          <div>
+            <strong>Claude Code</strong>
+            <div>Configure Tool</div>
+          </div>
+          <IconBtn icon={X} label="收起导航" onClick={close} />
+        </header>
+        <label className="search">
+          <Search size={15} />
+          <input
+            ref={searchBox}
+            type="text"
+            value={search}
+            placeholder="搜索配置项"
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setSearch('')
+              if (e.key === 'Enter') close()
+            }}
+          />
+          {search ? <IconBtn icon={X} label="清空搜索" onClick={() => setSearch('')} /> : <kbd>/</kbd>}
+        </label>
+        <nav>
+          {nav.slice(0, 2).map(row)}
+          <h4>配置分类</h4>
+          {nav.slice(2).map(row)}
+          <button className={'navItem ' + (hidden && !more ? 'current' : '')} onClick={() => toggle(!more)}>
+            <Ellipsis />
+            更多配置
+            <div className="spacer" />
+            {more ? <ChevronDown /> : <ChevronRight />}
+          </button>
+          {more && <div className="subNav">{extra.map(row)}</div>}
+        </nav>
+        <footer>
+          <button className="navItem" aria-label="方案管理" onClick={() => show({ type: 'profiles' })}>
+            <Layers3 />
+            方案管理{profiles.length > 0 && <small>{profiles.length}</small>}
+          </button>
+          <button className="navItem" onClick={() => show({ type: 'history' })}>
+            <History />
+            备份记录
+          </button>
+          <button className="navItem" onClick={() => show({ type: 'command' })}>
+            <Terminal />
+            启动参数
+          </button>
+          <a
+            className="navItem"
+            href="https://code.claude.com/docs/en/settings-reference"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <BookOpen />
+            官方文档
+            <div className="spacer" />
+            <ArrowUpRight />
+          </a>
+        </footer>
+      </aside>
+    </>
+  )
+}
+function Top({ scope, navigate, disk, show, openMenu, error, apply, busy, scopes, profile }) {
+  const [open, set] = useState(false)
+  const box = useRef()
+  const I = icons[scope] || FileText
+  useEffect(() => {
+    const hide = (e) => {
+      if (!box.current?.contains(e.target) || e.key === 'Escape') set(false)
+    }
+    window.addEventListener('pointerdown', hide)
+    window.addEventListener('keydown', hide)
+    return () => {
+      window.removeEventListener('pointerdown', hide)
+      window.removeEventListener('keydown', hide)
+    }
+  }, [])
+  return (
+    <header className="top">
+      <button className="mobileMenu iconBtn" aria-label="打开导航" onClick={openMenu}>
+        <Menu size={20} />
+      </button>
+      <div className="scopeBox" ref={box}>
+        <button className="scope" aria-label="切换作用域" aria-expanded={open} onClick={() => set(!open)}>
+          <I size={17} />
+          {scopeTitles[scope]}
+          <ChevronDown size={15} />
+        </button>
+        {open && (
+          <div className="scopeList">
+            {Object.entries(scopeTitles).map(([s, t]) => {
+              const Ic = icons[s] || FileText
+              return (
+                <button
+                  className={s === scope ? 'chosen' : ''}
+                  key={s}
+                  onClick={() => {
+                    navigate(s, startPage(s))
+                    set(false)
+                  }}
+                >
+                  <Ic size={16} />
+                  <div>
+                    {t}
+                    {s.startsWith('managed') ? ' · 仅导出' : ''}
+                    <span title={scopes[s].path}>{hints[s]}</span>
+                  </div>
+                  {s === scope && <Check size={16} />}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+      <button className="filePath" title={disk.path} onClick={() => show({ type: 'location' })}>
+        {hints[scope]}
+      </button>
+      <div className="spacer" />
+      <div className="buttons">
+        <button className="btn plain" title="导入" onClick={() => show({ type: 'import' })}>
+          <Download />
+          <span>导入</span>
+        </button>
+        <button
+          className="btn plain"
+          title="导出"
+          disabled={!!error}
+          onClick={() => show({ type: 'export' })}
+        >
+          <Upload />
+          <span>导出</span>
+        </button>
+        <span className="rule" />
+        <button
+          className="btn save"
+          disabled={!!error}
+          title="保存方案"
+          onClick={() => show({ type: 'save', id: profile?.id, name: profile?.name })}
+        >
+          <Save />
+          <span>保存方案</span>
+        </button>
+        <button
+          className="btn primary"
+          disabled={busy || (!!disk.readonly && !scope.startsWith('managed'))}
+          onClick={apply}
+        >
+          <Check />
+          {scope.startsWith('managed') ? '导出策略' : '应用配置'}
+        </button>
+      </div>
+    </header>
+  )
+}
+function JsonEditor({ draft, edit, error, data, show, issues, reset, notify }) {
+  const lines = draft.raw.split('\n').length
+  const gutter = useRef()
+  return (
+    <section className="card jsonEditor">
+      <div className="cardTitle">
+        <FileJson size={18} />
+        <h2>JSON 编辑器</h2>
+        <div className="spacer" />
+        <button
+          className="btn small"
+          disabled={!!error}
+          onClick={() => {
+            edit(pretty(data))
+            notify('已格式化')
+          }}
+        >
+          格式化
+        </button>
+        <IconBtn icon={RotateCcw} label="重新读取磁盘" onClick={reset} />
+      </div>
+      <div className="editorWrap">
+        <pre ref={gutter}>{Array.from({ length: Math.min(lines, 50000) }, (_, i) => i + 1).join('\n')}</pre>
+        <textarea
+          wrap="off"
+          spellCheck="false"
+          autoCapitalize="off"
+          aria-label="JSON 编辑器"
+          value={draft.raw}
+          onChange={(e) => edit(e.target.value)}
+          onScroll={(e) => (gutter.current.scrollTop = e.target.scrollTop)}
+          onKeyDown={(e) => {
+            if (e.key === 'Tab' && !e.shiftKey) {
+              e.preventDefault()
+              const el = e.target
+              el.setRangeText('  ', el.selectionStart, el.selectionEnd, 'end')
+              edit(el.value)
+            }
+          }}
+        />
+      </div>
+      <div className="previewFoot">
+        {error ? (
+          <span className="bad">{error}</span>
+        ) : (
+          <span className="muted">{lines} 行 · 严格 JSON · 含明文值</span>
+        )}
+      </div>
+    </section>
+  )
+}
+function App({ initial }) {
+  const [state, setState] = useState(initial)
+  const [scope, setScope] = useState('user')
+  const [drafts, updateDrafts] = useState(() => ({
+    user: init(initial.scopes.user, !initial.scopes.user.exists && !initial.scopes.user.error),
+  }))
+  const [page, setPage] = useState('common')
+  const [last, lastScope] = useState('user')
+  const [mode, setMode] = useState(initial.scopes.user.raw != null ? 'json' : 'form')
+  const [modal, showModal] = useState(null)
+  const [flags, setFlags] = useState([])
+  const [expand, expandPreview] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [search, searchText] = useState('')
+  const [focus, setFocus] = useState('')
+  const [menu, openMenu] = useState(false)
+  const [toast, message] = useState('')
+  const searchBox = useRef(),
+    delay = useRef()
+  const disk = state.scopes[scope]
+  const draft = drafts[scope] || init(disk)
+  const { data, error } = parse(draft.raw)
+  const issues = error ? [{ path: '', level: 'error', message: error }] : check(data, scope)
+  const diff = error ? [] : changes(disk.value, data)
+  const profile = state.profiles.find((p) => p.id === draft.id)
+  const q = search.trim()
+  const notify = (text) => {
+    clearTimeout(delay.current)
+    message(text)
+    delay.current = setTimeout(() => message(''), 4200)
+  }
+  function show(m) {
+    openMenu(false)
+    showModal(m)
+  }
+  async function switchProject() {
+    if (busy) return
+    setBusy(true)
+    try {
+      const project = await chooseProject()
+      if (project) location.reload()
+    } catch (err) {
+      notify(err?.message || String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  function close() {
+    if (!busy) show(null)
+  }
+  function edit(raw) {
+    updateDrafts((prev) => ({ ...prev, [scope]: { ...draft, raw, modified: true } }))
+  }
+  function setSearch(v) {
+    searchText(v)
+    setFocus('')
+    if (!error) setMode('form')
+    window.scrollTo(0, 0)
+  }
+  function navigate(s, p, k = '') {
+    setScope(s)
+    if (standard.includes(s)) lastScope(s)
+    setPage(p)
+    setSearch('')
+    setFocus(k)
+    openMenu(false)
+    const raw = drafts[s]?.raw ?? state.scopes[s].raw
+    setMode(raw != null && parse(raw).error ? 'json' : 'form')
+    if (k) setTimeout(() => document.getElementById('field-' + k)?.scrollIntoView({ block: 'center' }), 70)
+  }
+  function go(p) {
+    if (p === 'instructions') navigate('projectMd', p)
+    else if (['keybindings', 'global'].includes(p)) navigate(p, p)
+    else if (p === 'mcp' && mcpScopes.includes(scope)) navigate(last, p)
+    else navigate(standard.includes(scope) ? scope : last, p)
+  }
+  function jump(path) {
+    expandPreview(null)
+    const k = path.split('.')[0]
+    const f = fields.find((f) => f.key === k)
+    if (!k || error || (!f && standard.includes(scope))) setMode('json')
+    else navigate(scope, standard.includes(scope) ? f.category : startPage(scope), k)
+  }
+  function load(p, force = false) {
+    if (!force && drafts[p.scope]?.modified) {
+      show({ type: 'replace', record: p })
+      return
+    }
+    const raw = pretty(p.value)
+    const current = state.scopes[p.scope]
+    updateDrafts((prev) => ({
+      ...prev,
+      [p.scope]: { name: p.name, id: p.id, raw, origin: current.revision, modified: !p.id, review: true },
+    }))
+    close()
+    navigate(p.scope, startPage(p.scope))
+    setMode('form')
+    notify('已载入「' + p.name + '」，尚未应用')
+  }
+  async function submit(action, payload, cb) {
+    if (busy) return
+    setBusy(true)
+    try {
+      const res = await request(action, payload)
+      // Never adopt newer disk revisions for uncommitted drafts on an unrelated save.
+      if (['profiles', 'delete-profile'].includes(action)) {
+        setState((prev) => ({
+          ...prev,
+          profiles: res.profiles,
+          backups: res.backups,
+          warnings: res.warnings,
+        }))
+      } else {
+        const target = payload?.scope || scope
+        setState((prev) => ({
+          ...res,
+          scopes: Object.fromEntries(
+            Object.entries(res.scopes).map(([s, f]) => [
+              s,
+              s === target ||
+              !drafts[s] ||
+              (!drafts[s].modified && !drafts[s].review) ||
+              (!changes(prev.scopes[s].value, f.value).length && f.path === res.scopes[target].path)
+                ? f
+                : prev.scopes[s],
+            ]),
+          ),
+        }))
+      }
+      cb(res)
+    } catch (err) {
+      notify(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  function save(payload, editing) {
+    submit('profiles', payload, (res) => {
+      if (editing) {
+        show({ type: 'profiles' })
+        return
+      }
+      const p = res.profiles.find((p) => p.name === payload.name && p.scope === scope)
+      updateDrafts((prev) => ({
+        ...prev,
+        [scope]: { ...draft, name: p.name, id: p.id, modified: false, review: true },
+      }))
+      show(null)
+      notify('方案「' + payload.name + '」已保存到本机')
+    })
+  }
+  function refresh(target, action, res) {
+    const current = res.scopes[target]
+    const fresh = init(current)
+    updateDrafts((prev) => {
+      const next = { ...prev, [target]: fresh }
+      for (const [k, d] of Object.entries(prev)) {
+        if (k === target || res.scopes[k].revision === d.origin) continue
+        if (!d.modified && !d.review) next[k] = init(res.scopes[k])
+        else if (
+          res.scopes[k].path === current.path &&
+          changes(state.scopes[k].value, res.scopes[k].value).length === 0
+        )
+          next[k] = { ...d, origin: res.scopes[k].revision }
+      }
+      return next
+    })
+    show(null)
+    if (action === 'restore' || target !== scope) navigate(target, startPage(target))
+    setMode(current.raw != null ? 'json' : 'form')
+    notify(
+      action === 'restore'
+        ? '已恢复备份'
+        : action === 'apply'
+          ? '已应用配置，可在备份记录中恢复'
+          : '已从磁盘重新读取',
+    )
+  }
+  function apply(backup) {
+    const target = backup?.scope || scope
+    const action = backup ? 'restore' : 'apply'
+    submit(
+      action,
+      {
+        scope: target,
+        revision: backup ? state.scopes[target].revision : draft.origin,
+        id: backup?.id,
+        value: backup ? undefined : data,
+      },
+      (res) => refresh(target, action, res),
+    )
+  }
+  function beginApply() {
+    if (issues.some((i) => i.level === 'error')) {
+      expandPreview('issues')
+      return
+    }
+    if (scope.startsWith('managed')) {
+      show({ type: 'export' })
+      return
+    }
+    if (!diff.length && disk.exists && disk.raw == null) {
+      notify('已与磁盘配置一致')
+      return
+    }
+    const review =
+      instructions.includes(scope) ||
+      !!disk.error ||
+      draft.review ||
+      issues.length ||
+      diff.some(
+        (d) =>
+          d.to === undefined ||
+          /env|hook|Helper|command|permissions|sandbox|mcp|plugins|statusLine|processWrapper|Refresh|Credential|suggestion|ssh/i.test(
+            d.path,
+          ),
+      ) ||
+      ['local', 'project', 'global'].includes(scope)
+    if (review) show({ type: 'apply' })
+    else apply()
+  }
+  const reset = () => show({ type: 'reset' })
+  useEffect(() => {
+    const shortcuts = (e) => {
+      const input = ['TEXTAREA', 'INPUT', 'SELECT'].includes(e.target.tagName)
+      if (modal || expand) return
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
+        e.preventDefault()
+        switchProject()
+        return
+      }
+      if ((e.key === '/' && !input) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault()
+        if (window.innerWidth <= 920) openMenu(true)
+        searchBox.current?.focus()
+      } else if (e.key === 'Escape') {
+        openMenu(false)
+        if (!input) setSearch('')
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        if (!error) show({ type: 'save', id: profile?.id, name: profile?.name })
+      }
+    }
+    const unload = (e) => {
+      if (Object.values(drafts).some((d) => d.modified)) {
+        e.preventDefault()
+        e.returnValue = true
+      }
+    }
+    window.addEventListener('keydown', shortcuts)
+    window.addEventListener('beforeunload', unload)
+    return () => {
+      window.removeEventListener('keydown', shortcuts)
+      window.removeEventListener('beforeunload', unload)
+    }
+  })
+  useEffect(() => {
+    if (!window.__TAURI_INTERNALS__) return
+    const intercept = (e) => {
+      const link = e.target?.closest?.('a[href]')
+      if (!link) return
+      const href = link.getAttribute('href') || ''
+      if (/^(https?:|mailto:)/i.test(href)) {
+        e.preventDefault()
+        openExternal(href).catch((err) => notify(err?.message || String(err)))
+      }
+    }
+    document.addEventListener('click', intercept, true)
+    return () => document.removeEventListener('click', intercept, true)
+  }, [])
+  const title = q ? '搜索结果' : pages[page]
+  const toastBox = toast && (
+    <div className={'toast' + (modal ? ' inModal' : '')} role="status">
+      {toast}
+      <IconBtn icon={X} label="关闭提示" onClick={() => message('')} />
+    </div>
+  )
+  useEffect(() => {
+    const dialog = document.querySelector('dialog[open]')
+    if (dialog && toast) {
+      const notice = document.createElement('p')
+      notice.className = 'flash'
+      notice.innerText = toast
+      dialog.querySelector('.dialogHead')?.after(notice)
+      return () => notice.remove()
+    }
+  }, [toast])
+  const commonProps = { scope, disk, show, error, busy, profile, navigate }
+  return (
+    <>
+      <Side
+        {...{ scope, page, go, show, search, setSearch, searchBox, menu, profiles: state.profiles }}
+        close={() => openMenu(false)}
+      />
+      <div className="workspace">
+        <Top {...commonProps} scopes={state.scopes} openMenu={() => openMenu(true)} apply={beginApply} />
+        <main>
+          <div className="pageTitle">
+            <div className="headline">
+              <h1>{title}</h1>
+              <div className="byline">
+                {q ? (
+                  <button className="textBtn" onClick={() => setSearch('')}>
+                    “{q}” · {queryFields(q.toLowerCase()).length} 项 <X size={14} />
+                  </button>
+                ) : (
+                  <>
+                    <button className="textBtn" onClick={() => show({ type: 'profiles' })}>
+                      <Layers3 size={15} />
+                      {profile?.name || draft.name}
+                      <ChevronDown size={13} />
+                    </button>
+                    <span className="dividerDot" />
+                    <button className="textBtn" onClick={() => expandPreview('diff')}>
+                      {error
+                        ? '待修复'
+                        : diff.length
+                          ? diff.length + ' 项待应用'
+                          : disk.exists
+                            ? '已同步'
+                            : '尚未创建'}
+                    </button>
+                    <IconBtn icon={RotateCcw} label="重新读取磁盘" onClick={reset} />
+                  </>
+                )}
+              </div>
+            </div>
+            {instructions.includes(scope) ? (
+              <a
+                className="textBtn"
+                href="https://code.claude.com/docs/en/memory"
+                rel="noreferrer"
+                target="_blank"
+              >
+                指令文件说明 <ArrowUpRight size={15} />
+              </a>
+            ) : (
+              <div className="modes">
+                <button
+                  className={mode === 'form' ? 'selected' : ''}
+                  onClick={() => {
+                    if (error) {
+                      notify('请先修正 JSON 语法')
+                      return
+                    }
+                    setMode('form')
+                  }}
+                >
+                  <SlidersHorizontal size={15} />
+                  可视化
+                </button>
+                <button
+                  className={mode === 'json' ? 'selected' : ''}
+                  onClick={() => {
+                    setMode('json')
+                    searchText('')
+                  }}
+                >
+                  <Braces size={15} />
+                  JSON<span> 编辑</span>
+                </button>
+              </div>
+            )}
+          </div>
+          {disk.error && <p className="hint bad">{disk.error}</p>}
+          {scope.startsWith('managed') && (
+            <p className="hint">
+              托管策略由组织部署。这里仅编辑导出草稿，无法直接修改系统策略。
+              {disk.sources?.length ? '读取自 ' + disk.sources.join('、') : ''}
+            </p>
+          )}
+          {scope === 'global' && (
+            <p className="hint">仅编辑官方列出的全局偏好。写入时保留账户、MCP 和其他应用状态。</p>
+          )}
+          <div className="columns">
+            <section className="mainColumn">
+              {mode === 'json' || error ? (
+                <JsonEditor {...{ draft, edit, error, data, show, issues, reset, notify }} />
+              ) : (
+                <Form
+                  key={scope + '-' + page + '-' + !!q}
+                  {...{ page, scope, data, issues, navigate, focus, search }}
+                  setData={(v) => edit(pretty(v))}
+                />
+              )}
+            </section>
+            <div className="rail">
+              <Preview
+                key={scope}
+                {...{ data, error, issues, scope, notify, jump, expand }}
+                changes={diff}
+                scopes={state.scopes}
+                setExpand={expandPreview}
+              />
+              <Tips />
+            </div>
+          </div>
+          <button className="mobilePreview btn" onClick={() => expandPreview('file')}>
+            <Eye size={16} />
+            预览{issues.length ? ' · ' + issues.length + ' 条提示' : ''}
+          </button>
+        </main>
+      </div>
+      {modal &&
+        (modal.type === 'command' ? (
+          <Command
+            {...{ notify, close, flags, setFlags }}
+            path={standard.includes(scope) && disk.exists && !disk.readonly ? disk.path : ''}
+          />
+        ) : (
+          <Operations
+            key={modal.type + (modal.id || '')}
+            {...{
+              modal,
+              show,
+              state,
+              scope,
+              profile,
+              data,
+              error,
+              issues,
+              close,
+              submit,
+              load,
+              save,
+              apply,
+              check,
+              notify,
+              chooseProject: switchProject,
+            }}
+            changes={diff}
+            reset={() => submit('state', undefined, (res) => refresh(scope, 'reset', res))}
+          />
+        ))}
+      {toastBox}
+    </>
+  )
+}
+const root = createRoot(document.getElementById('root'))
+request()
+  .then((initial) => {
+    root.render(<App initial={initial} />)
+    desktopReady({
+      title: document.title,
+      project: initial.project,
+      scopes: Object.keys(initial.scopes).length,
+      profiles: initial.profiles.length,
+    })
+  })
+  .catch((err) =>
+    root.render(
+      <div className="empty">
+        <h2>无法读取配置工作区</h2>
+        <p>{err.message}</p>
+        <button className="btn" onClick={() => location.reload()}>
+          重试
+        </button>
+      </div>,
+    ),
+  )

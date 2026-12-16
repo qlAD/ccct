@@ -1,0 +1,21 @@
+{
+  "sources": [
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "hash": "0ac216ee547a84d82e66a2c08ca285a61e5874389c190e5f9c255f0e61799468"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "hash": "a8082310530e27b7091312d678854f3fe9f36392807f318bfc45626bc35731dc"
+    },
+    {
+      "url": "https://json.schemastore.org/claude-code-settings.json",
+      "hash": "1fb7d5722628b31c608ca5c2f86a43ffb092cfee32a9b873bfa780c6e0b8693d"
+    }
+  ],
+  "settings": 262,
+  "topLevel": 196,
+  "global": 12,
+  "env": 439,
+  "hooks": 35
+}

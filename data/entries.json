@@ -1,0 +1,4288 @@
+[
+  {
+    "key": "advisorModel",
+    "title": "顾问模型",
+    "description": "为顾问工具指定模型。留空时不启用顾问。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "opus",
+    "url": "https://code.claude.com/docs/en/settings-reference#advisormodel",
+    "deprecated": false
+  },
+  {
+    "key": "agent",
+    "title": "默认智能体",
+    "description": "新会话沿用指定子智能体的提示词、可用工具和模型。",
+    "category": "agents",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "code-reviewer",
+    "url": "https://code.claude.com/docs/en/settings-reference#agent",
+    "deprecated": false
+  },
+  {
+    "key": "agentPushNotifEnabled",
+    "title": "主动推送",
+    "description": "允许 Claude 在需要时向你的手机发送通知。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#agentpushnotifenabled",
+    "deprecated": false
+  },
+  {
+    "key": "allowAllClaudeAiMcps",
+    "title": "允许云端连接器",
+    "description": "部署 managed-mcp.json 后，仍加载 claude.ai 连接器。",
+    "category": "mcp",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#allowallclaudeaimcps",
+    "deprecated": false
+  },
+  {
+    "key": "allowClaudeInChromeWithManagedMcp",
+    "title": "允许内置 Chrome 服务",
+    "description": "在托管 MCP 环境中保留 Claude in Chrome 的访问能力。",
+    "category": "mcp",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#allowclaudeinchromewithmanagedmcp",
+    "deprecated": false
+  },
+  {
+    "key": "allowedAdminConsoleOrgUUIDs",
+    "title": "管理组织范围",
+    "description": "指定本机接受管理设置的企业控制台组织 UUID。",
+    "category": "auth",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "00000000-0000-4000-8000-000000000000"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#allowedadminconsoleorguuids",
+    "deprecated": false
+  },
+  {
+    "key": "allowedChannelPlugins",
+    "title": "允许推送的插件",
+    "description": "指定哪些频道插件可以向会话推送消息。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      {
+        "marketplace": "claude-plugins-official",
+        "plugin": "telegram"
+      }
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#allowedchannelplugins",
+    "deprecated": false
+  },
+  {
+    "key": "allowedHttpHookUrls",
+    "title": "HTTP 钩子地址",
+    "description": "限定 HTTP 钩子允许访问的 URL。",
+    "category": "hooks",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "https://hooks.example.com/*",
+      "http://localhost:*"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#allowedhttphookurls",
+    "deprecated": false
+  },
+  {
+    "key": "allowedMcpServers",
+    "title": "MCP 允许列表",
+    "description": "按服务名称、完整启动命令或 URL 限定可添加的服务。",
+    "category": "mcp",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      {
+        "serverCommand": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-filesystem"
+        ]
+      }
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#allowedmcpservers",
+    "deprecated": false
+  },
+  {
+    "key": "allowedProviders",
+    "title": "API 服务商范围",
+    "description": "限制本机可以使用的模型服务商和网关。",
+    "category": "auth",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "anthropic",
+      "bedrock"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#allowedproviders",
+    "deprecated": false
+  },
+  {
+    "key": "allowManagedHooksOnly",
+    "title": "仅运行托管钩子",
+    "description": "只允许运行由组织部署的钩子。",
+    "category": "hooks",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#allowmanagedhooksonly",
+    "deprecated": false
+  },
+  {
+    "key": "allowManagedMcpServersOnly",
+    "title": "仅使用托管允许列表",
+    "description": "仅采用组织下发的 MCP 允许列表。",
+    "category": "mcp",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#allowmanagedmcpserversonly",
+    "deprecated": false
+  },
+  {
+    "key": "allowManagedPermissionRulesOnly",
+    "title": "仅使用托管权限规则",
+    "description": "只接受来自组织托管设置的工具权限规则。",
+    "category": "permissions",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#allowmanagedpermissionrulesonly",
+    "deprecated": false
+  },
+  {
+    "key": "allowNestedModelAccessUnderForceLogin",
+    "title": "允许嵌套模型访问",
+    "description": "在受登录限制的自托管运行器上允许嵌套模型访问。",
+    "category": "auth",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#allownestedmodelaccessunderforcelogin",
+    "deprecated": false
+  },
+  {
+    "key": "alwaysThinkingEnabled",
+    "title": "扩展思考",
+    "description": "允许支持该选项的模型在回答前进行更深入的推理。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#alwaysthinkingenabled",
+    "deprecated": false
+  },
+  {
+    "key": "apiKeyHelper",
+    "title": "API 凭证命令",
+    "description": "通过本地命令获取 API 凭证。只使用可信命令。",
+    "category": "auth",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "/bin/generate_temp_api_key.sh",
+    "url": "https://code.claude.com/docs/en/settings-reference#apikeyhelper",
+    "deprecated": false
+  },
+  {
+    "key": "askUserQuestionTimeout",
+    "title": "问题等待时间",
+    "description": "无人回答时，等待多长时间后自动继续。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "never",
+    "example": "5m",
+    "url": "https://code.claude.com/docs/en/settings-reference#askuserquestiontimeout",
+    "deprecated": false
+  },
+  {
+    "key": "appendPlugins",
+    "title": "后置插件",
+    "description": "指定在用户安装的所有模组之后运行的组织模组。",
+    "category": "plugins",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "acme-audit@acme-tools"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#appendplugins",
+    "deprecated": false
+  },
+  {
+    "key": "attribution",
+    "title": "提交与 PR 署名",
+    "description": "自定义 Git 提交和拉取请求的署名，填入空字符串可隐藏署名。",
+    "category": "git",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "commit": "Generated with AI\n\nCo-Authored-By: AI <ai@example.com>",
+      "pr": "",
+      "sessionUrl": false
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#attribution",
+    "deprecated": false
+  },
+  {
+    "key": "attribution.commit",
+    "title": "提交署名",
+    "description": "指定附加在提交消息末尾的文本。",
+    "category": "git",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "Generated with AI\n\nCo-Authored-By: AI <ai@example.com>",
+    "url": "https://code.claude.com/docs/en/settings-reference#attribution-commit",
+    "deprecated": false
+  },
+  {
+    "key": "attribution.pr",
+    "title": "拉取请求署名",
+    "description": "指定拉取请求说明中的署名文本。",
+    "category": "git",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "",
+    "url": "https://code.claude.com/docs/en/settings-reference#attribution-pr",
+    "deprecated": false
+  },
+  {
+    "key": "attribution.sessionUrl",
+    "title": "会话链接",
+    "description": "控制云端和远程控制提交中的 claude.ai 会话链接。",
+    "category": "git",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#attribution-sessionurl",
+    "deprecated": false
+  },
+  {
+    "key": "attributionProject",
+    "title": "用量归属项目",
+    "description": "将当前用量报告到指定项目或网关计费组。",
+    "category": "privacy",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13",
+    "url": "https://code.claude.com/docs/en/settings-reference#attributionproject",
+    "deprecated": false
+  },
+  {
+    "key": "attributionProjectPolicy",
+    "title": "默认计费项目",
+    "description": "组织统一指定用量报告的默认归属项目。",
+    "category": "privacy",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "default": "0189c4f2-7d3a-7b1e-9c5d-2f6a8b0e1d34"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#attributionprojectpolicy",
+    "deprecated": false
+  },
+  {
+    "key": "autoCompactEnabled",
+    "title": "自动压缩上下文",
+    "description": "对话接近上下文上限时，自动将较早的消息整理为摘要。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#autocompactenabled",
+    "deprecated": false
+  },
+  {
+    "key": "autoCompactWindow",
+    "title": "自动压缩阈值",
+    "description": "设置触发自动压缩的上下文用量，至少为 100000 个词元。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": 500000,
+    "url": "https://code.claude.com/docs/en/settings-reference#autocompactwindow",
+    "deprecated": false
+  },
+  {
+    "key": "autoConnectIde",
+    "title": "自动连接 IDE",
+    "description": "从外部终端启动时，连接正在运行的 VS Code 或 JetBrains IDE。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#autoconnectide",
+    "deprecated": false
+  },
+  {
+    "key": "autoContinueAtUsageLimit",
+    "title": "达到限额后自动继续",
+    "description": "保持会话开启，额度恢复后继续未完成的任务。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#autocontinueatusagelimit",
+    "deprecated": false
+  },
+  {
+    "key": "autoInstallIdeExtension",
+    "title": "自动安装 IDE 扩展",
+    "description": "允许在外部终端使用 /ide 安装编辑器扩展。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#autoinstallideextension",
+    "deprecated": false
+  },
+  {
+    "key": "autoMemoryDirectory",
+    "title": "自动记忆目录",
+    "description": "指定 Claude 存放自动记忆文件的位置。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "~/my-memory-dir",
+    "url": "https://code.claude.com/docs/en/settings-reference#automemorydirectory",
+    "deprecated": false
+  },
+  {
+    "key": "autoMemoryEnabled",
+    "title": "自动记忆",
+    "description": "允许 Claude 跨会话保留项目偏好和常用信息。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#automemoryenabled",
+    "deprecated": false
+  },
+  {
+    "key": "autoMode",
+    "title": "自动模式规则",
+    "description": "使用文字说明自动审批时的环境、允许条件和拒绝条件。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "soft_deny": [
+        "$defaults",
+        "Never run terraform apply"
+      ]
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#automode",
+    "deprecated": false
+  },
+  {
+    "key": "autoMode.classifyAllShell",
+    "title": "审核所有命令",
+    "description": "让分类器检查所有 Shell 命令，包括命中允许规则的命令。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#automode-classifyallshell",
+    "deprecated": false
+  },
+  {
+    "key": "autoScrollEnabled",
+    "title": "自动跟随输出",
+    "description": "全屏界面收到新内容时自动滚动到底部。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#autoscrollenabled",
+    "deprecated": false
+  },
+  {
+    "key": "autoUpdatesChannel",
+    "title": "更新通道",
+    "description": "选择尽快获取最新版，或等待稳定版发布。",
+    "category": "updates",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "stable",
+    "url": "https://code.claude.com/docs/en/settings-reference#autoupdateschannel",
+    "deprecated": false
+  },
+  {
+    "key": "availableModels",
+    "title": "可选模型",
+    "description": "限制模型选择器中可用的模型别名和 ID。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "sonnet",
+      "haiku"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#availablemodels",
+    "deprecated": false
+  },
+  {
+    "key": "availableModelsMatch",
+    "title": "模型匹配方式",
+    "description": "选择按前缀匹配模型系列，或精确限定模型版本。",
+    "category": "model",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "prefix",
+    "example": "exact",
+    "url": "https://code.claude.com/docs/en/settings-reference#availablemodelsmatch",
+    "deprecated": false
+  },
+  {
+    "key": "awaySummaryEnabled",
+    "title": "离开后显示摘要",
+    "description": "返回终端时显示会话期间的进展。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#awaysummaryenabled",
+    "deprecated": false
+  },
+  {
+    "key": "awsAuthRefresh",
+    "title": "AWS 凭证刷新",
+    "description": "指定 Bedrock 身份凭证过期时调用的刷新命令。",
+    "category": "auth",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "aws sso login --profile myprofile",
+    "url": "https://code.claude.com/docs/en/settings-reference#awsauthrefresh",
+    "deprecated": false
+  },
+  {
+    "key": "awsCredentialExport",
+    "title": "AWS 凭证导出",
+    "description": "指定输出 Bedrock 凭证 JSON 的本地命令。",
+    "category": "auth",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "/bin/generate_aws_grant.sh",
+    "url": "https://code.claude.com/docs/en/settings-reference#awscredentialexport",
+    "deprecated": false
+  },
+  {
+    "key": "axScreenReader",
+    "title": "屏幕阅读器模式",
+    "description": "调整终端输出，使屏幕阅读器更容易朗读。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#axscreenreader",
+    "deprecated": false
+  },
+  {
+    "key": "bashEditDiffEnabled",
+    "title": "跟踪命令修改",
+    "description": "在所有权限模式中记录 Bash 命令修改的文件。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#basheditdiffenabled",
+    "deprecated": false
+  },
+  {
+    "key": "bashOutputMaxChars",
+    "title": "命令输出长度",
+    "description": "设置成功命令回传给 Claude 的字符数，实际范围为 4000 至 128000。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": 100000,
+    "url": "https://code.claude.com/docs/en/settings-reference#bashoutputmaxchars",
+    "deprecated": false
+  },
+  {
+    "key": "blockedMarketplaces",
+    "title": "禁止的插件市场",
+    "description": "阻止用户从指定市场来源安装插件。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      {
+        "source": "github",
+        "repo": "untrusted/plugins"
+      }
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#blockedmarketplaces",
+    "deprecated": false
+  },
+  {
+    "key": "browserExternalPageTools",
+    "title": "外部页面工具",
+    "description": "限制 Claude 操作桌面浏览器面板中的外部网页。",
+    "category": "tools",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "disabled",
+    "url": "https://code.claude.com/docs/en/settings-reference#browserexternalpagetools",
+    "deprecated": false
+  },
+  {
+    "key": "channelsEnabled",
+    "title": "频道消息",
+    "description": "允许组织成员使用频道接收外部消息。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#channelsenabled",
+    "deprecated": false
+  },
+  {
+    "key": "claudeInChromeDefaultEnabled",
+    "title": "默认连接 Chrome",
+    "description": "启动交互式会话时自动启用浏览器集成。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#claudeinchromedefaultenabled",
+    "deprecated": false
+  },
+  {
+    "key": "claudeMd",
+    "title": "组织级指令",
+    "description": "统一提供所有成员会话中加载的 CLAUDE.md 指令。",
+    "category": "memory",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "# Engineering rules\n\n- Always run make lint before committing.\n- Never push directly to main.",
+    "url": "https://code.claude.com/docs/en/settings-reference#claudemd",
+    "deprecated": false
+  },
+  {
+    "key": "claudeMdExcludes",
+    "title": "排除记忆文件",
+    "description": "按路径模式跳过指定的 CLAUDE.md 文件。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "**/vendor/**/CLAUDE.md"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#claudemdexcludes",
+    "deprecated": false
+  },
+  {
+    "key": "cleanupPeriodDays",
+    "title": "会话保留天数",
+    "description": "超过指定天数后清理历史会话记录，至少保留 1 天。",
+    "category": "privacy",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "30",
+    "example": 20,
+    "url": "https://code.claude.com/docs/en/settings-reference#cleanupperioddays",
+    "deprecated": false
+  },
+  {
+    "key": "companyAnnouncements",
+    "title": "启动公告",
+    "description": "添加组织成员启动 Claude Code 时看到的公告。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "Welcome to Acme Corp! Review our code guidelines at docs.example.com"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#companyannouncements",
+    "deprecated": false
+  },
+  {
+    "key": "copyFullResponse",
+    "title": "复制完整回复",
+    "description": "运行 /copy 时直接复制完整回复，跳过选择器。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#copyfullresponse",
+    "deprecated": false
+  },
+  {
+    "key": "copyOnSelect",
+    "title": "选中即复制",
+    "description": "在支持的终端中将鼠标选中的文本自动复制到剪贴板。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#copyonselect",
+    "deprecated": false
+  },
+  {
+    "key": "crossSessionInbound",
+    "title": "跨会话消息",
+    "description": "选择直接接收、暂存或拒绝其他会话发来的消息。",
+    "category": "agents",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "hold",
+    "url": "https://code.claude.com/docs/en/settings-reference#crosssessioninbound",
+    "deprecated": false
+  },
+  {
+    "key": "customHeadersHelper",
+    "title": "网关请求头命令",
+    "description": "指定动态生成网关 HTTP 请求头的命令。",
+    "category": "auth",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "/usr/local/bin/gateway-headers.sh",
+    "url": "https://code.claude.com/docs/en/settings-reference#customheadershelper",
+    "deprecated": false
+  },
+  {
+    "key": "defaultShell",
+    "title": "默认命令解释器",
+    "description": "选择执行感叹号前缀命令的 Shell。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "bash",
+    "example": "powershell",
+    "url": "https://code.claude.com/docs/en/settings-reference#defaultshell",
+    "deprecated": false
+  },
+  {
+    "key": "defaultToAgentsView",
+    "title": "默认打开智能体视图",
+    "description": "不带参数启动 Claude Code 时进入智能体列表。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#defaulttoagentsview",
+    "deprecated": false
+  },
+  {
+    "key": "deniedMcpServers",
+    "title": "MCP 禁止列表",
+    "description": "按服务名称、完整启动命令或 URL 禁止访问特定服务。",
+    "category": "mcp",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      {
+        "serverName": "filesystem"
+      }
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#deniedmcpservers",
+    "deprecated": false
+  },
+  {
+    "key": "deniedModels",
+    "title": "禁止使用的模型",
+    "description": "列出不可使用的模型，优先于允许列表。",
+    "category": "model",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "claude-opus-5-5"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#deniedmodels",
+    "deprecated": false
+  },
+  {
+    "key": "desktopMcpServersListScope",
+    "title": "桌面 MCP 规则范围",
+    "description": "控制允许列表和禁止列表在桌面端的适用范围。",
+    "category": "mcp",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "all",
+    "url": "https://code.claude.com/docs/en/settings-reference#desktopmcpserverslistscope",
+    "deprecated": false
+  },
+  {
+    "key": "desktopSessionCleanupPeriodDays",
+    "title": "桌面会话保留天数",
+    "description": "设置 Claude Desktop 和 Cowork 会话的保留期限。",
+    "category": "privacy",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "0",
+    "example": 90,
+    "url": "https://code.claude.com/docs/en/settings-reference#desktopsessioncleanupperioddays",
+    "deprecated": false
+  },
+  {
+    "key": "dialogExpiry",
+    "title": "远程对话框超时",
+    "description": "设置等待远程控制端或 SDK 宿主回应的时长。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "5m",
+    "example": "10m",
+    "url": "https://code.claude.com/docs/en/settings-reference#dialogexpiry",
+    "deprecated": false
+  },
+  {
+    "key": "diffTool",
+    "title": "差异查看器",
+    "description": "选择在编辑器或终端中查看拟议的文件修改。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "auto",
+    "example": "terminal",
+    "url": "https://code.claude.com/docs/en/settings-reference#difftool",
+    "deprecated": false
+  },
+  {
+    "key": "disableAgentView",
+    "title": "禁用智能体视图",
+    "description": "停止后台智能体并隐藏智能体视图。",
+    "category": "agents",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disableagentview",
+    "deprecated": false
+  },
+  {
+    "key": "disableAllHooks",
+    "title": "禁用所有钩子",
+    "description": "同时关闭钩子、自定义状态栏和文件补全命令。",
+    "category": "hooks",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disableallhooks",
+    "deprecated": false
+  },
+  {
+    "key": "disableArtifact",
+    "title": "禁用作品工具（已弃用）",
+    "description": "请改用 enableArtifact 控制作品工具。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disableartifact",
+    "deprecated": true
+  },
+  {
+    "key": "disableAutoMode",
+    "title": "禁用自动模式",
+    "description": "从权限模式列表中移除自动审批选项。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "disable",
+    "url": "https://code.claude.com/docs/en/settings-reference#disableautomode",
+    "deprecated": false
+  },
+  {
+    "key": "disableBrowserExternalNavigation",
+    "title": "限制外部网页",
+    "description": "将桌面浏览器面板的访问范围限制到本机。",
+    "category": "tools",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disablebrowserexternalnavigation",
+    "deprecated": false
+  },
+  {
+    "key": "disableBundledSkills",
+    "title": "禁用内置技能",
+    "description": "停用随 Claude Code 附带的技能和工作流。",
+    "category": "plugins",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disablebundledskills",
+    "deprecated": false
+  },
+  {
+    "key": "disableClaudeAiConnectors",
+    "title": "禁用云端连接器",
+    "description": "不再从 claude.ai 获取连接器。",
+    "category": "mcp",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disableclaudeaiconnectors",
+    "deprecated": false
+  },
+  {
+    "key": "disableCommandPluginSources",
+    "title": "禁用命令安装插件",
+    "description": "禁止插件市场通过执行命令安装插件。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disablecommandpluginsources",
+    "deprecated": false
+  },
+  {
+    "key": "disableDeepLinkRegistration",
+    "title": "禁用深层链接注册",
+    "description": "停止注册 claude-cli:// 协议处理程序。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "disable",
+    "url": "https://code.claude.com/docs/en/settings-reference#disabledeeplinkregistration",
+    "deprecated": false
+  },
+  {
+    "key": "disableDesktopLocalSessions",
+    "title": "禁用本机桌面会话",
+    "description": "保留 SSH 和云端会话，停用桌面端的本机代码会话。",
+    "category": "remote",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disabledesktoplocalsessions",
+    "deprecated": false
+  },
+  {
+    "key": "disableDirectMcpSkills",
+    "title": "禁用直接 MCP 技能",
+    "description": "停用来自非连接器 MCP 服务的技能。",
+    "category": "mcp",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills",
+    "deprecated": false
+  },
+  {
+    "key": "disabledMcpjsonServers",
+    "title": "已拒绝的项目服务",
+    "description": "拒绝项目 .mcp.json 中列出的指定服务。",
+    "category": "mcp",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "filesystem"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#disabledmcpjsonservers",
+    "deprecated": false
+  },
+  {
+    "key": "disableMobileSimulatorTools",
+    "title": "禁用模拟器工具",
+    "description": "禁止 Claude 操作桌面端的 iOS 模拟器面板。",
+    "category": "tools",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disablemobilesimulatortools",
+    "deprecated": false
+  },
+  {
+    "key": "disableRemoteControl",
+    "title": "禁用远程控制",
+    "description": "阻止通过远程控制连接会话。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disableremotecontrol",
+    "deprecated": false
+  },
+  {
+    "key": "disableRemotePreviewScripts",
+    "title": "禁用远程预览脚本",
+    "description": "停止执行桌面 SSH 或 WSL 会话中预览的 HTML 脚本。",
+    "category": "remote",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disableremotepreviewscripts",
+    "deprecated": false
+  },
+  {
+    "key": "disableSideloadFlags",
+    "title": "禁用命令行旁加载",
+    "description": "阻止通过命令行临时加载插件、子智能体和 MCP 服务。",
+    "category": "enterprise",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disablesideloadflags",
+    "deprecated": false
+  },
+  {
+    "key": "disableSkillShellExecution",
+    "title": "禁用技能内联命令",
+    "description": "禁止技能和自定义命令中的内联 Shell 执行。",
+    "category": "plugins",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disableskillshellexecution",
+    "deprecated": false
+  },
+  {
+    "key": "disableWindowsBashCommandSplit",
+    "title": "禁用长命令拆分",
+    "description": "在 Windows 上保留长 Bash 命令为一个参数。",
+    "category": "enterprise",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disablewindowsbashcommandsplit",
+    "deprecated": false
+  },
+  {
+    "key": "disableWorkflows",
+    "title": "禁用动态工作流",
+    "description": "组织统一关闭动态工作流。",
+    "category": "hooks",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#disableworkflows",
+    "deprecated": false
+  },
+  {
+    "key": "editorMode",
+    "title": "编辑模式",
+    "description": "选择标准输入方式或 Vim 快捷键。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "normal",
+    "example": "vim",
+    "url": "https://code.claude.com/docs/en/settings-reference#editormode",
+    "deprecated": false
+  },
+  {
+    "key": "effortLevel",
+    "title": "推理强度",
+    "description": "设置模型默认的推理深度。强度越高，通常耗时和用量越多。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "xhigh",
+    "url": "https://code.claude.com/docs/en/settings-reference#effortlevel",
+    "deprecated": false
+  },
+  {
+    "key": "emojiCompletionEnabled",
+    "title": "表情补全",
+    "description": "在输入框中提示并替换冒号包围的表情短码。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#emojicompletionenabled",
+    "deprecated": false
+  },
+  {
+    "key": "enableAllProjectMcpServers",
+    "title": "自动批准项目服务",
+    "description": "无需逐一确认即可加载项目 .mcp.json 中的所有服务。",
+    "category": "mcp",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#enableallprojectmcpservers",
+    "deprecated": false
+  },
+  {
+    "key": "enableArtifact",
+    "title": "启用作品工具",
+    "description": "允许 Claude 创建可交互的作品。任一设置文件关闭后均会停用。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#enableartifact",
+    "deprecated": false
+  },
+  {
+    "key": "enabledMcpjsonServers",
+    "title": "已批准的项目服务",
+    "description": "允许自动加载项目 .mcp.json 中指定的服务。",
+    "category": "mcp",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "memory",
+      "github"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#enabledmcpjsonservers",
+    "deprecated": false
+  },
+  {
+    "key": "enabledPlugins",
+    "title": "已启用插件",
+    "description": "按「插件名@市场名」分别设置启用状态。",
+    "category": "plugins",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "code-formatter@team-tools": true,
+      "deployment-tools@team-tools": true,
+      "experimental-features@personal": false
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#enabledplugins",
+    "deprecated": false
+  },
+  {
+    "key": "enableWorkflows",
+    "title": "动态工作流",
+    "description": "允许 Claude 协调多个智能体执行任务。",
+    "category": "hooks",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#enableworkflows",
+    "deprecated": false
+  },
+  {
+    "key": "enforceAnthropicSignIn",
+    "title": "强制登录",
+    "description": "要求使用 claude.ai 或企业管理控制台登录。",
+    "category": "auth",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#enforceanthropicsignin",
+    "deprecated": false
+  },
+  {
+    "key": "enforceAvailableModels",
+    "title": "严格限制默认模型",
+    "description": "选择默认模型时也必须符合可用模型列表。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#enforceavailablemodels",
+    "deprecated": false
+  },
+  {
+    "key": "env",
+    "title": "环境变量",
+    "description": "为每次会话及其子进程设置字符串值。敏感内容将以明文写入文件。",
+    "category": "env",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "DISABLE_AUTO_COMPACT": "1",
+      "ANTHROPIC_BASE_URL": "https://proxy.example.com"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#env",
+    "deprecated": false
+  },
+  {
+    "key": "externalEditorContext",
+    "title": "外部编辑器上下文",
+    "description": "按 Ctrl+G 时将上一条回复作为注释带入外部编辑器。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#externaleditorcontext",
+    "deprecated": false
+  },
+  {
+    "key": "extraKnownMarketplaces",
+    "title": "附加插件市场",
+    "description": "为项目或组织注册额外的插件市场。",
+    "category": "plugins",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "acme-tools": {
+        "source": {
+          "source": "github",
+          "repo": "acme-corp/claude-plugins"
+        }
+      },
+      "security-plugins": {
+        "source": {
+          "source": "git",
+          "url": "https://git.example.com/security/plugins.git"
+        }
+      }
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#extraknownmarketplaces",
+    "deprecated": false
+  },
+  {
+    "key": "fallbackModel",
+    "title": "备用模型",
+    "description": "主模型过载时，按顺序尝试最多三个备用模型。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "claude-sonnet-5",
+      "claude-haiku-5-5"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#fallbackmodel",
+    "deprecated": false
+  },
+  {
+    "key": "fastMode",
+    "title": "快速模式",
+    "description": "在支持的模型上加快响应速度，可能增加用量费用。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#fastmode",
+    "deprecated": false
+  },
+  {
+    "key": "fastModePerSessionOptIn",
+    "title": "每次手动启用快速模式",
+    "description": "每次新会话都需要重新确认使用快速模式。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#fastmodepersessionoptin",
+    "deprecated": false
+  },
+  {
+    "key": "feedbackDrafts",
+    "title": "反馈草稿",
+    "description": "选择生成反馈草稿时提醒、静默保存或彻底关闭。",
+    "category": "privacy",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "notify",
+    "example": "quiet",
+    "url": "https://code.claude.com/docs/en/settings-reference#feedbackdrafts",
+    "deprecated": false
+  },
+  {
+    "key": "feedbackSurveyRate",
+    "title": "问卷显示概率",
+    "description": "设置符合条件的会话显示质量问卷的概率，范围为 0 至 1。",
+    "category": "privacy",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": 0.05,
+    "url": "https://code.claude.com/docs/en/settings-reference#feedbacksurveyrate",
+    "deprecated": false
+  },
+  {
+    "key": "fileCheckpointingEnabled",
+    "title": "文件检查点",
+    "description": "保存文件快照，以便通过 /rewind 恢复。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#filecheckpointingenabled",
+    "deprecated": false
+  },
+  {
+    "key": "fileSuggestion",
+    "title": "文件补全命令",
+    "description": "自定义输入 @ 时用于查找候选文件的命令。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "type": "command",
+      "command": "~/.claude/file-suggestion.sh"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#filesuggestion",
+    "deprecated": false
+  },
+  {
+    "key": "footerLinksRegexes",
+    "title": "页脚链接匹配",
+    "description": "将输出中的工单或审查编号转换成可点击链接。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      {
+        "type": "regex",
+        "pattern": "\\b(?<key>PROJ-\\d+)\\b",
+        "url": "https://issues.example.com/browse/{key}",
+        "label": "{key}"
+      }
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#footerlinksregexes",
+    "deprecated": false
+  },
+  {
+    "key": "forceLoginGatewayUrl",
+    "title": "登录网关地址",
+    "description": "指定登录页面默认连接的网关 URL。",
+    "category": "auth",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "https://claude-gateway.example.com",
+    "url": "https://code.claude.com/docs/en/settings-reference#forcelogingatewayurl",
+    "deprecated": false
+  },
+  {
+    "key": "forceLoginMethod",
+    "title": "限定登录方式",
+    "description": "限制使用 claude.ai、Claude Console 或网关登录。",
+    "category": "auth",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "claudeai",
+    "url": "https://code.claude.com/docs/en/settings-reference#forceloginmethod",
+    "deprecated": false
+  },
+  {
+    "key": "forceLoginOrgUUID",
+    "title": "限定登录组织",
+    "description": "通过托管设置限制可登录的 claude.ai 组织。",
+    "category": "auth",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "00000000-0000-4000-8000-000000000000"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#forceloginorguuid",
+    "deprecated": false
+  },
+  {
+    "key": "forceRemoteSettingsRefresh",
+    "title": "强制刷新托管配置",
+    "description": "等待服务端策略拉取成功后再启动。",
+    "category": "enterprise",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#forceremotesettingsrefresh",
+    "deprecated": false
+  },
+  {
+    "key": "gatewayInternalNetworks",
+    "title": "网关内部网段",
+    "description": "指定用于内网网关的公网 IPv4 地址段，最多四个。",
+    "category": "auth",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [],
+    "url": "https://code.claude.com/docs/en/settings-reference#gatewayinternalnetworks",
+    "deprecated": false
+  },
+  {
+    "key": "gcpAuthRefresh",
+    "title": "Google Cloud 凭证刷新",
+    "description": "指定 Google Cloud 身份凭证更新命令。",
+    "category": "auth",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "gcloud auth application-default login",
+    "url": "https://code.claude.com/docs/en/settings-reference#gcpauthrefresh",
+    "deprecated": false
+  },
+  {
+    "key": "hooks",
+    "title": "生命周期钩子",
+    "description": "在会话启动、工具调用、任务完成等事件发生时运行自定义操作。",
+    "category": "hooks",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "~/.claude/hooks/check-bash.sh"
+            }
+          ]
+        }
+      ]
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#hooks",
+    "deprecated": false
+  },
+  {
+    "key": "httpHookAllowedEnvVars",
+    "title": "钩子环境变量",
+    "description": "限制 HTTP 钩子可用于请求头的环境变量。",
+    "category": "hooks",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "MY_TOKEN",
+      "HOOK_SECRET"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#httphookallowedenvvars",
+    "deprecated": false
+  },
+  {
+    "key": "idleCompaction",
+    "title": "空闲时压缩",
+    "description": "长对话空闲后自动压缩上下文。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#idlecompaction",
+    "deprecated": false
+  },
+  {
+    "key": "includeCoAuthoredBy",
+    "title": "合著者署名（已弃用）",
+    "description": "请改用 attribution 调整提交与拉取请求的署名。",
+    "category": "git",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#includecoauthoredby",
+    "deprecated": true
+  },
+  {
+    "key": "includeGitInstructions",
+    "title": "内置 Git 指令",
+    "description": "向 Claude 提供创建提交和拉取请求的内置说明。",
+    "category": "git",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#includegitinstructions",
+    "deprecated": false
+  },
+  {
+    "key": "inferenceIdpOidc",
+    "title": "企业网关登录",
+    "description": "指定用于模型网关的 OpenID Connect 身份提供商。",
+    "category": "auth",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "clientId": "YOUR_CLIENT_ID",
+      "issuer": "https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#inferenceidpoidc",
+    "deprecated": false
+  },
+  {
+    "key": "inputNeededNotifEnabled",
+    "title": "等待输入提醒",
+    "description": "Claude 需要你回应时发送推送通知。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#inputneedednotifenabled",
+    "deprecated": false
+  },
+  {
+    "key": "isolatePeerMachines",
+    "title": "跨设备消息确认",
+    "description": "向其他机器上的会话发送消息前先询问。",
+    "category": "agents",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#isolatepeermachines",
+    "deprecated": false
+  },
+  {
+    "key": "keybindingFlavor",
+    "title": "编辑快捷键（已弃用）",
+    "description": "此选项已失效，单词编辑快捷键遵循 readline 约定。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "url": "https://code.claude.com/docs/en/settings-reference#keybindingflavor",
+    "deprecated": true
+  },
+  {
+    "key": "language",
+    "title": "回复语言",
+    "description": "指定 Claude 默认使用的自然语言，例如简体中文。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "japanese",
+    "url": "https://code.claude.com/docs/en/settings-reference#language",
+    "deprecated": false
+  },
+  {
+    "key": "leftArrowOpensAgents",
+    "title": "左方向键切换视图",
+    "description": "允许按左方向键将会话转入后台并打开智能体视图。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#leftarrowopensagents",
+    "deprecated": false
+  },
+  {
+    "key": "managedMcpServers",
+    "title": "组织提供的 MCP 服务",
+    "description": "为所有用户添加不可自行删除的远程 HTTPS 服务。",
+    "category": "mcp",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "search": {
+        "type": "http",
+        "url": "https://search.example.com/mcp"
+      }
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#managedmcpservers",
+    "deprecated": false
+  },
+  {
+    "key": "managedSourcesBehavior",
+    "title": "托管策略合并方式",
+    "description": "只采用优先级最高的托管来源，或合并多个来源。",
+    "category": "enterprise",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "first-wins",
+    "example": "merge",
+    "url": "https://code.claude.com/docs/en/settings-reference#managedsourcesbehavior",
+    "deprecated": false
+  },
+  {
+    "key": "maxEffortLevel",
+    "title": "推理强度上限",
+    "description": "为所有模型设定可用的最高推理强度。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "medium",
+    "url": "https://code.claude.com/docs/en/settings-reference#maxeffortlevel",
+    "deprecated": false
+  },
+  {
+    "key": "maxProseWidth",
+    "title": "正文最大宽度",
+    "description": "限制宽终端中每行正文的列数，最少 40 列。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": 80,
+    "url": "https://code.claude.com/docs/en/settings-reference#maxprosewidth",
+    "deprecated": false
+  },
+  {
+    "key": "minimumVersion",
+    "title": "更新版本下限",
+    "description": "自动更新时不安装低于此版本的 Claude Code。",
+    "category": "updates",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "2.1.323",
+    "url": "https://code.claude.com/docs/en/settings-reference#minimumversion",
+    "deprecated": false
+  },
+  {
+    "key": "model",
+    "title": "默认模型",
+    "description": "设置新会话使用的模型，支持模型别名和完整模型 ID。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "claude-sonnet-5",
+    "url": "https://code.claude.com/docs/en/settings-reference#model",
+    "deprecated": false
+  },
+  {
+    "key": "modelOverrides",
+    "title": "模型 ID 映射",
+    "description": "将 Anthropic 模型 ID 映射到服务商部署的模型标识。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "claude-opus-4-6": "arn:aws:bedrock:us-east-1:123456789012:inference-profile/example"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#modeloverrides",
+    "deprecated": false
+  },
+  {
+    "key": "modelPicker",
+    "title": "模型选择器",
+    "description": "自定义 /model 中显示的模型、排列顺序和名称。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "options": [
+        {
+          "model": "us.anthropic.claude-opus-4-8",
+          "label": "Opus (production)"
+        },
+        {
+          "model": "us.anthropic.claude-sonnet-4-6",
+          "label": "Sonnet (production)",
+          "description": "Day-to-day work"
+        }
+      ]
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#modelpicker",
+    "deprecated": false
+  },
+  {
+    "key": "modelPricing",
+    "title": "模型计费标准",
+    "description": "用组织的合同费率计算用量报告和预算。",
+    "category": "model",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "multiplier": 0.85,
+      "overrides": {
+        "claude-sonnet-4-6": {
+          "input": 2.4,
+          "output": 12,
+          "cacheRead": 0.24,
+          "cacheWrite": 3
+        }
+      }
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#modelpricing",
+    "deprecated": false
+  },
+  {
+    "key": "modelSettings",
+    "title": "按模型配置",
+    "description": "为不同模型单独设置推理强度、上限和自动压缩阈值。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "claude-opus-5-5": {
+        "effortLevel": "high"
+      }
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#modelsettings",
+    "deprecated": false
+  },
+  {
+    "key": "otelHeadersHelper",
+    "title": "遥测请求头命令",
+    "description": "动态生成 OpenTelemetry 请求头的本地命令。",
+    "category": "auth",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "/bin/generate_otel_headers.sh",
+    "url": "https://code.claude.com/docs/en/settings-reference#otelheadershelper",
+    "deprecated": false
+  },
+  {
+    "key": "outputStyle",
+    "title": "输出风格",
+    "description": "选择 Claude 的角色、语气和回答格式。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "Explanatory",
+    "url": "https://code.claude.com/docs/en/settings-reference#outputstyle",
+    "deprecated": false
+  },
+  {
+    "key": "parentSettingsBehavior",
+    "title": "宿主策略合并方式",
+    "description": "指定托管策略和 SDK 或 IDE 宿主限制的合并方式。",
+    "category": "enterprise",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "first-wins",
+    "example": "merge",
+    "url": "https://code.claude.com/docs/en/settings-reference#parentsettingsbehavior",
+    "deprecated": false
+  },
+  {
+    "key": "permissionExplainerEnabled",
+    "title": "命令解释（已移除）",
+    "description": "自 2.1.257 起不再提供权限提示中的命令解释功能。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "true",
+    "url": "https://code.claude.com/docs/en/settings-reference#permissionexplainerenabled",
+    "deprecated": true
+  },
+  {
+    "key": "permissions",
+    "title": "工具权限",
+    "description": "设置允许、询问和拒绝规则，以及新会话的默认权限模式。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "allow": [
+        "Bash(npm run *)"
+      ],
+      "ask": [
+        "Bash(git push *)"
+      ],
+      "deny": [
+        "Read(./.env)"
+      ],
+      "defaultMode": "acceptEdits"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#permissions",
+    "deprecated": false
+  },
+  {
+    "key": "permissions.additionalDirectories",
+    "title": "附加工作目录",
+    "description": "在当前目录之外，指定 Claude 可以访问的其他目录。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "../docs/"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#permissions-additionaldirectories",
+    "deprecated": false
+  },
+  {
+    "key": "permissions.allow",
+    "title": "自动允许",
+    "description": "工具操作命中规则后，无需逐次确认。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "Read(~/.zshrc)"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#permissions-allow",
+    "deprecated": false
+  },
+  {
+    "key": "permissions.ask",
+    "title": "始终询问",
+    "description": "命中规则时先请求用户确认。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "Bash(git push *)"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#permissions-ask",
+    "deprecated": false
+  },
+  {
+    "key": "permissions.blockReadsOutsideWorkingDirectories",
+    "title": "禁止读取目录外文件",
+    "description": "阻止文件工具读取工作目录之外的内容。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#permissions-blockreadsoutsideworkingdirectories",
+    "deprecated": false
+  },
+  {
+    "key": "permissions.blockWritesOutsideWorkingDirectories",
+    "title": "禁止写入目录外文件",
+    "description": "阻止文件编辑工具修改工作目录之外的内容。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#permissions-blockwritesoutsideworkingdirectories",
+    "deprecated": false
+  },
+  {
+    "key": "permissions.defaultMode",
+    "title": "默认权限模式",
+    "description": "选择新会话如何处理工具调用和审批。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "acceptEdits",
+    "url": "https://code.claude.com/docs/en/settings-reference#permissions-defaultmode",
+    "deprecated": false
+  },
+  {
+    "key": "permissions.deny",
+    "title": "始终拒绝",
+    "description": "阻止匹配的工具调用，优先于询问和允许规则。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Read(./config/credentials.json)",
+      "Bash(curl *)"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#permissions-deny",
+    "deprecated": false
+  },
+  {
+    "key": "permissions.denyInsteadOfPrompting",
+    "title": "自动拒绝待确认操作",
+    "description": "无人值守时拒绝需要确认的工具调用，避免会话停滞。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#permissions-denyinsteadofprompting",
+    "deprecated": false
+  },
+  {
+    "key": "permissions.disableBypassPermissionsMode",
+    "title": "禁止跳过权限检查",
+    "description": "阻止会话进入 bypassPermissions 模式。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "disable",
+    "url": "https://code.claude.com/docs/en/settings-reference#permissions-disablebypasspermissionsmode",
+    "deprecated": false
+  },
+  {
+    "key": "plansDirectory",
+    "title": "计划存放目录",
+    "description": "指定计划模式生成文件的保存位置。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "./plans",
+    "url": "https://code.claude.com/docs/en/settings-reference#plansdirectory",
+    "deprecated": false
+  },
+  {
+    "key": "pluginConfigs",
+    "title": "插件配置",
+    "description": "保存各插件的配置表单值。",
+    "category": "plugins",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "deployer@acme-tools": {
+        "options": {
+          "api_endpoint": "https://api.example.com"
+        }
+      }
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#pluginconfigs",
+    "deprecated": false
+  },
+  {
+    "key": "pluginSuggestionMarketplaces",
+    "title": "插件推荐来源",
+    "description": "选择哪些市场可以在 /plugin 中推荐插件。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "acme-corp-plugins"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#pluginsuggestionmarketplaces",
+    "deprecated": false
+  },
+  {
+    "key": "pluginTrustMessage",
+    "title": "插件信任提示",
+    "description": "在安装插件前的信任提示中添加组织说明。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "All plugins from our marketplace are approved by IT",
+    "url": "https://code.claude.com/docs/en/settings-reference#plugintrustmessage",
+    "deprecated": false
+  },
+  {
+    "key": "policyHelper",
+    "title": "策略生成程序",
+    "description": "启动时运行指定程序，动态生成组织托管设置。",
+    "category": "enterprise",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "path": "/usr/local/bin/claude-policy",
+      "timeoutMs": 5000,
+      "refreshIntervalMs": 300000
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#policyhelper",
+    "deprecated": false
+  },
+  {
+    "key": "policyHelper.path",
+    "title": "策略程序路径",
+    "description": "指定策略生成程序的可执行文件。",
+    "category": "enterprise",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "/usr/local/bin/claude-policy",
+    "url": "https://code.claude.com/docs/en/settings-reference#policyhelper-path",
+    "deprecated": false
+  },
+  {
+    "key": "policyHelper.refreshIntervalMs",
+    "title": "策略刷新间隔",
+    "description": "按毫秒指定刷新间隔。填 0 关闭刷新，其余值至少为 60000。",
+    "category": "enterprise",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": 300000,
+    "url": "https://code.claude.com/docs/en/settings-reference#policyhelper-refreshintervalms",
+    "deprecated": false
+  },
+  {
+    "key": "policyHelper.timeoutMs",
+    "title": "策略程序超时",
+    "description": "设置等待策略生成程序返回结果的毫秒数。",
+    "category": "enterprise",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "10000",
+    "example": 5000,
+    "url": "https://code.claude.com/docs/en/settings-reference#policyhelper-timeoutms",
+    "deprecated": false
+  },
+  {
+    "key": "precomputeCompactionEnabled",
+    "title": "提前生成压缩摘要",
+    "description": "在上下文即将填满之前，在后台准备摘要。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#precomputecompactionenabled",
+    "deprecated": false
+  },
+  {
+    "key": "preferredNotifChannel",
+    "title": "通知方式",
+    "description": "选择任务完成后使用终端响铃或桌面通知。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "auto",
+    "example": "terminal_bell",
+    "url": "https://code.claude.com/docs/en/settings-reference#preferrednotifchannel",
+    "deprecated": false
+  },
+  {
+    "key": "prefersReducedMotion",
+    "title": "减少动态效果",
+    "description": "简化或关闭加载、闪烁和渐变动画。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#prefersreducedmotion",
+    "deprecated": false
+  },
+  {
+    "key": "prependPlugins",
+    "title": "前置插件",
+    "description": "指定在用户安装的所有模组之前运行的组织模组。",
+    "category": "plugins",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "acme-guard@acme-tools",
+      "sec-default@builtin"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#prependplugins",
+    "deprecated": false
+  },
+  {
+    "key": "processWrapper",
+    "title": "进程启动器",
+    "description": "在 macOS 或 Linux 上通过指定程序启动后台进程。",
+    "category": "agents",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "/opt/corp/launcher --profile claude",
+    "url": "https://code.claude.com/docs/en/settings-reference#processwrapper",
+    "deprecated": false
+  },
+  {
+    "key": "promptCacheTtl",
+    "title": "提示词缓存时长",
+    "description": "选择主会话提示词缓存的有效期。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "1h",
+    "url": "https://code.claude.com/docs/en/settings-reference#promptcachettl",
+    "deprecated": false
+  },
+  {
+    "key": "promptSuggestionEnabled",
+    "title": "输入建议",
+    "description": "在输入框中显示下一步提示词建议。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#promptsuggestionenabled",
+    "deprecated": false
+  },
+  {
+    "key": "prStatusFooterEnabled",
+    "title": "PR 状态徽标",
+    "description": "在输入框下方显示拉取请求的审查状态。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#prstatusfooterenabled",
+    "deprecated": false
+  },
+  {
+    "key": "prUrlTemplate",
+    "title": "PR 链接模板",
+    "description": "自定义拉取请求链接，便于使用内部代码审查平台。",
+    "category": "git",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "https://reviews.example.com/{owner}/{repo}/pull/{number}",
+    "url": "https://code.claude.com/docs/en/settings-reference#prurltemplate",
+    "deprecated": false
+  },
+  {
+    "key": "remote.defaultEnvironmentId",
+    "title": "默认云端环境",
+    "description": "为 claude --cloud 指定默认运行环境 ID。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "env_0123abcd",
+    "url": "https://code.claude.com/docs/en/settings-reference#remote-defaultenvironmentid",
+    "deprecated": false
+  },
+  {
+    "key": "remoteControlAtStartup",
+    "title": "启动时开启远程控制",
+    "description": "新会话启动后自动连接远程控制。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#remotecontrolatstartup",
+    "deprecated": false
+  },
+  {
+    "key": "requiredMaximumVersion",
+    "title": "允许的最高版本",
+    "description": "阻止启动高于组织指定版本的客户端。",
+    "category": "updates",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "2.1.150",
+    "url": "https://code.claude.com/docs/en/settings-reference#requiredmaximumversion",
+    "deprecated": false
+  },
+  {
+    "key": "requiredMinimumVersion",
+    "title": "允许的最低版本",
+    "description": "阻止启动低于组织指定版本的客户端。",
+    "category": "updates",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "2.1.150",
+    "url": "https://code.claude.com/docs/en/settings-reference#requiredminimumversion",
+    "deprecated": false
+  },
+  {
+    "key": "respectGitignore",
+    "title": "遵循 .gitignore",
+    "description": "在 @ 文件选择器中隐藏 Git 忽略的文件。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#respectgitignore",
+    "deprecated": false
+  },
+  {
+    "key": "respondToBashCommands",
+    "title": "命令执行后继续回复",
+    "description": "用户运行感叹号命令后，允许 Claude 根据结果回应。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#respondtobashcommands",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox",
+    "title": "命令沙箱",
+    "description": "在 macOS、Linux 和 WSL2 上隔离 Bash 的文件和网络访问。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "enabled": true,
+      "autoAllowBashIfSandboxed": true,
+      "excludedCommands": [
+        "docker compose *"
+      ],
+      "filesystem": {
+        "allowWrite": [
+          "/tmp/build",
+          "~/.kube"
+        ],
+        "denyRead": [
+          "~/.pgpass"
+        ]
+      },
+      "network": {
+        "allowedDomains": [
+          "github.com",
+          "*.npmjs.org"
+        ]
+      }
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.allowAppleEvents",
+    "title": "允许 Apple 事件",
+    "description": "允许沙箱中的命令发送 Apple Events。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-allowappleevents",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.allowNestedUserNamespaces",
+    "title": "允许嵌套用户命名空间",
+    "description": "允许 Linux 或 WSL2 沙箱内的命令创建用户命名空间。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-allownestedusernamespaces",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.allowNewRepositories",
+    "title": "允许新建仓库",
+    "description": "在 macOS 工作目录中允许新建或克隆 Git 仓库。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-allownewrepositories",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.allowUnsandboxedCommands",
+    "title": "允许在沙箱外重试",
+    "description": "允许 Claude 对受阻命令请求退出沙箱重试。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-allowunsandboxedcommands",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.autoAllowBashIfSandboxed",
+    "title": "沙箱内自动批准",
+    "description": "允许沙箱内的 Bash 命令免确认执行。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.bwrapPath",
+    "title": "bubblewrap 路径",
+    "description": "指定 PATH 之外的 bubblewrap 可执行文件。",
+    "category": "sandbox",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "/opt/admin/bwrap",
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-bwrappath",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.credentials",
+    "title": "凭证保护",
+    "description": "隐藏或掩蔽沙箱内的凭证文件与环境变量。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "files": [
+        {
+          "path": "~/.pgpass",
+          "mode": "deny"
+        }
+      ],
+      "envVars": [
+        {
+          "name": "GITHUB_TOKEN",
+          "mode": "deny"
+        }
+      ]
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-credentials",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.credentials.allowPlaintextInject",
+    "title": "允许明文注入",
+    "description": "只应在可信测试网络中向 HTTP 服务发送受保护凭证。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-credentials-allowplaintextinject",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.credentials.awsPairs",
+    "title": "AWS 凭证配对",
+    "description": "指定成组的 AWS 密钥变量名，用于请求重新签名。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      {
+        "accessKeyIdVar": "MY_KEY_ID",
+        "secretAccessKeyVar": "MY_SECRET_KEY",
+        "sessionTokenVar": "MY_SESSION_TOKEN"
+      }
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-credentials-awspairs",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.credentials.envVars",
+    "title": "保护环境变量",
+    "description": "指定需要隐藏或掩蔽的环境变量和允许注入的主机。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      {
+        "name": "NPM_TOKEN",
+        "mode": "deny"
+      },
+      {
+        "name": "GITHUB_TOKEN",
+        "mode": "mask",
+        "injectHosts": [
+          "api.github.com"
+        ]
+      }
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-credentials-envvars",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.credentials.files",
+    "title": "保护凭证文件",
+    "description": "指定需要限制读取或掩蔽内容的凭证文件。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      {
+        "path": "~/.pgpass",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.config/gh/hosts.yml",
+        "mode": "mask",
+        "injectHosts": [
+          "api.github.com"
+        ]
+      }
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-credentials-files",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.credentials.preset",
+    "title": "凭证保护预设",
+    "description": "选择是否默认隐藏 ~/.ssh、~/.aws 等常用凭证目录。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "standard",
+    "example": "none",
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-credentials-preset",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.credentials.sigv4",
+    "title": "AWS 签名处理",
+    "description": "指定代理如何处理流式、预签名和 SigV4A 请求。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "streaming": "passthrough"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-credentials-sigv4",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.enabled",
+    "title": "启用命令沙箱",
+    "description": "隔离 Bash 对文件系统和网络的访问。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-enabled",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.enableWeakerNestedSandbox",
+    "title": "弱化嵌套沙箱",
+    "description": "为非特权 Linux 容器调整隔离强度。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-enableweakernestedsandbox",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.enableWeakerNetworkIsolation",
+    "title": "弱化网络隔离",
+    "description": "允许 macOS 特定命令行工具通过代理验证 TLS。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-enableweakernetworkisolation",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.excludedCommands",
+    "title": "免沙箱命令",
+    "description": "指定允许直接在沙箱外执行的命令。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "docker compose *"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-excludedcommands",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.failIfUnavailable",
+    "title": "沙箱不可用时停止",
+    "description": "在支持的环境中，沙箱启动失败时中止启动。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-failifunavailable",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.filesystem",
+    "title": "文件系统隔离",
+    "description": "按路径设置沙箱允许和禁止的读写操作。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "allowWrite": [
+        "/tmp/build",
+        "~/.kube"
+      ],
+      "denyRead": [
+        "~/.pgpass"
+      ]
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-filesystem",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.filesystem.allowManagedReadPathsOnly",
+    "title": "仅采用托管可读路径",
+    "description": "只使用组织下发的额外可读路径。",
+    "category": "sandbox",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.filesystem.allowRead",
+    "title": "额外可读路径",
+    "description": "在默认隐藏或禁止读取的范围内单独开放路径。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "."
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowread",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.filesystem.allowWrite",
+    "title": "额外可写路径",
+    "description": "为沙箱内的命令添加可写目录和文件。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "/tmp/build",
+      "~/.kube"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowwrite",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.filesystem.denyRead",
+    "title": "禁止读取路径",
+    "description": "禁止沙箱内的命令读取指定路径。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "~/.pgpass"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-denyread",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.filesystem.denyWrite",
+    "title": "禁止写入路径",
+    "description": "禁止沙箱内的命令修改指定路径。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "/etc",
+      "/usr/local/bin"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-denywrite",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.filesystem.disabled",
+    "title": "关闭文件系统隔离",
+    "description": "关闭文件访问隔离，保留网络隔离。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-disabled",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.ignoreViolations",
+    "title": "忽略违规报告",
+    "description": "对命令预期会探测的路径隐藏违规报告。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "*": [
+        "/etc/hosts"
+      ]
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-ignoreviolations",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network",
+    "title": "网络隔离",
+    "description": "限制沙箱内命令可用的域名、端口和套接字。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "allowedDomains": [
+        "github.com",
+        "*.npmjs.org"
+      ],
+      "deniedDomains": [
+        "uploads.github.com"
+      ],
+      "allowLocalBinding": true
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network.allowAllUnixSockets",
+    "title": "允许所有 Unix 套接字",
+    "description": "允许沙箱中的命令连接任意 Unix 套接字。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network-allowallunixsockets",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network.allowedDomains",
+    "title": "允许访问的域名",
+    "description": "预先批准沙箱中的特定域名访问。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "github.com",
+      "*.npmjs.org",
+      "api.example.com:443"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network.allowLocalBinding",
+    "title": "允许本机端口绑定",
+    "description": "允许 macOS 沙箱命令监听端口并连接本机服务。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network-allowlocalbinding",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network.allowMachLookup",
+    "title": "Mach 服务",
+    "description": "指定 macOS 沙箱命令可以访问的 XPC 服务。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "com.apple.CoreSimulator.*"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network-allowmachlookup",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network.allowManagedDomainsOnly",
+    "title": "仅使用托管域名",
+    "description": "只采用组织下发的网络允许列表。",
+    "category": "sandbox",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network-allowmanageddomainsonly",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network.allowUnixSockets",
+    "title": "允许的 Unix 套接字",
+    "description": "指定 macOS 上沙箱可连接的套接字路径。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "~/.ssh-agent.sock"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network-allowunixsockets",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network.deniedDomains",
+    "title": "禁止访问的域名",
+    "description": "阻止访问指定域名，优先于通配符允许规则。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "sensitive.cloud.example.com"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network-denieddomains",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network.httpProxyPort",
+    "title": "HTTP 代理端口",
+    "description": "选择沙箱 HTTP 流量使用的本地代理端口。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": 8080,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network-httpproxyport",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network.socksProxyPort",
+    "title": "SOCKS 代理端口",
+    "description": "选择沙箱 SOCKS 流量使用的本地代理端口。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": 8081,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network-socksproxyport",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network.strictAllowlist",
+    "title": "严格限制网络访问",
+    "description": "直接拒绝允许列表以外的域名。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network-strictallowlist",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.network.tlsTerminate",
+    "title": "TLS 终止",
+    "description": "让沙箱代理读取 HTTPS 请求，以便替换受保护凭证。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {},
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-network-tlsterminate",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.ripgrep",
+    "title": "ripgrep 配置",
+    "description": "指定沙箱中的 ripgrep 程序和启动参数。",
+    "category": "sandbox",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "command": "/usr/local/bin/rg"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-ripgrep",
+    "deprecated": false
+  },
+  {
+    "key": "sandbox.socatPath",
+    "title": "socat 路径",
+    "description": "指定 PATH 之外的 socat 可执行文件。",
+    "category": "sandbox",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "/opt/admin/socat",
+    "url": "https://code.claude.com/docs/en/settings-reference#sandbox-socatpath",
+    "deprecated": false
+  },
+  {
+    "key": "showClearContextOnPlanAccept",
+    "title": "显示清空上下文选项",
+    "description": "批准计划时提供清空上下文后执行的选项。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#showclearcontextonplanaccept",
+    "deprecated": false
+  },
+  {
+    "key": "showThinkingSummaries",
+    "title": "显示思考摘要",
+    "description": "在支持的模型上显示思考过程摘要。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#showthinkingsummaries",
+    "deprecated": false
+  },
+  {
+    "key": "showTurnDuration",
+    "title": "显示响应耗时",
+    "description": "每轮回复完成后显示本轮所用时间。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#showturnduration",
+    "deprecated": false
+  },
+  {
+    "key": "skillListingBudgetFraction",
+    "title": "技能列表预算",
+    "description": "指定分配给技能清单的上下文比例，取值大于 0 且不超过 1。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "0.01",
+    "example": 0.02,
+    "url": "https://code.claude.com/docs/en/settings-reference#skilllistingbudgetfraction",
+    "deprecated": false
+  },
+  {
+    "key": "skillListingMaxDescChars",
+    "title": "技能说明长度",
+    "description": "指定技能列表中每条说明最多显示的字符数。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "1536",
+    "example": 2048,
+    "url": "https://code.claude.com/docs/en/settings-reference#skilllistingmaxdescchars",
+    "deprecated": false
+  },
+  {
+    "key": "skillOverrides",
+    "title": "技能显示方式",
+    "description": "隐藏或折叠特定技能，无需修改 SKILL.md。",
+    "category": "plugins",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "legacy-context": "name-only",
+      "deploy": "off"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#skilloverrides",
+    "deprecated": false
+  },
+  {
+    "key": "skipAutoPermissionPrompt",
+    "title": "跳过自动模式提示",
+    "description": "首次进入自动审批模式时不显示说明。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#skipautopermissionprompt",
+    "deprecated": false
+  },
+  {
+    "key": "skipDangerousModePermissionPrompt",
+    "title": "跳过危险模式确认",
+    "description": "进入跳过权限检查模式时不再显示确认框，请谨慎开启。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#skipdangerousmodepermissionprompt",
+    "deprecated": false
+  },
+  {
+    "key": "skipWebFetchPreflight",
+    "title": "跳过域名预检",
+    "description": "无法连接 Anthropic 时允许 WebFetch 跳过主机名检查。",
+    "category": "privacy",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#skipwebfetchpreflight",
+    "deprecated": false
+  },
+  {
+    "key": "spellcheck",
+    "title": "拼写检查",
+    "description": "使用本地词典检查输入，并标出拼写错误。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "enabled": true,
+      "language": "en_GB"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#spellcheck",
+    "deprecated": false
+  },
+  {
+    "key": "spinnerTipsEnabled",
+    "title": "显示操作提示",
+    "description": "等待 Claude 工作时轮播使用提示。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#spinnertipsenabled",
+    "deprecated": false
+  },
+  {
+    "key": "spinnerTipsOverride",
+    "title": "自定义操作提示",
+    "description": "追加或替换等待期间显示的提示内容。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "label": "Acme tip",
+      "tips": [
+        "Run /review before opening a PR",
+        {
+          "id": "gateway-errors",
+          "text": "Seeing 5xx errors? Check the gateway status page first",
+          "cooldownSessions": 5,
+          "priority": 2
+        }
+      ]
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#spinnertipsoverride",
+    "deprecated": false
+  },
+  {
+    "key": "spinnerVerbs",
+    "title": "加载动画文案",
+    "description": "追加或替换 Claude 工作时显示的动词。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "mode": "append",
+      "verbs": [
+        "Pondering",
+        "Crafting"
+      ]
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#spinnerverbs",
+    "deprecated": false
+  },
+  {
+    "key": "sshConfigs",
+    "title": "SSH 连接",
+    "description": "在桌面端环境选择器中添加 SSH 主机。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      {
+        "id": "dev-vm",
+        "name": "Dev VM",
+        "sshHost": "dev.example.com"
+      }
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sshconfigs",
+    "deprecated": false
+  },
+  {
+    "key": "sshHostAllowlist",
+    "title": "SSH 主机范围",
+    "description": "限定桌面 SSH 会话允许连接的主机。",
+    "category": "remote",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "*.devboxes.example.com",
+      "bastion.example.com"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sshhostallowlist",
+    "deprecated": false
+  },
+  {
+    "key": "sshHostCommands",
+    "title": "动态 SSH 主机",
+    "description": "用命令动态获取桌面端的 SSH 连接目标。",
+    "category": "remote",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      {
+        "id": "devbox",
+        "name": "Dev box",
+        "command": "acme-dev create"
+      }
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#sshhostcommands",
+    "deprecated": false
+  },
+  {
+    "key": "statusLine",
+    "title": "自定义状态栏",
+    "description": "使用本地命令生成输入框下方的状态信息。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "type": "command",
+      "command": "jq -r '\"[\\(.model.display_name)] \\(.context_window.used_percentage // 0)% context\"'",
+      "padding": 2
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#statusline",
+    "deprecated": false
+  },
+  {
+    "key": "strictKnownMarketplaces",
+    "title": "允许的插件市场",
+    "description": "限制用户可以添加和安装的插件市场来源。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      {
+        "source": "github",
+        "repo": "acme-corp/approved-plugins"
+      },
+      {
+        "source": "github",
+        "repo": "acme-corp/security-tools",
+        "ref": "v2.0"
+      },
+      {
+        "source": "url",
+        "url": "https://plugins.example.com/marketplace.json"
+      }
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#strictknownmarketplaces",
+    "deprecated": false
+  },
+  {
+    "key": "strictPluginOnlyCustomization",
+    "title": "仅允许插件自定义",
+    "description": "指定必须通过插件提供的技能、智能体、钩子和 MCP 服务。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "skills",
+      "hooks"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization",
+    "deprecated": false
+  },
+  {
+    "key": "strictPluginOnlyCustomization.agents",
+    "title": "仅限插件智能体",
+    "description": "禁止用户和项目直接定义智能体。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未锁定",
+    "example": "agents",
+    "url": "https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization-agents",
+    "deprecated": false
+  },
+  {
+    "key": "strictPluginOnlyCustomization.hooks",
+    "title": "仅限插件钩子",
+    "description": "禁止用户和项目直接定义钩子。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未锁定",
+    "example": "hooks",
+    "url": "https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization-hooks",
+    "deprecated": false
+  },
+  {
+    "key": "strictPluginOnlyCustomization.mcp",
+    "title": "仅限插件 MCP",
+    "description": "禁止用户和项目直接定义 MCP 服务。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未锁定",
+    "example": "mcp",
+    "url": "https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization-mcp",
+    "deprecated": false
+  },
+  {
+    "key": "strictPluginOnlyCustomization.skills",
+    "title": "仅限插件技能",
+    "description": "禁止用户和项目直接定义技能。",
+    "category": "plugins",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "未锁定",
+    "example": "skills",
+    "url": "https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization-skills",
+    "deprecated": false
+  },
+  {
+    "key": "subagentPromptCacheTtl",
+    "title": "子智能体缓存时长",
+    "description": "选择子智能体及主对话以外请求的提示词缓存有效期。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "1h",
+    "url": "https://code.claude.com/docs/en/settings-reference#subagentpromptcachettl",
+    "deprecated": false
+  },
+  {
+    "key": "switchModelsOnFlag",
+    "title": "风险提示后切换模型",
+    "description": "安全分类器标记请求后，选择自动换用其他模型或暂停。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#switchmodelsonflag",
+    "deprecated": false
+  },
+  {
+    "key": "syncClaudeAiPlugins",
+    "title": "同步云端插件",
+    "description": "终端会话加载并同步 claude.ai 账号中启用的插件。",
+    "category": "plugins",
+    "scopes": [
+      "user",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#syncclaudeaiplugins",
+    "deprecated": false
+  },
+  {
+    "key": "syncClaudeAiSkills",
+    "title": "同步云端技能",
+    "description": "终端会话同步 claude.ai 账号中启用的技能。",
+    "category": "plugins",
+    "scopes": [
+      "user",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#syncclaudeaiskills",
+    "deprecated": false
+  },
+  {
+    "key": "syntaxHighlightingDisabled",
+    "title": "关闭语法高亮",
+    "description": "取消代码块和差异视图中的语法配色。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#syntaxhighlightingdisabled",
+    "deprecated": false
+  },
+  {
+    "key": "taskOutputMaxChars",
+    "title": "任务输出上限（已移除）",
+    "description": "自 2.1.277 起随 TaskOutput 工具移除。",
+    "category": "memory",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "url": "https://code.claude.com/docs/en/settings-reference#taskoutputmaxchars",
+    "deprecated": true
+  },
+  {
+    "key": "teammateDefaultModel",
+    "title": "队友默认模型（已移除）",
+    "description": "自 2.1.234 起此设置不再生效。",
+    "category": "global",
+    "scopes": [
+      "global"
+    ],
+    "defaultText": "未设置",
+    "url": "https://code.claude.com/docs/en/settings-reference#teammatedefaultmodel",
+    "deprecated": true
+  },
+  {
+    "key": "teammateMode",
+    "title": "队友显示方式",
+    "description": "选择在当前终端或独立终端面板中展示智能体团队。",
+    "category": "agents",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "in-process",
+    "example": "auto",
+    "url": "https://code.claude.com/docs/en/settings-reference#teammatemode",
+    "deprecated": false
+  },
+  {
+    "key": "terminalProgressBarEnabled",
+    "title": "终端进度条",
+    "description": "在支持的终端中显示任务进度。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#terminalprogressbarenabled",
+    "deprecated": false
+  },
+  {
+    "key": "terminalTitleFromRename",
+    "title": "同步终端标题",
+    "description": "使用会话名称更新终端标签页标题。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#terminaltitlefromrename",
+    "deprecated": false
+  },
+  {
+    "key": "theme",
+    "title": "界面主题",
+    "description": "跟随终端配色，或选择内置主题和自定义主题。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "dark",
+    "example": "light-daltonized",
+    "url": "https://code.claude.com/docs/en/settings-reference#theme",
+    "deprecated": false
+  },
+  {
+    "key": "timeFormat",
+    "title": "时间格式",
+    "description": "选择 12 小时制、24 小时制、UTC 或 strftime 格式。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "auto",
+    "example": "24-hour",
+    "url": "https://code.claude.com/docs/en/settings-reference#timeformat",
+    "deprecated": false
+  },
+  {
+    "key": "timeZone",
+    "title": "时区",
+    "description": "指定界面显示时间所用的 IANA 时区，例如 Asia/Shanghai。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "Europe/Dublin",
+    "url": "https://code.claude.com/docs/en/settings-reference#timezone",
+    "deprecated": false
+  },
+  {
+    "key": "tui",
+    "title": "终端渲染模式",
+    "description": "选择全屏或经典终端界面。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "fullscreen",
+    "url": "https://code.claude.com/docs/en/settings-reference#tui",
+    "deprecated": false
+  },
+  {
+    "key": "ultracode",
+    "title": "主动规划工作流",
+    "description": "允许 Claude 为复杂任务主动规划多智能体工作流。",
+    "category": "model",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#ultracode",
+    "deprecated": false
+  },
+  {
+    "key": "useAutoModeDuringPlan",
+    "title": "计划模式自动审核",
+    "description": "在计划模式中使用自动分类器审核命令。",
+    "category": "permissions",
+    "scopes": [
+      "user",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#useautomodeduringplan",
+    "deprecated": false
+  },
+  {
+    "key": "verbose",
+    "title": "详细输出",
+    "description": "展开工具的完整输出。设置 viewMode 时优先采用视图模式。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#verbose",
+    "deprecated": false
+  },
+  {
+    "key": "viewMode",
+    "title": "默认视图",
+    "description": "选择新会话使用标准、详细或专注视图。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": "focus",
+    "url": "https://code.claude.com/docs/en/settings-reference#viewmode",
+    "deprecated": false
+  },
+  {
+    "key": "vimInsertModeRemaps",
+    "title": "Vim 插入模式映射",
+    "description": "设置双键组合，在插入模式下代替 Esc。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "jj": "<Esc>"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#viminsertmoderemaps",
+    "deprecated": false
+  },
+  {
+    "key": "voice",
+    "title": "语音输入",
+    "description": "配置口述功能、按住或点击模式以及自动发送。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "enabled": true,
+      "mode": "tap"
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#voice",
+    "deprecated": false
+  },
+  {
+    "key": "voiceEnabled",
+    "title": "启用语音输入",
+    "description": "使用旧版单一开关控制口述功能。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#voiceenabled",
+    "deprecated": false
+  },
+  {
+    "key": "wheelScrollAccelerationEnabled",
+    "title": "滚轮加速",
+    "description": "全屏界面快速滚动鼠标滚轮时加速翻页。",
+    "category": "interface",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#wheelscrollaccelerationenabled",
+    "deprecated": false
+  },
+  {
+    "key": "workflowKeywordTriggerEnabled",
+    "title": "关键词触发工作流",
+    "description": "允许提示词中的 ultracode 启动动态工作流。",
+    "category": "hooks",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "true",
+    "example": false,
+    "url": "https://code.claude.com/docs/en/settings-reference#workflowkeywordtriggerenabled",
+    "deprecated": false
+  },
+  {
+    "key": "workflowSizeGuideline",
+    "title": "工作流规模",
+    "description": "指定动态工作流预期使用的智能体数量级。",
+    "category": "hooks",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "medium",
+    "example": "small",
+    "url": "https://code.claude.com/docs/en/settings-reference#workflowsizeguideline",
+    "deprecated": false
+  },
+  {
+    "key": "worktree",
+    "title": "Git 工作树",
+    "description": "配置工作树的创建位置、分支起点和文件共享方式。",
+    "category": "agents",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": {
+      "baseRef": "head",
+      "symlinkDirectories": [
+        "node_modules"
+      ]
+    },
+    "url": "https://code.claude.com/docs/en/settings-reference#worktree",
+    "deprecated": false
+  },
+  {
+    "key": "worktree.baseRef",
+    "title": "分支起点",
+    "description": "基于远程默认分支或本地 HEAD 创建工作树。",
+    "category": "agents",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "fresh",
+    "example": "head",
+    "url": "https://code.claude.com/docs/en/settings-reference#worktree-baseref",
+    "deprecated": false
+  },
+  {
+    "key": "worktree.bgIsolation",
+    "title": "后台会话隔离",
+    "description": "选择独立工作树，或直接修改当前工作副本。",
+    "category": "agents",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "worktree",
+    "example": "none",
+    "url": "https://code.claude.com/docs/en/settings-reference#worktree-bgisolation",
+    "deprecated": false
+  },
+  {
+    "key": "worktree.location",
+    "title": "工作树位置",
+    "description": "指定桌面 SSH 会话在远程主机创建工作树的目录。",
+    "category": "agents",
+    "scopes": [
+      "user"
+    ],
+    "defaultText": "未设置",
+    "example": "~/worktrees",
+    "url": "https://code.claude.com/docs/en/settings-reference#worktree-location",
+    "deprecated": false
+  },
+  {
+    "key": "worktree.sparsePaths",
+    "title": "稀疏检出路径",
+    "description": "仅检出工作树中需要的目录，减少磁盘占用。",
+    "category": "agents",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      ".claude",
+      "packages/my-app",
+      "shared/utils"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#worktree-sparsepaths",
+    "deprecated": false
+  },
+  {
+    "key": "worktree.symlinkDirectories",
+    "title": "共享目录",
+    "description": "通过符号链接复用大型目录，避免在每棵工作树重复复制。",
+    "category": "agents",
+    "scopes": [
+      "user",
+      "project",
+      "local",
+      "managed"
+    ],
+    "defaultText": "未设置",
+    "example": [
+      "node_modules",
+      ".cache"
+    ],
+    "url": "https://code.claude.com/docs/en/settings-reference#worktree-symlinkdirectories",
+    "deprecated": false
+  },
+  {
+    "key": "wslInheritsWindowsSettings",
+    "title": "继承 Windows 策略",
+    "description": "让 WSL 会话读取 Windows 托管策略。",
+    "category": "enterprise",
+    "scopes": [
+      "managed"
+    ],
+    "defaultText": "false",
+    "example": true,
+    "url": "https://code.claude.com/docs/en/settings-reference#wslinheritswindowssettings",
+    "deprecated": false
+  }
+]
