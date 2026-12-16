@@ -204,6 +204,14 @@ export async function request(action = 'state', body) {
   }
 }
 
+export async function getUsageStats(days) {
+  try {
+    return await invoke('get_usage_stats', { days: days ?? null })
+  } catch (err) {
+    throw Error(formatInvokeError(err))
+  }
+}
+
 export async function chooseProject() {
   try {
     return await invoke('choose_project')

@@ -5,6 +5,7 @@ use crate::fsutil::{directory, home_dir, normalize_path, path_string};
 use crate::locations::Locations;
 use crate::models::{CloseBehavior, DeviceSettings};
 use crate::store::{read_device_settings, write_device_settings, Store};
+use crate::usage::{self, UsageStats};
 use rusqlite::Connection;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -93,6 +94,11 @@ impl AppState {
         let guard = self.inner.lock().map_err(|_| ApiError::new(500, "内部状态锁失败。"))?;
         let store = Store::new(&guard.conn, &guard.locations, &self.catalog);
         f(&store)
+    }
+
+    pub fn usage_stats(&self, days: Option<u32>) -> AppResult<UsageStats> {
+        let guard = self.inner.lock().map_err(|_| ApiError::new(500, "内部状态锁失败。"))?;
+        usage::load_stats(&guard.conn, &guard.locations.user_dir, days)
     }
 
     pub fn current_project(&self) -> AppResult<String> {

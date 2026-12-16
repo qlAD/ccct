@@ -8,6 +8,7 @@ pub mod models;
 pub mod state;
 pub mod store;
 pub mod tray;
+pub mod usage;
 pub mod validation;
 
 use state::{AppState, BaseOptions};
@@ -110,6 +111,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_state,
+            commands::get_usage_stats,
             commands::apply_change,
             commands::restore_backup,
             commands::save_profile,

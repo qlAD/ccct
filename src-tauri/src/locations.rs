@@ -43,6 +43,7 @@ pub struct Locations {
     pub project: PathBuf,
     pub private_dir: PathBuf,
     pub policy_dir: PathBuf,
+    pub user_dir: PathBuf,
     pub targets: HashMap<String, PathBuf>,
 }
 
@@ -104,6 +105,7 @@ impl Locations {
             project,
             private_dir,
             policy_dir,
+            user_dir,
             targets,
         }
     }

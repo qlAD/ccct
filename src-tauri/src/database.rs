@@ -5,7 +5,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use std::fs;
 use std::path::Path;
 
-pub const SCHEMA_VERSION: i64 = 1;
+pub const SCHEMA_VERSION: i64 = 2;
 
 #[derive(Debug, Clone)]
 pub struct BackupRow {
@@ -71,8 +71,40 @@ fn migrate(conn: &Connection) -> AppResult<()> {
             CREATE INDEX IF NOT EXISTS idx_backups_digest ON backups(target_digest, created_ms DESC);
             ",
         )?;
-        conn.pragma_update(None, "user_version", SCHEMA_VERSION)?;
-        meta_set(conn, "schema_version", &SCHEMA_VERSION.to_string())?;
+        conn.pragma_update(None, "user_version", 1)?;
+        meta_set(conn, "schema_version", "1")?;
+    }
+    if current < 2 {
+        conn.execute_batch(
+            "
+            CREATE TABLE IF NOT EXISTS usage_files (
+                path TEXT PRIMARY KEY,
+                size INTEGER NOT NULL,
+                mtime_ms INTEGER NOT NULL,
+                offset INTEGER NOT NULL,
+                prefix_hash TEXT NOT NULL,
+                default_project TEXT NOT NULL,
+                default_session TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS usage_events (
+                file_path TEXT NOT NULL,
+                event_key TEXT NOT NULL,
+                ts_ms INTEGER NOT NULL,
+                day TEXT NOT NULL,
+                model TEXT NOT NULL,
+                project TEXT NOT NULL,
+                session_id TEXT NOT NULL,
+                input_tokens INTEGER NOT NULL,
+                output_tokens INTEGER NOT NULL,
+                cache_creation_tokens INTEGER NOT NULL,
+                cache_read_tokens INTEGER NOT NULL,
+                PRIMARY KEY (file_path, event_key)
+            );
+            CREATE INDEX IF NOT EXISTS idx_usage_events_day ON usage_events(day);
+            ",
+        )?;
+        conn.pragma_update(None, "user_version", 2)?;
+        meta_set(conn, "schema_version", "2")?;
     }
     Ok(())
 }

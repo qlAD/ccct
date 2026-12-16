@@ -2,6 +2,7 @@ use crate::error::{ApiError, AppResult};
 use crate::fsutil::{now_iso, path_string};
 use crate::models::StateResponse;
 use crate::state::AppState;
+use crate::usage::UsageStats;
 use serde_json::{json, Value};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -40,6 +41,13 @@ fn sanitize_filename(name: Option<&str>) -> String {
 #[tauri::command]
 pub fn get_state(state: State<'_, AppState>) -> AppResult<StateResponse> {
     state.with_store(|store| store.state())
+}
+
+#[tauri::command]
+pub async fn get_usage_stats(app: AppHandle, days: Option<u32>) -> AppResult<UsageStats> {
+    tauri::async_runtime::spawn_blocking(move || app.state::<AppState>().usage_stats(days))
+        .await
+        .map_err(|e| ApiError::new(500, format!("用量统计任务失败：{e}")))?
 }
 
 #[tauri::command]
