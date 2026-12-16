@@ -44,7 +44,7 @@ npm run build:renderer # 仅构建前端到 dist/
 
 项目目录选择优先级：`--project` > 上次在界面中选择的项目（`<home>/.ccct/device-settings.json` 的 `lastProject`，仍存在时）> 非根目录且非主目录的当前工作目录 > 用户主目录。运行中可点击顶栏文件路径打开「配置文件位置」弹窗，再点击「切换项目目录…」，或按 `Ctrl/⌘+Shift+O` 选择新的项目根目录；切换后状态与草稿会重新载入。
 
-应用单实例运行，再次启动会聚焦已有窗口；窗口位置与尺寸由系统自动记忆。
+应用常驻系统托盘：关闭主窗口会隐藏到托盘而不是退出，点击托盘图标（Windows/macOS）或托盘菜单的「显示主窗口」可恢复窗口，托盘菜单的「退出 CCCT」才会结束进程。Linux 托盘依赖 `libayatana-appindicator3` 运行库；若托盘创建失败，关闭窗口仍按原行为退出。应用单实例运行，再次启动会聚焦已有窗口（包括从托盘恢复）；窗口位置与尺寸由系统自动记忆。
 
 ### 无 root / 缺少 WebKitGTK 开发包时的本地构建
 
@@ -109,14 +109,14 @@ npm run build
 
 ```bash
 npm run test:unit      # Node 前端规则测试：catalog / core / editors（20 项）
-npm run test:rust      # Rust 集成测试（cargo test）：校验 11 项 + 存储/迁移 19 项
+npm run test:rust      # Rust 集成测试（cargo test）：校验 11 项 + 存储/迁移 19 项 + 托盘策略 8 项
 npm test               # 先前端测试再 Rust 测试
 npm run build:renderer # 构建前端
 npm run build:icons    # 生成 src-tauri/icons 下 4 种尺寸图标
 ```
 
 - **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`）。
-- **Rust 测试**（`src-tauri/tests/`，使用临时目录隔离）：Schema 与行为校验（权限、Hooks、环境变量、托管 MCP、CIDR、OIDC、键位、MCP、指令）、15 作用域读取、原子写入与 stale revision、BOM/CRLF 精确恢复、`.claude.json` 三视图与隐私、无损数字、托管策略合并与只读、符号链接拒绝、方案 CRUD、备份 checksum 篡改、跨项目备份隔离、旧 JSON 迁移、设备设置与项目切换。
+- **Rust 测试**（`src-tauri/tests/`，使用临时目录隔离）：Schema 与行为校验（权限、Hooks、环境变量、托管 MCP、CIDR、OIDC、键位、MCP、指令）、15 作用域读取、原子写入与 stale revision、BOM/CRLF 精确恢复、`.claude.json` 三视图与隐私、无损数字、托管策略合并与只读、符号链接拒绝、方案 CRUD、备份 checksum 篡改、跨项目备份隔离、旧 JSON 迁移、设备设置与项目切换、托盘关闭/点击/菜单策略。
 - **真实桌面冒烟**：在 Xvfb 下启动编译后的 Tauri 二进制（`--home`/`--project` 指向临时目录，设置 `CCCT_SMOKE_REPORT`），确认首屏通过 IPC 加载 15 个作用域并生成 SQLite 与 `device-settings.json`。
 
 如需手动试用而不触碰真实用户与项目配置，可同时指定两个隔离目录：
