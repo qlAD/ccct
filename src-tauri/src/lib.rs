@@ -93,11 +93,14 @@ pub fn run() {
         .setup(move |app| {
             let state = AppState::initialize(base, arg_project, catalog)
                 .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e.message))?;
+            #[cfg(debug_assertions)]
             if cli.devtools {
                 if let Some(window) = app.get_webview_window("main") {
                     window.open_devtools();
                 }
             }
+            #[cfg(not(debug_assertions))]
+            let _ = cli.devtools;
             app.manage(state);
             Ok(())
         })
