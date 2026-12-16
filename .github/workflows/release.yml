@@ -1,0 +1,149 @@
+name: Release Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and upload to (e.g. v2.0.0)"
+        required: true
+        default: "v2.0.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            artifact: linux-x64
+          - os: macos-latest
+            artifact: macos-universal
+          - os: windows-latest
+            artifact: windows-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust (non-macOS)
+        if: runner.os != 'macOS'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Rust (macOS universal targets)
+        if: runner.os == 'macOS'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Setup Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libxdo-dev \
+            libssl-dev \
+            build-essential
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: npx tauri build --bundles deb
+
+      - name: Build (macOS universal)
+        if: runner.os == 'macOS'
+        run: npx tauri build --target universal-apple-darwin --bundles app,dmg
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        run: npx tauri build --bundles msi,nsis
+
+      - name: Prepare Linux assets
+        if: runner.os == 'Linux'
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          mkdir -p release-files/stage/CCCT-$TAG-Linux-x86_64
+          cp src-tauri/target/release/bundle/deb/*.deb release-files/
+          cp src-tauri/target/release/ccct release-files/stage/CCCT-$TAG-Linux-x86_64/
+          cp README.md release-files/stage/CCCT-$TAG-Linux-x86_64/
+          tar -czf "release-files/CCCT-$TAG-Linux-x86_64.tar.gz" -C release-files/stage "CCCT-$TAG-Linux-x86_64"
+          rm -rf release-files/stage
+
+      - name: Prepare macOS assets
+        if: runner.os == 'macOS'
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          mkdir -p release-files
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg release-files/
+          tar -czf "release-files/CCCT-$TAG-macOS-universal.tar.gz" \
+            -C src-tauri/target/universal-apple-darwin/release/bundle/macos CCCT.app
+
+      - name: Prepare Windows assets
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tag = "${{ github.event.inputs.tag || github.ref_name }}"
+          New-Item -ItemType Directory -Force release-files | Out-Null
+          Copy-Item src-tauri/target/release/bundle/msi/*.msi release-files/ -ErrorAction SilentlyContinue
+          Copy-Item src-tauri/target/release/bundle/nsis/*.exe release-files/ -ErrorAction SilentlyContinue
+          Compress-Archive -Path src-tauri/target/release/ccct.exe,README.md -DestinationPath "release-files/CCCT-$tag-Windows-x64-portable.zip"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccct-${{ matrix.artifact }}
+          path: release-files/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish release assets
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS
+        run: |
+          cd assets
+          sha256sum * > SHA256SUMS
+          ls -lh
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$REPO" --title "$TAG" --generate-notes
+          fi
+          gh release upload "$TAG" assets/* --repo "$REPO" --clobber
