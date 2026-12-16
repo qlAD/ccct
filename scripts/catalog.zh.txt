@@ -1,0 +1,262 @@
+advisorModel 顾问模型|为顾问工具指定模型。留空时不启用顾问。
+agent 默认智能体|新会话沿用指定子智能体的提示词、可用工具和模型。
+agentPushNotifEnabled 主动推送|允许 Claude 在需要时向你的手机发送通知。
+allowAllClaudeAiMcps 允许云端连接器|部署 managed-mcp.json 后，仍加载 claude.ai 连接器。
+allowClaudeInChromeWithManagedMcp 允许内置 Chrome 服务|在托管 MCP 环境中保留 Claude in Chrome 的访问能力。
+allowedAdminConsoleOrgUUIDs 管理组织范围|指定本机接受管理设置的企业控制台组织 UUID。
+allowedChannelPlugins 允许推送的插件|指定哪些频道插件可以向会话推送消息。
+allowedHttpHookUrls HTTP 钩子地址|限定 HTTP 钩子允许访问的 URL。
+allowedMcpServers MCP 允许列表|按服务名称、完整启动命令或 URL 限定可添加的服务。
+allowedProviders API 服务商范围|限制本机可以使用的模型服务商和网关。
+allowManagedHooksOnly 仅运行托管钩子|只允许运行由组织部署的钩子。
+allowManagedMcpServersOnly 仅使用托管允许列表|仅采用组织下发的 MCP 允许列表。
+allowManagedPermissionRulesOnly 仅使用托管权限规则|只接受来自组织托管设置的工具权限规则。
+allowNestedModelAccessUnderForceLogin 允许嵌套模型访问|在受登录限制的自托管运行器上允许嵌套模型访问。
+alwaysThinkingEnabled 扩展思考|允许支持该选项的模型在回答前进行更深入的推理。
+apiKeyHelper API 凭证命令|通过本地命令获取 API 凭证。只使用可信命令。
+askUserQuestionTimeout 问题等待时间|无人回答时，等待多长时间后自动继续。
+appendPlugins 后置插件|指定在用户安装的所有模组之后运行的组织模组。
+attribution 提交与 PR 署名|自定义 Git 提交和拉取请求的署名，填入空字符串可隐藏署名。
+attribution.commit 提交署名|指定附加在提交消息末尾的文本。
+attribution.pr 拉取请求署名|指定拉取请求说明中的署名文本。
+attribution.sessionUrl 会话链接|控制云端和远程控制提交中的 claude.ai 会话链接。
+attributionProject 用量归属项目|将当前用量报告到指定项目或网关计费组。
+attributionProjectPolicy 默认计费项目|组织统一指定用量报告的默认归属项目。
+autoCompactEnabled 自动压缩上下文|对话接近上下文上限时，自动将较早的消息整理为摘要。
+autoCompactWindow 自动压缩阈值|设置触发自动压缩的上下文用量，至少为 100000 个词元。
+autoConnectIde 自动连接 IDE|从外部终端启动时，连接正在运行的 VS Code 或 JetBrains IDE。
+autoContinueAtUsageLimit 达到限额后自动继续|保持会话开启，额度恢复后继续未完成的任务。
+autoInstallIdeExtension 自动安装 IDE 扩展|允许在外部终端使用 /ide 安装编辑器扩展。
+autoMemoryDirectory 自动记忆目录|指定 Claude 存放自动记忆文件的位置。
+autoMemoryEnabled 自动记忆|允许 Claude 跨会话保留项目偏好和常用信息。
+autoMode 自动模式规则|使用文字说明自动审批时的环境、允许条件和拒绝条件。
+autoMode.classifyAllShell 审核所有命令|让分类器检查所有 Shell 命令，包括命中允许规则的命令。
+autoScrollEnabled 自动跟随输出|全屏界面收到新内容时自动滚动到底部。
+autoUpdatesChannel 更新通道|选择尽快获取最新版，或等待稳定版发布。
+availableModels 可选模型|限制模型选择器中可用的模型别名和 ID。
+availableModelsMatch 模型匹配方式|选择按前缀匹配模型系列，或精确限定模型版本。
+awaySummaryEnabled 离开后显示摘要|返回终端时显示会话期间的进展。
+awsAuthRefresh AWS 凭证刷新|指定 Bedrock 身份凭证过期时调用的刷新命令。
+awsCredentialExport AWS 凭证导出|指定输出 Bedrock 凭证 JSON 的本地命令。
+axScreenReader 屏幕阅读器模式|调整终端输出，使屏幕阅读器更容易朗读。
+bashEditDiffEnabled 跟踪命令修改|在所有权限模式中记录 Bash 命令修改的文件。
+bashOutputMaxChars 命令输出长度|设置成功命令回传给 Claude 的字符数，实际范围为 4000 至 128000。
+blockedMarketplaces 禁止的插件市场|阻止用户从指定市场来源安装插件。
+browserExternalPageTools 外部页面工具|限制 Claude 操作桌面浏览器面板中的外部网页。
+channelsEnabled 频道消息|允许组织成员使用频道接收外部消息。
+claudeInChromeDefaultEnabled 默认连接 Chrome|启动交互式会话时自动启用浏览器集成。
+claudeMd 组织级指令|统一提供所有成员会话中加载的 CLAUDE.md 指令。
+claudeMdExcludes 排除记忆文件|按路径模式跳过指定的 CLAUDE.md 文件。
+cleanupPeriodDays 会话保留天数|超过指定天数后清理历史会话记录，至少保留 1 天。
+companyAnnouncements 启动公告|添加组织成员启动 Claude Code 时看到的公告。
+copyFullResponse 复制完整回复|运行 /copy 时直接复制完整回复，跳过选择器。
+copyOnSelect 选中即复制|在支持的终端中将鼠标选中的文本自动复制到剪贴板。
+crossSessionInbound 跨会话消息|选择直接接收、暂存或拒绝其他会话发来的消息。
+customHeadersHelper 网关请求头命令|指定动态生成网关 HTTP 请求头的命令。
+defaultShell 默认命令解释器|选择执行感叹号前缀命令的 Shell。
+defaultToAgentsView 默认打开智能体视图|不带参数启动 Claude Code 时进入智能体列表。
+deniedMcpServers MCP 禁止列表|按服务名称、完整启动命令或 URL 禁止访问特定服务。
+deniedModels 禁止使用的模型|列出不可使用的模型，优先于允许列表。
+desktopMcpServersListScope 桌面 MCP 规则范围|控制允许列表和禁止列表在桌面端的适用范围。
+desktopSessionCleanupPeriodDays 桌面会话保留天数|设置 Claude Desktop 和 Cowork 会话的保留期限。
+dialogExpiry 远程对话框超时|设置等待远程控制端或 SDK 宿主回应的时长。
+diffTool 差异查看器|选择在编辑器或终端中查看拟议的文件修改。
+disableAgentView 禁用智能体视图|停止后台智能体并隐藏智能体视图。
+disableAllHooks 禁用所有钩子|同时关闭钩子、自定义状态栏和文件补全命令。
+disableArtifact 禁用作品工具（已弃用）|请改用 enableArtifact 控制作品工具。
+disableAutoMode 禁用自动模式|从权限模式列表中移除自动审批选项。
+disableBrowserExternalNavigation 限制外部网页|将桌面浏览器面板的访问范围限制到本机。
+disableBundledSkills 禁用内置技能|停用随 Claude Code 附带的技能和工作流。
+disableClaudeAiConnectors 禁用云端连接器|不再从 claude.ai 获取连接器。
+disableCommandPluginSources 禁用命令安装插件|禁止插件市场通过执行命令安装插件。
+disableDeepLinkRegistration 禁用深层链接注册|停止注册 claude-cli:// 协议处理程序。
+disableDesktopLocalSessions 禁用本机桌面会话|保留 SSH 和云端会话，停用桌面端的本机代码会话。
+disableDirectMcpSkills 禁用直接 MCP 技能|停用来自非连接器 MCP 服务的技能。
+disabledMcpjsonServers 已拒绝的项目服务|拒绝项目 .mcp.json 中列出的指定服务。
+disableMobileSimulatorTools 禁用模拟器工具|禁止 Claude 操作桌面端的 iOS 模拟器面板。
+disableRemoteControl 禁用远程控制|阻止通过远程控制连接会话。
+disableRemotePreviewScripts 禁用远程预览脚本|停止执行桌面 SSH 或 WSL 会话中预览的 HTML 脚本。
+disableSideloadFlags 禁用命令行旁加载|阻止通过命令行临时加载插件、子智能体和 MCP 服务。
+disableSkillShellExecution 禁用技能内联命令|禁止技能和自定义命令中的内联 Shell 执行。
+disableWindowsBashCommandSplit 禁用长命令拆分|在 Windows 上保留长 Bash 命令为一个参数。
+disableWorkflows 禁用动态工作流|组织统一关闭动态工作流。
+editorMode 编辑模式|选择标准输入方式或 Vim 快捷键。
+effortLevel 推理强度|设置模型默认的推理深度。强度越高，通常耗时和用量越多。
+emojiCompletionEnabled 表情补全|在输入框中提示并替换冒号包围的表情短码。
+enableAllProjectMcpServers 自动批准项目服务|无需逐一确认即可加载项目 .mcp.json 中的所有服务。
+enableArtifact 启用作品工具|允许 Claude 创建可交互的作品。任一设置文件关闭后均会停用。
+enabledMcpjsonServers 已批准的项目服务|允许自动加载项目 .mcp.json 中指定的服务。
+enabledPlugins 已启用插件|按「插件名@市场名」分别设置启用状态。
+enableWorkflows 动态工作流|允许 Claude 协调多个智能体执行任务。
+enforceAnthropicSignIn 强制登录|要求使用 claude.ai 或企业管理控制台登录。
+enforceAvailableModels 严格限制默认模型|选择默认模型时也必须符合可用模型列表。
+env 环境变量|为每次会话及其子进程设置字符串值。敏感内容将以明文写入文件。
+externalEditorContext 外部编辑器上下文|按 Ctrl+G 时将上一条回复作为注释带入外部编辑器。
+extraKnownMarketplaces 附加插件市场|为项目或组织注册额外的插件市场。
+fallbackModel 备用模型|主模型过载时，按顺序尝试最多三个备用模型。
+fastMode 快速模式|在支持的模型上加快响应速度，可能增加用量费用。
+fastModePerSessionOptIn 每次手动启用快速模式|每次新会话都需要重新确认使用快速模式。
+feedbackDrafts 反馈草稿|选择生成反馈草稿时提醒、静默保存或彻底关闭。
+feedbackSurveyRate 问卷显示概率|设置符合条件的会话显示质量问卷的概率，范围为 0 至 1。
+fileCheckpointingEnabled 文件检查点|保存文件快照，以便通过 /rewind 恢复。
+fileSuggestion 文件补全命令|自定义输入 @ 时用于查找候选文件的命令。
+footerLinksRegexes 页脚链接匹配|将输出中的工单或审查编号转换成可点击链接。
+forceLoginGatewayUrl 登录网关地址|指定登录页面默认连接的网关 URL。
+forceLoginMethod 限定登录方式|限制使用 claude.ai、Claude Console 或网关登录。
+forceLoginOrgUUID 限定登录组织|通过托管设置限制可登录的 claude.ai 组织。
+forceRemoteSettingsRefresh 强制刷新托管配置|等待服务端策略拉取成功后再启动。
+gatewayInternalNetworks 网关内部网段|指定用于内网网关的公网 IPv4 地址段，最多四个。
+gcpAuthRefresh Google Cloud 凭证刷新|指定 Google Cloud 身份凭证更新命令。
+hooks 生命周期钩子|在会话启动、工具调用、任务完成等事件发生时运行自定义操作。
+httpHookAllowedEnvVars 钩子环境变量|限制 HTTP 钩子可用于请求头的环境变量。
+idleCompaction 空闲时压缩|长对话空闲后自动压缩上下文。
+includeCoAuthoredBy 合著者署名（已弃用）|请改用 attribution 调整提交与拉取请求的署名。
+includeGitInstructions 内置 Git 指令|向 Claude 提供创建提交和拉取请求的内置说明。
+inferenceIdpOidc 企业网关登录|指定用于模型网关的 OpenID Connect 身份提供商。
+inputNeededNotifEnabled 等待输入提醒|Claude 需要你回应时发送推送通知。
+isolatePeerMachines 跨设备消息确认|向其他机器上的会话发送消息前先询问。
+keybindingFlavor 编辑快捷键（已弃用）|此选项已失效，单词编辑快捷键遵循 readline 约定。
+language 回复语言|指定 Claude 默认使用的自然语言，例如简体中文。
+leftArrowOpensAgents 左方向键切换视图|允许按左方向键将会话转入后台并打开智能体视图。
+managedMcpServers 组织提供的 MCP 服务|为所有用户添加不可自行删除的远程 HTTPS 服务。
+managedSourcesBehavior 托管策略合并方式|只采用优先级最高的托管来源，或合并多个来源。
+maxEffortLevel 推理强度上限|为所有模型设定可用的最高推理强度。
+maxProseWidth 正文最大宽度|限制宽终端中每行正文的列数，最少 40 列。
+minimumVersion 更新版本下限|自动更新时不安装低于此版本的 Claude Code。
+model 默认模型|设置新会话使用的模型，支持模型别名和完整模型 ID。
+modelOverrides 模型 ID 映射|将 Anthropic 模型 ID 映射到服务商部署的模型标识。
+modelPicker 模型选择器|自定义 /model 中显示的模型、排列顺序和名称。
+modelPricing 模型计费标准|用组织的合同费率计算用量报告和预算。
+modelSettings 按模型配置|为不同模型单独设置推理强度、上限和自动压缩阈值。
+otelHeadersHelper 遥测请求头命令|动态生成 OpenTelemetry 请求头的本地命令。
+outputStyle 输出风格|选择 Claude 的角色、语气和回答格式。
+parentSettingsBehavior 宿主策略合并方式|指定托管策略和 SDK 或 IDE 宿主限制的合并方式。
+permissionExplainerEnabled 命令解释（已移除）|自 2.1.257 起不再提供权限提示中的命令解释功能。
+permissions 工具权限|设置允许、询问和拒绝规则，以及新会话的默认权限模式。
+permissions.additionalDirectories 附加工作目录|在当前目录之外，指定 Claude 可以访问的其他目录。
+permissions.allow 自动允许|工具操作命中规则后，无需逐次确认。
+permissions.ask 始终询问|命中规则时先请求用户确认。
+permissions.blockReadsOutsideWorkingDirectories 禁止读取目录外文件|阻止文件工具读取工作目录之外的内容。
+permissions.blockWritesOutsideWorkingDirectories 禁止写入目录外文件|阻止文件编辑工具修改工作目录之外的内容。
+permissions.defaultMode 默认权限模式|选择新会话如何处理工具调用和审批。
+permissions.deny 始终拒绝|阻止匹配的工具调用，优先于询问和允许规则。
+permissions.denyInsteadOfPrompting 自动拒绝待确认操作|无人值守时拒绝需要确认的工具调用，避免会话停滞。
+permissions.disableBypassPermissionsMode 禁止跳过权限检查|阻止会话进入 bypassPermissions 模式。
+plansDirectory 计划存放目录|指定计划模式生成文件的保存位置。
+pluginConfigs 插件配置|保存各插件的配置表单值。
+pluginSuggestionMarketplaces 插件推荐来源|选择哪些市场可以在 /plugin 中推荐插件。
+pluginTrustMessage 插件信任提示|在安装插件前的信任提示中添加组织说明。
+policyHelper 策略生成程序|启动时运行指定程序，动态生成组织托管设置。
+policyHelper.path 策略程序路径|指定策略生成程序的可执行文件。
+policyHelper.refreshIntervalMs 策略刷新间隔|按毫秒指定刷新间隔。填 0 关闭刷新，其余值至少为 60000。
+policyHelper.timeoutMs 策略程序超时|设置等待策略生成程序返回结果的毫秒数。
+precomputeCompactionEnabled 提前生成压缩摘要|在上下文即将填满之前，在后台准备摘要。
+preferredNotifChannel 通知方式|选择任务完成后使用终端响铃或桌面通知。
+prefersReducedMotion 减少动态效果|简化或关闭加载、闪烁和渐变动画。
+prependPlugins 前置插件|指定在用户安装的所有模组之前运行的组织模组。
+processWrapper 进程启动器|在 macOS 或 Linux 上通过指定程序启动后台进程。
+promptCacheTtl 提示词缓存时长|选择主会话提示词缓存的有效期。
+promptSuggestionEnabled 输入建议|在输入框中显示下一步提示词建议。
+prStatusFooterEnabled PR 状态徽标|在输入框下方显示拉取请求的审查状态。
+prUrlTemplate PR 链接模板|自定义拉取请求链接，便于使用内部代码审查平台。
+remote.defaultEnvironmentId 默认云端环境|为 claude --cloud 指定默认运行环境 ID。
+remoteControlAtStartup 启动时开启远程控制|新会话启动后自动连接远程控制。
+requiredMaximumVersion 允许的最高版本|阻止启动高于组织指定版本的客户端。
+requiredMinimumVersion 允许的最低版本|阻止启动低于组织指定版本的客户端。
+respectGitignore 遵循 .gitignore|在 @ 文件选择器中隐藏 Git 忽略的文件。
+respondToBashCommands 命令执行后继续回复|用户运行感叹号命令后，允许 Claude 根据结果回应。
+sandbox 命令沙箱|在 macOS、Linux 和 WSL2 上隔离 Bash 的文件和网络访问。
+sandbox.allowAppleEvents 允许 Apple 事件|允许沙箱中的命令发送 Apple Events。
+sandbox.allowNestedUserNamespaces 允许嵌套用户命名空间|允许 Linux 或 WSL2 沙箱内的命令创建用户命名空间。
+sandbox.allowNewRepositories 允许新建仓库|在 macOS 工作目录中允许新建或克隆 Git 仓库。
+sandbox.allowUnsandboxedCommands 允许在沙箱外重试|允许 Claude 对受阻命令请求退出沙箱重试。
+sandbox.autoAllowBashIfSandboxed 沙箱内自动批准|允许沙箱内的 Bash 命令免确认执行。
+sandbox.bwrapPath bubblewrap 路径|指定 PATH 之外的 bubblewrap 可执行文件。
+sandbox.credentials 凭证保护|隐藏或掩蔽沙箱内的凭证文件与环境变量。
+sandbox.credentials.allowPlaintextInject 允许明文注入|只应在可信测试网络中向 HTTP 服务发送受保护凭证。
+sandbox.credentials.awsPairs AWS 凭证配对|指定成组的 AWS 密钥变量名，用于请求重新签名。
+sandbox.credentials.envVars 保护环境变量|指定需要隐藏或掩蔽的环境变量和允许注入的主机。
+sandbox.credentials.files 保护凭证文件|指定需要限制读取或掩蔽内容的凭证文件。
+sandbox.credentials.preset 凭证保护预设|选择是否默认隐藏 ~/.ssh、~/.aws 等常用凭证目录。
+sandbox.credentials.sigv4 AWS 签名处理|指定代理如何处理流式、预签名和 SigV4A 请求。
+sandbox.enabled 启用命令沙箱|隔离 Bash 对文件系统和网络的访问。
+sandbox.enableWeakerNestedSandbox 弱化嵌套沙箱|为非特权 Linux 容器调整隔离强度。
+sandbox.enableWeakerNetworkIsolation 弱化网络隔离|允许 macOS 特定命令行工具通过代理验证 TLS。
+sandbox.excludedCommands 免沙箱命令|指定允许直接在沙箱外执行的命令。
+sandbox.failIfUnavailable 沙箱不可用时停止|在支持的环境中，沙箱启动失败时中止启动。
+sandbox.filesystem 文件系统隔离|按路径设置沙箱允许和禁止的读写操作。
+sandbox.filesystem.allowManagedReadPathsOnly 仅采用托管可读路径|只使用组织下发的额外可读路径。
+sandbox.filesystem.allowRead 额外可读路径|在默认隐藏或禁止读取的范围内单独开放路径。
+sandbox.filesystem.allowWrite 额外可写路径|为沙箱内的命令添加可写目录和文件。
+sandbox.filesystem.denyRead 禁止读取路径|禁止沙箱内的命令读取指定路径。
+sandbox.filesystem.denyWrite 禁止写入路径|禁止沙箱内的命令修改指定路径。
+sandbox.filesystem.disabled 关闭文件系统隔离|关闭文件访问隔离，保留网络隔离。
+sandbox.ignoreViolations 忽略违规报告|对命令预期会探测的路径隐藏违规报告。
+sandbox.network 网络隔离|限制沙箱内命令可用的域名、端口和套接字。
+sandbox.network.allowAllUnixSockets 允许所有 Unix 套接字|允许沙箱中的命令连接任意 Unix 套接字。
+sandbox.network.allowedDomains 允许访问的域名|预先批准沙箱中的特定域名访问。
+sandbox.network.allowLocalBinding 允许本机端口绑定|允许 macOS 沙箱命令监听端口并连接本机服务。
+sandbox.network.allowMachLookup Mach 服务|指定 macOS 沙箱命令可以访问的 XPC 服务。
+sandbox.network.allowManagedDomainsOnly 仅使用托管域名|只采用组织下发的网络允许列表。
+sandbox.network.allowUnixSockets 允许的 Unix 套接字|指定 macOS 上沙箱可连接的套接字路径。
+sandbox.network.deniedDomains 禁止访问的域名|阻止访问指定域名，优先于通配符允许规则。
+sandbox.network.httpProxyPort HTTP 代理端口|选择沙箱 HTTP 流量使用的本地代理端口。
+sandbox.network.socksProxyPort SOCKS 代理端口|选择沙箱 SOCKS 流量使用的本地代理端口。
+sandbox.network.strictAllowlist 严格限制网络访问|直接拒绝允许列表以外的域名。
+sandbox.network.tlsTerminate TLS 终止|让沙箱代理读取 HTTPS 请求，以便替换受保护凭证。
+sandbox.ripgrep ripgrep 配置|指定沙箱中的 ripgrep 程序和启动参数。
+sandbox.socatPath socat 路径|指定 PATH 之外的 socat 可执行文件。
+showClearContextOnPlanAccept 显示清空上下文选项|批准计划时提供清空上下文后执行的选项。
+showThinkingSummaries 显示思考摘要|在支持的模型上显示思考过程摘要。
+showTurnDuration 显示响应耗时|每轮回复完成后显示本轮所用时间。
+skillListingBudgetFraction 技能列表预算|指定分配给技能清单的上下文比例，取值大于 0 且不超过 1。
+skillListingMaxDescChars 技能说明长度|指定技能列表中每条说明最多显示的字符数。
+skillOverrides 技能显示方式|隐藏或折叠特定技能，无需修改 SKILL.md。
+skipAutoPermissionPrompt 跳过自动模式提示|首次进入自动审批模式时不显示说明。
+skipDangerousModePermissionPrompt 跳过危险模式确认|进入跳过权限检查模式时不再显示确认框，请谨慎开启。
+skipWebFetchPreflight 跳过域名预检|无法连接 Anthropic 时允许 WebFetch 跳过主机名检查。
+spellcheck 拼写检查|使用本地词典检查输入，并标出拼写错误。
+spinnerTipsEnabled 显示操作提示|等待 Claude 工作时轮播使用提示。
+spinnerTipsOverride 自定义操作提示|追加或替换等待期间显示的提示内容。
+spinnerVerbs 加载动画文案|追加或替换 Claude 工作时显示的动词。
+sshConfigs SSH 连接|在桌面端环境选择器中添加 SSH 主机。
+sshHostAllowlist SSH 主机范围|限定桌面 SSH 会话允许连接的主机。
+sshHostCommands 动态 SSH 主机|用命令动态获取桌面端的 SSH 连接目标。
+statusLine 自定义状态栏|使用本地命令生成输入框下方的状态信息。
+strictKnownMarketplaces 允许的插件市场|限制用户可以添加和安装的插件市场来源。
+strictPluginOnlyCustomization 仅允许插件自定义|指定必须通过插件提供的技能、智能体、钩子和 MCP 服务。
+strictPluginOnlyCustomization.agents 仅限插件智能体|禁止用户和项目直接定义智能体。
+strictPluginOnlyCustomization.hooks 仅限插件钩子|禁止用户和项目直接定义钩子。
+strictPluginOnlyCustomization.mcp 仅限插件 MCP|禁止用户和项目直接定义 MCP 服务。
+strictPluginOnlyCustomization.skills 仅限插件技能|禁止用户和项目直接定义技能。
+subagentPromptCacheTtl 子智能体缓存时长|选择子智能体及主对话以外请求的提示词缓存有效期。
+switchModelsOnFlag 风险提示后切换模型|安全分类器标记请求后，选择自动换用其他模型或暂停。
+syncClaudeAiPlugins 同步云端插件|终端会话加载并同步 claude.ai 账号中启用的插件。
+syncClaudeAiSkills 同步云端技能|终端会话同步 claude.ai 账号中启用的技能。
+syntaxHighlightingDisabled 关闭语法高亮|取消代码块和差异视图中的语法配色。
+taskOutputMaxChars 任务输出上限（已移除）|自 2.1.277 起随 TaskOutput 工具移除。
+teammateDefaultModel 队友默认模型（已移除）|自 2.1.234 起此设置不再生效。
+teammateMode 队友显示方式|选择在当前终端或独立终端面板中展示智能体团队。
+terminalProgressBarEnabled 终端进度条|在支持的终端中显示任务进度。
+terminalTitleFromRename 同步终端标题|使用会话名称更新终端标签页标题。
+theme 界面主题|跟随终端配色，或选择内置主题和自定义主题。
+timeFormat 时间格式|选择 12 小时制、24 小时制、UTC 或 strftime 格式。
+timeZone 时区|指定界面显示时间所用的 IANA 时区，例如 Asia/Shanghai。
+tui 终端渲染模式|选择全屏或经典终端界面。
+ultracode 主动规划工作流|允许 Claude 为复杂任务主动规划多智能体工作流。
+useAutoModeDuringPlan 计划模式自动审核|在计划模式中使用自动分类器审核命令。
+verbose 详细输出|展开工具的完整输出。设置 viewMode 时优先采用视图模式。
+viewMode 默认视图|选择新会话使用标准、详细或专注视图。
+vimInsertModeRemaps Vim 插入模式映射|设置双键组合，在插入模式下代替 Esc。
+voice 语音输入|配置口述功能、按住或点击模式以及自动发送。
+voiceEnabled 启用语音输入|使用旧版单一开关控制口述功能。
+wheelScrollAccelerationEnabled 滚轮加速|全屏界面快速滚动鼠标滚轮时加速翻页。
+workflowKeywordTriggerEnabled 关键词触发工作流|允许提示词中的 ultracode 启动动态工作流。
+workflowSizeGuideline 工作流规模|指定动态工作流预期使用的智能体数量级。
+worktree Git 工作树|配置工作树的创建位置、分支起点和文件共享方式。
+worktree.baseRef 分支起点|基于远程默认分支或本地 HEAD 创建工作树。
+worktree.bgIsolation 后台会话隔离|选择独立工作树，或直接修改当前工作副本。
+worktree.location 工作树位置|指定桌面 SSH 会话在远程主机创建工作树的目录。
+worktree.sparsePaths 稀疏检出路径|仅检出工作树中需要的目录，减少磁盘占用。
+worktree.symlinkDirectories 共享目录|通过符号链接复用大型目录，避免在每棵工作树重复复制。
+wslInheritsWindowsSettings 继承 Windows 策略|让 WSL 会话读取 Windows 托管策略。

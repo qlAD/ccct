@@ -1,9 +1,9 @@
 {
   "name": "claude-code-configure-tool",
   "version": "2.0.0",
-  "description": "Claude Code Configure Tool (CCCT) — Tauri 2 + Rust + React + SQLite desktop configuration workbench.",
-  "type": "module",
+  "description": "Claude Code Configure Tool — Tauri 2 + Rust + React desktop configuration workbench",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
@@ -11,36 +11,25 @@
     "dev:renderer": "vite --port 1420 --strictPort",
     "build:renderer": "vite build",
     "preview:renderer": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck && npm run test:unit && npm run test:rust",
-    "test:unit": "vitest run",
+    "test:unit": "node --test tests/catalog.test.mjs tests/core.test.mjs tests/editors.test.mjs",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
-    "build:catalog": "node scripts/build-catalog.mjs",
-    "build:icons": "node scripts/build-icons.mjs"
+    "test": "npm run test:unit && npm run test:rust",
+    "build:icons": "node scripts/build-icons.mjs",
+    "format": "prettier --write \"src/**/*.{mjs,jsx,css}\" \"{shared,tests,scripts}/*.mjs\" \"server/{mcp,instructions}.mjs\" vite.config.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.90.3",
     "@tauri-apps/api": "^2.10.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "lucide-react": "^0.554.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.12.4",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.1.0",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
-    "autoprefixer": "^10.4.20",
-    "jsdom": "^25.0.1",
-    "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.17",
-    "typescript": "^5.7.2",
-    "vite": "^6.0.7",
-    "vitest": "^2.1.8"
-  },
-  "engines": {
-    "node": ">=22.12.0"
-  },
-  "license": "MIT"
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "vite": "^7.2.2"
+  }
 }

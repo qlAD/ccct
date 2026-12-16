@@ -1,107 +1,70 @@
-# CCCT Tauri 2 架构迁移实施计划
+# CCCT 桌面化实施计划（Tauri 2 + Rust）
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
-**Goal:** 把 CCCT 从 Electron + 原生 JS + Node 后端整体迁移为与 cc-switch 对齐的 Tauri 2 + Rust + React 18 + TypeScript + Vite + TailwindCSS + TanStack Query + SQLite 桌面架构，同时保留全部配置能力与边界。
+**Goal:** 按 `docs/superpowers/specs/2026-12-16-ccct-tauri-desktop-design.md` 把现有 Node + React 浏览器工程改造成 Tauri 2 + Rust 桌面客户端，保持全部 15 个配置作用域能力。
 
-**Architecture:** Rust `commands → services → database/dao → SQLite` 分层；catalog JSON 通过 `include_str!` 编译进二进制；所有 live config 走原子写入器并写前备份到 SQLite；React 渲染层只通过 `src/lib/api` 的 Tauri `invoke` 调用后端，TanStack Query 管理 catalog/bootstrap/effective 等查询，`WorkspaceContext` 管理草稿、防抖保存队列与实时校验。
+**Architecture:** Rust Commands → Services → SQLite/文件系统；前端 React 19 保持现有 UI，仅把 `src/core.mjs request()` 改为 Tauri invoke 并增加桌面交互；方案与备份存 `<home>/.ccct/ccct.db`，旧 JSON 自动迁移。
 
-**Tech Stack:** Tauri 2（tauri 2.13 / tauri-build 2.8）· Rust（serde、rusqlite 0.31 bundled、chrono、uuid、base64、regex、url、thiserror、sha2、tokio）· Tauri plugins（dialog、opener、single-instance、window-state）· React 18.3 · TypeScript 5.7 · Vite 6 · TailwindCSS 3.4 · TanStack Query 5 · Vitest 2 + Testing Library。
+**Tech Stack:** Tauri 2、Rust（serde/serde_json preserve_order+arbitrary_precision、rusqlite bundled、sha2、uuid、regex、url、chrono）、React 19、Vite 7。
 
-**Spec:** `docs/superpowers/specs/2026-12-16-ccct-tauri-architecture-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-16-ccct-tauri-desktop-design.md`
 
 ## Global Constraints
 
-- 简体中文界面与文案；保留既有「配置信号台」设计系统 CSS（Tailwind preflight 关闭）。
-- 不向页面暴露 Node 或任意文件系统访问；capabilities 仅 `core:default`、`dialog:default`、`opener:default`；`open_external` 仅允许 `http/https/mailto`。
-- 托管策略只读；不执行 Hooks/状态栏脚本/apiKeyHelper，不连接 MCP 服务器，不发起运行时网络请求。
-- 所有 live config 写入必须：写入前校验 → 创建 SQLite 备份 → 同目录临时文件 + `fsync` + `rename` 原子替换（新文件 `0600`、保留旧权限与符号链接）→ 记录历史。
-- 导入文件上限 8 MiB；导出文件 `0600`。
-- 官方文档基线 `catalog/` 数据不丢失：262 配置键 / 17 主题、461 环境变量、35 Hook 事件、55 工具、28 键位上下文 / 157 动作、5 套模板；全部文档示例校验回归零错误零意外警告。
-- 不主动 git commit。
+- 不向页面暴露 Node/任意文件系统；capabilities 仅 core/dialog/opener；CSP 严格。
+- 复刻原文件语义：不跟随文件/目录符号链接与硬链接；严格 UTF-8 保留 BOM；原子写（同目录临时文件 + fsync + 复核 revision + rename）；写前备份；revision 冲突 409；`.claude.json` 私有字段不泄露且数字字面量无损。
+- 托管策略只读；不执行 Hooks/MCP/命令；不联网调用模型。
+- 校验文案/路径/级别与 JS 版一致；错误返回 `{status, message, issues?}`。
 
 ## Review Focus
 
-- 目标 `~/.claude.json` 已损坏或非对象时：全局作用域写入必须拒绝，普通 settings 作用域可备份后替换。
-- 目标配置文件是符号链接时：必须写入链接指向的真实文件并保留符号链接。
-- 旧版 `profiles.json` 损坏或含未知字段时：不崩溃，复制损坏文件后重新播种模板。
-- 多窗口/单实例再次启动时：聚焦已有主窗口而不启动第二个实例。
-- 外链与文件名：`open_external` 拒绝 `file:` / `javascript:`；保存导出文件名去除路径分隔符。
+- `.claude.json` 大整数/高精度小数在部分更新后保留原字面量。
+- 符号链接 `.claude` 目录或目标文件被拒绝且不触碰链接目标。
+- 旧 `~/.ccct` JSON 方案/备份迁移兼容 checksum 且损坏文件不阻断启动。
+- 同一 revision 并发写入只有一次成功，恢复 BOM/CRLF 逐字节一致。
 
 ---
 
-### Task 1: Tauri 2 工程骨架与配置
+### Task 1: Tauri 2 脚手架与依赖
 
-**Files:** `src-tauri/Cargo.toml`、`src-tauri/build.rs`、`src-tauri/tauri.conf.json`、`src-tauri/capabilities/default.json`、`src-tauri/icons/*`、`scripts/build-icons.mjs`、`scripts/tauri-env.sh`
+**Files:** `src-tauri/{Cargo.toml,build.rs,tauri.conf.json,capabilities/default.json,icons/*}`、`scripts/build-icons.mjs`、`scripts/tauri-env.sh`、`package.json`
 
-- [x] 创建 Tauri 2 crate（lib `ccct_lib` + bin `ccct`）、窗口/CSP/capabilities 配置与 bundled SQLite 依赖。
-- [x] `scripts/build-icons.mjs` 生成 32×32、128×128、128×128@2x、512×512 PNG 图标。
-- [x] `scripts/tauri-env.sh` 支持本地 sysroot 环境（`CCCT_SYSROOT` / `CCCT_CARGO_HOME` / `CCCT_TAURI_SHIM`）。
+- [x] 配置 Tauri 2 工程、插件（dialog/opener/single-instance/window-state）、CSP/capabilities、图标与脚本；安装 npm 依赖。
 
-### Task 2: Rust 核心移植（catalog / validation / resolver / diff）
+### Task 2: Rust 基础与校验引擎
 
-**Files:** `src-tauri/src/{catalog,resolver,diff,models,error,fsutil,paths}.rs`、`src-tauri/src/validation/*.rs`、`src-tauri/tests/{validation_tests,resolver_diff_tests}.rs`
+**Files:** `src-tauri/src/{error,models,catalog,fsutil,locations}.rs`、`validation/*`、`tests/validation_tests.rs`
 
-- [x] `catalog.rs` 内嵌全部 catalog JSON 与官方 settings schema。
-- [x] `validation`：JSON Schema draft-07 子集校验器 + 权限规则 / Hooks / env / MCP / keybindings 专用校验 + 跨项冲突 + 文档领先 Schema 豁免 + `validate_settings` 总入口。
-- [x] `resolver.rs` 实现层级合并、列表合并、替换语义与全部安全收紧例外；`diff.rs` 实现对象 diff 与 LCS 行 diff。
-- [x] 测试：`every_documented_settings_example_validates_cleanly` 对 ≥250 官方示例零错误零意外警告；validation 20 项、resolver/diff 11 项。
+- [x] 内嵌 `data/entries.json`、`envVars.json`、`schema.json`、`src/reference.json`。
+- [x] 移植 schema 校验器、目录元数据/行为校验、MCP、Markdown 指令、键位校验；Rust 测试对照 `tests/catalog.test.mjs` 与 `tests/server.test.mjs` 校验用例。
 
-### Task 3: SQLite 存储、旧版迁移、设备设置与项目切换
+### Task 3: SQLite、迁移、状态与命令
 
-**Files:** `src-tauri/src/database/*`、`src-tauri/src/{state,paths}.rs`、`src-tauri/tests/state_tests.rs`
+**Files:** `src-tauri/src/{database,state,store,commands,lib,main}.rs`、`tests/store_tests.rs`、`tests/migration_tests.rs`
 
-- [x] schema v1：`meta` / `profiles` / `history` / `backups`；WAL、迁移、数据库权限 `0600`。
-- [x] DAO：profiles CRUD + active、history 最近 200 条、backups 存取、meta。
-- [x] `legacy.rs`：首次空库时迁移 `profiles.json` / `history.json` / `backups/`，损坏文件保留副本。
-- [x] `state.rs`：CLI 参数 `--home/--project/--config-dir/--managed-dir/--devtools`、初始项目优先级、`device-settings.json` 原子写、`switch_project`。
-- [x] 测试：5 项（参数解析、项目优先级与持久化、bootstrap、legacy 迁移、损坏迁移容错）。
+- [x] SQLite schema/DAO（profiles/backups/meta），旧 `~/.ccct` JSON 迁移。
+- [x] 15 scope 读写、apply/restore、方案 CRUD、托管策略合并、`.claude.json` 三视图与无损数字。
+- [x] Tauri 命令：get_state/apply_change/restore_backup/save_profile/delete_profile/choose_project/save_export_file/open_external/frontend_ready；项目切换与 device-settings。
+- [x] 移植原 `tests/server.test.mjs` 行为到 Rust 集成测试并全部通过。
 
-### Task 4: Services 与 Transfer
+### Task 4: 前端桌面化
 
-**Files:** `src-tauri/src/services/{profile_service,workspace,transfer_service}.rs`、`src-tauri/tests/{workspace_tests,transfer_tests}.rs`
+**Files:** `src/core.mjs`、`src/main.jsx`、`src/secondary.jsx`、`src/ui.jsx`、`src/styles.css`、`vite.config.mjs`
 
-- [x] 方案播种（模板 + 当前用户配置）、CRUD、激活、复制、最后一套删除保护、从作用域读取、dirty 计算。
-- [x] 工作区：读取 scopes、预览/应用/备份/历史/回滚、全局键合并且损坏拒绝、符号链接、MCP/键位读写、effective、bootstrap。
-- [x] 导入导出：自动识别 6 种类型、合并/替换/新建、方案包往返、MCP/键位直接写入与备份。
-- [x] 测试：workspace 15 项、transfer 10 项。
+- [x] `request()` → Tauri invoke；错误归一化；`download()` 走系统保存对话框（保留浏览器回退）。
+- [x] 项目目录切换按钮/快捷键与重载；外部链接拦截交系统浏览器；Copy 剪贴板回退；启动错误页与 `frontend_ready` 冒烟钩子。
 
-### Task 5: Tauri Commands 与原生集成
+### Task 5: 清理、构建与验证
 
-**Files:** `src-tauri/src/commands/*`、`src-tauri/src/lib.rs`、`src-tauri/src/main.rs`
+**Files:** 删除 Node HTTP 服务与浏览器 E2E 脚本、`启动工具.cmd`；重写 `README.md`
 
-- [x] 30 个命令注册：catalog/bootstrap、profiles、validation、effective/preview/apply/history/rollback、import/export、mcp/keybindings、系统与对话框。
-- [x] 插件：dialog（异步 oneshot）、opener、single-instance（聚焦主窗口）、window-state。
-- [x] 原生文件选择/保存、目录选择、`open_config_dir`、`open_external` 协议白名单、`CCCT_SMOKE_REPORT` 启动报告钩子。
+- [x] `npm run build:renderer`、`npm run test:unit`（Node 前端测试）、`cargo test`、`npx tauri build --debug`、Xvfb 下 `CCCT_SMOKE_REPORT` 真实启动冒烟通过。
 
-### Task 6: React 前端基础设施
+## 验证记录
 
-**Files:** `src/types/index.ts`、`src/lib/api/*`、`src/lib/query/client.ts`、`src/lib/utils.ts`、`src/contexts/*`、`src/components/ui/*`
-
-- [x] TypeScript 数据模型与 API 域封装（`@tauri-apps/api/core` invoke + 错误归一化）。
-- [x] `WorkspaceContext`：catalog/bootstrap 查询、本地草稿与防抖保存队列、防抖校验、方案操作、主题、项目切换。
-- [x] `UIContext` Toast/Confirm 与 `ModalsContext`；`Modal` / `IssueList` / `DiffView` / `JsonEditor` / `HistoryRow` / `Icon`。
-
-### Task 7: React 页面、弹窗与外壳
-
-**Files:** `src/components/{overview,settings,permissions,hooks,mcp,env,keybindings,schemes,preview}/*`、`src/components/modals/*`、`src/components/CommandPalette.tsx`、`src/App.tsx`、`src/main.tsx`
-
-- [x] 9 个页面组件完整迁移既有交互与专用编辑器。
-- [x] 应用/校验/导入/导出弹窗与命令面板；App 外壳（导航轨、作用域概览、顶栏方案切换/校验信号/保存状态、路由、快捷键、主题）。
-- [x] 前端测试 5 个文件 47 项：API 归一化、工具函数、UI 组件与弹窗、App 9 路由 + 弹窗/命令面板集成冒烟。
-
-### Task 8: 清理旧架构与文档
-
-**Files:** 删除 `bin/`、`lib/`、`desktop/`、`server.js`、`public/js/`、`public/index.html`、旧 `tests/*.test.js`、旧 Electron 脚本；重写 `README.md`；更新设计文档状态。
-
-- [x] 删除 Electron、Node CLI/HTTP、原生 JS 页面与旧 Node 测试与脚本。
-- [x] README 更新为 Tauri 架构说明、构建/测试/数据存储/边界。
-
-### Task 9: 最终验证
-
-- [x] `npm run typecheck` 通过。
-- [x] `npm run test:unit` 通过（5 个文件，47 项）。
-- [x] `npm run test:rust` / `cargo test` 通过（61 项）。
-- [x] `npm run build:renderer` 通过（Vite 产物嵌入 `dist/`）。
-- [x] `npx tauri build --debug` 通过（生成 `src-tauri/target/debug/ccct` 与 deb 包 `CCCT_2.0.0_amd64.deb`，约 10.5 MiB）。
-- [x] Xvfb 下启动真实 Tauri 二进制并生成 `CCCT_SMOKE_REPORT`：`ready=true`、`title="总览 · CCCT"`、`catalogKeys=262`、`profiles=5/6`（存在用户 settings.json 时自动多种子一个「当前用户配置」方案）、项目路径正确；确认创建 `ccct/ccct.db` 与 `ccct/device-settings.json`（权限均为 `0600`）。
+- `npm run test:unit`：20 项通过（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`）。
+- `cargo test --manifest-path src-tauri/Cargo.toml`：30 项通过（`validation_tests` 11 项、`store_tests` 19 项），0 警告。
+- `npm run build:renderer`：Vite 7 生产构建通过。
+- `npx tauri build --debug`：生成 `src-tauri/target/debug/ccct` 与 deb 包 `CCCT_2.0.0_amd64.deb`（约 9.9 MiB）。
+- Xvfb 真实启动冒烟（`CCCT_SMOKE_REPORT`）：前端首屏通过 Tauri IPC 调用 `get_state` 成功，报告 `project` 正确、`scopes=15`、旧版 `profiles/*.json` 自动迁移后 `profiles=1`；创建 `<home>/.ccct/ccct.db` 与 `device-settings.json`。

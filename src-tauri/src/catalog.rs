@@ -1,186 +1,101 @@
-use serde_json::{json, Map, Value};
+use serde::Deserialize;
+use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
-const SETTINGS_JSON: &str = include_str!("../../catalog/settings.json");
-const ENV_VARS_JSON: &str = include_str!("../../catalog/env-vars.json");
-const HOOKS_JSON: &str = include_str!("../../catalog/hooks.json");
-const TOOLS_JSON: &str = include_str!("../../catalog/tools.json");
-const KEYBINDINGS_JSON: &str = include_str!("../../catalog/keybindings.json");
-const MCP_FIELDS_JSON: &str = include_str!("../../catalog/mcp-fields.json");
-const META_JSON: &str = include_str!("../../catalog/meta.json");
-const TEMPLATES_JSON: &str = include_str!("../../catalog/templates.json");
-const SCHEMA_JSON: &str = include_str!("../../catalog/schemas/claude-code-settings.schema.json");
+const ENTRIES_JSON: &str = include_str!("../../data/entries.json");
+const ENV_VARS_JSON: &str = include_str!("../../data/envVars.json");
+const SCHEMA_JSON: &str = include_str!("../../data/schema.json");
+const REFERENCE_JSON: &str = include_str!("../../src/reference.json");
 
-#[derive(Clone)]
+#[derive(Debug, Clone, Deserialize)]
+pub struct EntryMeta {
+    pub key: String,
+    pub category: String,
+    pub scopes: Vec<String>,
+    #[serde(default)]
+    pub deprecated: bool,
+}
+
+#[derive(Debug, Clone)]
 pub struct Catalog {
-    pub settings: Value,
-    pub env_vars: Value,
-    pub hooks: Value,
-    pub tools: Value,
-    pub keybindings: Value,
-    pub mcp_fields: Value,
-    pub meta: Value,
-    pub template_list: Vec<Value>,
-    pub settings_schema: Value,
-    pub order: Vec<String>,
-    pub keys: Map<String, Value>,
-    pub composite: Map<String, Value>,
-    pub env_index: HashMap<String, Value>,
-    pub hook_index: HashMap<String, Value>,
-    pub tool_names: HashSet<String>,
-    pub action_ids: HashSet<String>,
-    pub context_names: HashSet<String>,
+    pub schema: Value,
+    pub entries: Vec<EntryMeta>,
+    pub entry_index: HashMap<String, usize>,
+    pub global_keys: Vec<String>,
+    pub env_deprecated: HashSet<String>,
+    pub contexts: Vec<String>,
+    pub actions: HashSet<String>,
+    empty: Value,
 }
 
 impl Catalog {
     pub fn load() -> Self {
-        let settings: Value = serde_json::from_str(SETTINGS_JSON).expect("catalog/settings.json must be valid JSON");
-        let env_vars: Value = serde_json::from_str(ENV_VARS_JSON).expect("catalog/env-vars.json must be valid JSON");
-        let hooks: Value = serde_json::from_str(HOOKS_JSON).expect("catalog/hooks.json must be valid JSON");
-        let tools: Value = serde_json::from_str(TOOLS_JSON).expect("catalog/tools.json must be valid JSON");
-        let keybindings: Value = serde_json::from_str(KEYBINDINGS_JSON).expect("catalog/keybindings.json must be valid JSON");
-        let mcp_fields: Value = serde_json::from_str(MCP_FIELDS_JSON).expect("catalog/mcp-fields.json must be valid JSON");
-        let meta: Value = serde_json::from_str(META_JSON).expect("catalog/meta.json must be valid JSON");
-        let templates_raw: Value = serde_json::from_str(TEMPLATES_JSON).expect("catalog/templates.json must be valid JSON");
-        let settings_schema: Value =
-            serde_json::from_str(SCHEMA_JSON).expect("catalog settings schema must be valid JSON");
+        let schema: Value = serde_json::from_str(SCHEMA_JSON).expect("data/schema.json must be valid JSON");
+        let entries: Vec<EntryMeta> =
+            serde_json::from_str(ENTRIES_JSON).expect("data/entries.json must be valid JSON");
+        let env_vars: Value =
+            serde_json::from_str(ENV_VARS_JSON).expect("data/envVars.json must be valid JSON");
+        let reference: Value =
+            serde_json::from_str(REFERENCE_JSON).expect("src/reference.json must be valid JSON");
 
-        let order: Vec<String> = settings
-            .get("order")
+        let mut entry_index = HashMap::new();
+        for (i, e) in entries.iter().enumerate() {
+            entry_index.insert(e.key.clone(), i);
+        }
+        let global_keys: Vec<String> = entries
+            .iter()
+            .filter(|e| e.category == "global")
+            .map(|e| e.key.clone())
+            .collect();
+        let env_deprecated: HashSet<String> = env_vars
+            .as_array()
+            .map(|arr| {
+                arr.iter()
+                    .filter(|v| v.get("deprecated").and_then(|d| d.as_bool()).unwrap_or(false))
+                    .filter_map(|v| v.get("key").and_then(|k| k.as_str()).map(|s| s.to_string()))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let contexts: Vec<String> = reference
+            .get("contexts")
             .and_then(|v| v.as_array())
-            .map(|arr| arr.iter().filter_map(|v| v.as_str().map(|s| s.to_string())).collect())
+            .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
             .unwrap_or_default();
-        let keys = settings
-            .get("keys")
-            .and_then(|v| v.as_object())
-            .cloned()
-            .unwrap_or_default();
-        let composite = settings
-            .get("composite")
-            .and_then(|v| v.as_object())
-            .cloned()
-            .unwrap_or_default();
-        let template_list = templates_raw
-            .get("templates")
+        let actions: HashSet<String> = reference
+            .get("actions")
             .and_then(|v| v.as_array())
-            .cloned()
+            .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
             .unwrap_or_default();
-
-        let mut env_index = HashMap::new();
-        if let Some(arr) = env_vars.get("variables").and_then(|v| v.as_array()) {
-            for v in arr {
-                if let Some(name) = v.get("name").and_then(|n| n.as_str()) {
-                    env_index.insert(name.to_string(), v.clone());
-                }
-            }
-        }
-
-        let mut hook_index = HashMap::new();
-        if let Some(arr) = hooks.get("events").and_then(|v| v.as_array()) {
-            for v in arr {
-                if let Some(name) = v.get("name").and_then(|n| n.as_str()) {
-                    hook_index.insert(name.to_string(), v.clone());
-                }
-            }
-        }
-
-        let mut tool_names = HashSet::new();
-        if let Some(arr) = tools.get("tools").and_then(|v| v.as_array()) {
-            for v in arr {
-                if let Some(name) = v.get("name").and_then(|n| n.as_str()) {
-                    tool_names.insert(name.to_string());
-                }
-            }
-        }
-
-        let mut action_ids = HashSet::new();
-        if let Some(arr) = keybindings.get("actions").and_then(|v| v.as_array()) {
-            for v in arr {
-                if let Some(id) = v.get("id").and_then(|n| n.as_str()) {
-                    action_ids.insert(id.to_string());
-                }
-            }
-        }
-
-        let mut context_names = HashSet::new();
-        if let Some(arr) = keybindings.get("contexts").and_then(|v| v.as_array()) {
-            for v in arr {
-                if let Some(name) = v.get("name").and_then(|n| n.as_str()) {
-                    context_names.insert(name.to_string());
-                }
-            }
-        }
 
         Self {
-            settings,
-            env_vars,
-            hooks,
-            tools,
-            keybindings,
-            mcp_fields,
-            meta,
-            template_list,
-            settings_schema,
-            order,
-            keys,
-            composite,
-            env_index,
-            hook_index,
-            tool_names,
-            action_ids,
-            context_names,
+            schema,
+            entries,
+            entry_index,
+            global_keys,
+            env_deprecated,
+            contexts,
+            actions,
+            empty: Value::Object(serde_json::Map::new()),
         }
     }
 
-    pub fn setting(&self, key: &str) -> Option<&Value> {
-        self.keys.get(key)
-    }
-
-    pub fn entry_scopes(&self, entry: &Value) -> Vec<String> {
-        entry
-            .get("scopes")
-            .and_then(|v| v.as_array())
-            .map(|arr| arr.iter().filter_map(|s| s.as_str().map(|x| x.to_string())).collect())
-            .unwrap_or_default()
-    }
-
-    pub fn is_global_key(&self, key: &str) -> bool {
-        match self.setting(key) {
-            Some(entry) => {
-                let scopes = self.entry_scopes(entry);
-                scopes.len() == 1 && scopes[0] == "global"
-            }
-            None => false,
+    pub fn resolve_schema<'a>(&'a self, node: &'a Value) -> &'a Value {
+        if let Some(r) = node.get("$ref").and_then(|v| v.as_str()) {
+            let key = r.rsplit('/').next().unwrap_or("");
+            return self
+                .schema
+                .get("$defs")
+                .and_then(|defs| defs.get(key))
+                .unwrap_or(&self.empty);
         }
+        node
     }
 
-    pub fn env_meta(&self, name: &str) -> Option<&Value> {
-        self.env_index.get(name)
+    pub fn global_key_set(&self) -> HashSet<&str> {
+        self.global_keys.iter().map(|s| s.as_str()).collect()
     }
 
-    pub fn hook_meta(&self, name: &str) -> Option<&Value> {
-        self.hook_index.get(name)
-    }
-
-    pub fn composite_fields(&self, name: &str) -> Option<&Vec<Value>> {
-        self.composite.get(name).and_then(|v| v.as_array())
-    }
-
-    pub fn template(&self, id: &str) -> Option<&Value> {
-        self.template_list.iter().find(|t| t.get("id").and_then(|v| v.as_str()) == Some(id))
-    }
-
-    pub fn catalog_response(&self) -> Value {
-        json!({
-            "settings": self.settings,
-            "envVars": self.env_vars,
-            "hooks": self.hooks,
-            "tools": self.tools,
-            "keybindings": self.keybindings,
-            "mcpFields": self.mcp_fields,
-            "templates": self.template_list,
-            "meta": self.meta,
-            "app": { "name": "claude-code-configure-tool", "version": crate::VERSION },
-        })
+    pub fn is_deprecated_env(&self, key: &str) -> bool {
+        self.env_deprecated.contains(key)
     }
 }
