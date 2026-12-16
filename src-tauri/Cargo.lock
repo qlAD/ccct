@@ -426,6 +426,7 @@ name = "ccct"
 version = "2.0.0"
 dependencies = [
  "chrono",
+ "libloading",
  "regex",
  "rusqlite",
  "serde",

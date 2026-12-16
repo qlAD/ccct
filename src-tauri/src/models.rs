@@ -86,6 +86,13 @@ impl Serialize for StateResponse {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum CloseBehavior {
+    MinimizeToTray,
+    Quit,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct DeviceSettings {
@@ -93,4 +100,6 @@ pub struct DeviceSettings {
     pub version: u32,
     #[serde(default)]
     pub last_project: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub close_behavior: Option<CloseBehavior>,
 }
