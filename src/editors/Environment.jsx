@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight, ExternalLink, Plus, Search, X } from 'lucide-react'
-import { envVars } from '../../shared/catalog.mjs'
+import {
+  envIgnoredInProject,
+  envVars,
+  isHostOnlyEnv,
+  isNonProjectEnv,
+  isReadOnlyEnv,
+} from '../../shared/catalog.mjs'
 import { Add, IconButton, Remove, TextControl, secretName } from './Controls'
 import { updateKey } from './schema.mjs'
 
@@ -28,7 +34,7 @@ function fromSearch(search) {
     : ''
 }
 
-export default function Environment({ value = {}, onChange, search = '', spec }) {
+export default function Environment({ value = {}, onChange, search = '', spec, scope }) {
   const [query, setQuery] = useState(() => fromSearch(search))
   const [page, setPage] = useState(0)
   useEffect(() => {
@@ -55,7 +61,7 @@ export default function Environment({ value = {}, onChange, search = '', spec })
     setPage(0)
   }
   function add(key) {
-    if (!key || !valid.test(key) || Object.hasOwn(value, key)) return
+    if (!key || !valid.test(key) || Object.hasOwn(value, key) || isReadOnlyEnv(key)) return
     const suggestedValue = spec.properties?.[key]?.enum?.[0] ?? ''
     onChange(updateKey(value, key, suggestedValue))
     setFilter(key)
@@ -97,11 +103,16 @@ export default function Environment({ value = {}, onChange, search = '', spec })
       {configured.map((key) => {
         const entry = variables.get(key)
         const meta = spec.properties?.[key]
+        const projectRestricted =
+          (scope === 'project' || scope === 'local') &&
+          isNonProjectEnv(key) &&
+          !envIgnoredInProject(key, value[key])
         return (
           <div className="cx-panel cx-stack" key={key}>
             <div className="cx-line">
               <code className="cx-flex">{key}</code>
               {entry?.deprecated && <span className="cx-note">已弃用</span>}
+              {isHostOnlyEnv(key) && <span className="cx-note">仅参考 · 启动环境变量</span>}
               {entry?.url && (
                 <a
                   href={entry.url}
@@ -115,6 +126,9 @@ export default function Environment({ value = {}, onChange, search = '', spec })
               <Remove label={'删除变量 ' + key} onClick={() => onChange(updateKey(value, key, undefined))} />
             </div>
             {entry?.description && <div className="cx-note">{entry.description}</div>}
+            {projectRestricted && (
+              <div className="cx-note cx-bad">项目和本地配置中不支持该变量，请使用用户设置或启动环境。</div>
+            )}
             <TextControl
               label={key}
               value={typeof value[key] === 'string' ? value[key] : JSON.stringify(value[key])}
@@ -152,29 +166,45 @@ export default function Environment({ value = {}, onChange, search = '', spec })
           {filtered.slice(page * pageSize, (page + 1) * pageSize).map((key) => {
             const active = Object.hasOwn(value, key)
             const entry = variables.get(key)
-            const description = (entry.deprecated ? '已弃用 · ' : '') + entry.description
+            const readOnly = isReadOnlyEnv(key)
+            const description =
+              (entry.deprecated
+                ? '已弃用 · '
+                : isHostOnlyEnv(key)
+                  ? '启动环境变量 · '
+                  : '') + entry.description
             return (
               <button
                 className="cx-suggestion"
                 type="button"
                 key={key}
                 title={description}
-                aria-label={(active ? '已配置 ' : '添加变量 ') + key}
-                disabled={active}
+                aria-label={
+                  (active ? '已配置 ' : readOnly ? '仅参考 ' : '添加变量 ') + key
+                }
+                disabled={active || readOnly}
                 onClick={() => add(key)}
               >
                 <span className="cx-flex">
                   <code>{key}</code>
                   <span className="cx-note">{description}</span>
                 </span>
-                {active ? <Check size={15} /> : <Plus size={15} />}
+                {active ? (
+                  <Check size={15} />
+                ) : readOnly ? (
+                  <span className="cx-note">仅参考</span>
+                ) : (
+                  <Plus size={15} />
+                )}
               </button>
             )
           })}
         </div>
       )}
       <div className="cx-note">
-        密钥仅在表单中遮挡。保存、导出或应用时，变量值会写入文件。请勿将密钥提交到仓库。
+        {scope === 'project'
+          ? '项目配置可能被提交至版本库，请勿填写真实凭据。界面遮盖无法保护文件中的敏感值。'
+          : '密钥仅在表单中遮挡。保存、导出或应用时，变量值会写入文件，请勿输入真实凭据或提交到仓库。'}
       </div>
     </div>
   )

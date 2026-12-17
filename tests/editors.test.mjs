@@ -32,7 +32,7 @@ const { outputFiles } = await build({
 const moduleURL = 'data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64')
 const { default: ComplexEditor } = await import(moduleURL)
 
-function render(key, value, search = '') {
+function render(key, value, search = '', scope) {
   const field = { key, schema: schema.properties[key] }
   const original = structuredClone(value)
   const html = renderToStaticMarkup(
@@ -40,6 +40,7 @@ function render(key, value, search = '') {
       field,
       value,
       search,
+      scope,
       onChange: () => assert.fail(key + ' changed while rendering'),
     }),
   )
@@ -120,6 +121,46 @@ test('each supported hook handler exposes its own input for every event', (t) =>
   t.diagnostic(count + ' event and handler combinations')
 })
 
+test('hook form hides event-incompatible options and explains event rules', () => {
+  const html = (event, extra = {}) =>
+    render('hooks', {
+      [event]: [
+        {
+          hooks: [
+            { type: 'command', command: 'echo example', statusMessage: 'running', ...extra },
+          ],
+        },
+      ],
+    })
+  const fileChanged = render('hooks', {
+    FileChanged: [{ matcher: '.envrc|.env', hooks: [{ type: 'command', command: 'echo x' }] }],
+  })
+  assert.match(fileChanged, /监听文件名/)
+  assert.match(fileChanged, /文件名列表/)
+  assert.doesNotMatch(html('Notification'), /aria-label="hooks\.Notification\.0\.hooks\.0\.if"/)
+  const pre = html('PreToolUse')
+  assert.match(pre, /aria-label="hooks\.PreToolUse\.0\.hooks\.0\.if"/)
+  assert.match(pre, /placeholder="Edit\(\*\.ts\)"/)
+  assert.match(html('PreSkillShellCommand'), /placeholder="Bash\(git \*\)"/)
+  const interrupt = html('Interrupt')
+  assert.doesNotMatch(interrupt, /aria-label="hooks\.Interrupt\.0\.hooks\.0\.async"/)
+  assert.doesNotMatch(interrupt, /aria-label="hooks\.Interrupt\.0\.hooks\.0\.asyncRewake"/)
+  assert.match(html('Stop'), /aria-label="hooks\.Stop\.0\.hooks\.0\.async"/)
+  const session = render('hooks', {
+    SessionStart: [{ hooks: [{ type: 'mcp_tool', server: 'note', tool: 'list' }] }],
+  })
+  assert.match(session, /启动时 MCP 尚未连接/)
+  const withArgs = html('PreToolUse', { args: ['check.js'] })
+  assert.doesNotMatch(withArgs, /aria-label="hooks\.PreToolUse\.0\.hooks\.0\.shell"/)
+  assert.match(withArgs, /填写 args 后直接启动程序/)
+  assert.match(html('PreToolUse'), /aria-label="hooks\.PreToolUse\.0\.hooks\.0\.shell"/)
+  assert.match(html('Interrupt', { async: true }), /aria-label="hooks\.Interrupt\.0\.hooks\.0\.async"/)
+  assert.match(
+    html('Notification', { if: 'Bash(git *)' }),
+    /aria-label="hooks\.Notification\.0\.hooks\.0\.if"/,
+  )
+})
+
 test('MCP server editors expose the right fields for managed and local transports', () => {
   for (const managed of [false, true]) {
     const key = managed ? 'managedMcpServers' : 'mcpServers'
@@ -149,4 +190,48 @@ test('all environment keys can be edited, with passwords and header values maske
   })
   assert.match(http, /<input [^>]*aria-label="mcpServers.remote.headers.Auth"[^>]*type="password"/)
   assert.match(render('env', {}, 'ANTHROPIC_API_KEY'), /aria-label="添加变量 ANTHROPIC_API_KEY"/)
+})
+
+test('permissions builder explains modes and enforces scope and bypass rules', () => {
+  const user = render('permissions', { defaultMode: 'bypassPermissions' }, '', 'user')
+  assert.match(user, /默认权限模式/)
+  assert.match(user, /高风险。允许在不询问的情况下直接执行操作/)
+  assert.match(user, /aria-label="默认权限模式"/)
+  assert.doesNotMatch(user, /<option value="auto" disabled/)
+  assert.doesNotMatch(user, /<option value="bypassPermissions" disabled/)
+  const project = render('permissions', { defaultMode: 'plan' }, '', 'project')
+  assert.match(project, /<option value="auto" disabled=""/)
+  assert.match(project, /<option value="bypassPermissions" disabled=""/)
+  const disabled = render('permissions', { disableBypassPermissionsMode: 'disable' }, '', 'user')
+  assert.match(disabled, /<option value="bypassPermissions" disabled=""/)
+  const rules = render(
+    'permissions',
+    { allow: ['Read'], deny: ['Read', 'Bash(rm *)'], ask: ['Edit'], additionalDirectories: ['../shared'] },
+    '',
+    'user',
+  )
+  assert.match(rules, /多类匹配/)
+  assert.match(rules, /aria-label="工具规则"/)
+  assert.match(rules, /aria-label="规则类型"/)
+  assert.match(rules, /Bash\(rm \*\)/)
+  assert.match(rules, /aria-label="额外目录"/)
+  assert.match(rules, /aria-label="限制工作目录外的读取"/)
+  assert.match(rules, /aria-label="禁止跳过权限检查"/)
+  assert.match(rules, /\.\.\/shared/)
+})
+
+test('environment editor marks startup-only variables as reference and varies hints by scope', () => {
+  const reference = render('env', {}, 'CLAUDE_CODE_SESSION_ID', 'user')
+  assert.match(reference, /仅参考 CLAUDE_CODE_SESSION_ID/)
+  assert.doesNotMatch(reference, /aria-label="添加变量 CLAUDE_CODE_SESSION_ID"/)
+  assert.match(render('env', { CLAUDE_CODE_SESSION_ID: 'x' }, '', 'user'), /仅参考 · 启动环境变量/)
+  assert.match(
+    render('env', { CLAUDE_CONFIG_DIR: '/tmp/x' }, '', 'project'),
+    /项目和本地配置中不支持该变量/,
+  )
+  assert.doesNotMatch(
+    render('env', { CLAUDE_CONFIG_DIR: '/tmp/x' }, '', 'user'),
+    /项目和本地配置中不支持该变量/,
+  )
+  assert.match(render('env', {}, '', 'project'), /项目配置可能被提交至版本库/)
 })

@@ -21,12 +21,25 @@ pub const TARGETS: [&str; 15] = [
 ];
 
 pub const GLOBAL_SCOPES: [&str; 3] = ["global", "userMcp", "localMcp"];
+pub const PROJECT_SCOPES: [&str; 7] = [
+    "project",
+    "local",
+    "mcp",
+    "localMcp",
+    "projectMd",
+    "dotMd",
+    "localMd",
+];
+pub const PROJECT_CONFLICT: &str = "项目目录与用户配置目录重合，请切换项目目录后再编辑项目级配置。";
 pub const MCP_SCOPES: [&str; 4] = ["mcp", "userMcp", "localMcp", "managedMcp"];
 pub const READONLY_SCOPES: [&str; 3] = ["managed", "managedMcp", "managedMd"];
 pub const INSTRUCTION_SCOPES: [&str; 5] = ["userMd", "projectMd", "dotMd", "localMd", "managedMd"];
 
 pub fn is_global_scope(scope: &str) -> bool {
     GLOBAL_SCOPES.contains(&scope)
+}
+pub fn is_project_scope(scope: &str) -> bool {
+    PROJECT_SCOPES.contains(&scope)
 }
 pub fn is_mcp_scope(scope: &str) -> bool {
     MCP_SCOPES.contains(&scope)
@@ -41,6 +54,7 @@ pub fn is_instruction_scope(scope: &str) -> bool {
 #[derive(Debug, Clone)]
 pub struct Locations {
     pub project: PathBuf,
+    pub home_root: PathBuf,
     pub private_dir: PathBuf,
     pub policy_dir: PathBuf,
     pub user_dir: PathBuf,
@@ -103,11 +117,19 @@ impl Locations {
         targets.insert("managedMd".into(), policy_dir.join("CLAUDE.md"));
         Self {
             project,
+            home_root: root,
             private_dir,
             policy_dir,
             user_dir,
             targets,
         }
+    }
+
+    /// The project is the home directory itself, or its `.claude` folder is the
+    /// user configuration directory (for example with CLAUDE_CONFIG_DIR). In
+    /// that case project scopes would overwrite or duplicate user files.
+    pub fn project_conflicts_with_user(&self) -> bool {
+        self.project == self.home_root || self.project.join(".claude") == self.user_dir
     }
 
     pub fn target(&self, scope: &str) -> Option<&PathBuf> {
