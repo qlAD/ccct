@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Modal, IconBtn, Copy, Code, Issues, Diff, Mask } from './ui.jsx'
 import {
+  CONFIG_SOURCE_LABELS,
   scopeTitles,
   parse,
   pretty,
@@ -234,6 +235,7 @@ export function Operations({
   notify,
   reset,
   chooseProject,
+  environment,
 }) {
   const [text, setText] = useState(modal.name || '')
   const [imported, setImported] = useState('')
@@ -263,13 +265,24 @@ export function Operations({
   switch (modal.type) {
     case 'location':
       return (
-        <Modal title="配置文件位置" subtitle={scopeTitles[scope]} close={close}>
-          <h3>目标文件{disk.exists ? '' : '（尚未创建）'}</h3>
+        <Modal title="配置目录" subtitle={scopeTitles[scope]} close={close}>
+          <h3>用户配置目录</h3>
+          <div className="listRow">
+            <code className="record">{environment.configDir.path || '—'}</code>
+            {environment.configDir.path && (
+              <Copy text={environment.configDir.path} notify={notify} />
+            )}
+          </div>
+          <p className="hint">
+            {CONFIG_SOURCE_LABELS[environment.configSource] || '配置目录'} ·{' '}
+            {environment.configDir.exists ? '已检测到' : '尚未创建'}
+          </p>
+          <h3>当前配置文件{disk.exists ? '' : '（尚未创建）'}</h3>
           <div className="listRow">
             <code className="record">{disk.path}</code>
             <Copy text={disk.path} notify={notify} />
           </div>
-          <h3>项目目录</h3>
+          <h3>当前项目目录</h3>
           <div className="listRow">
             <code className="record">{state.project}</code>
             <Copy text={state.project} notify={notify} />
@@ -277,8 +290,29 @@ export function Operations({
               切换项目目录…
             </button>
           </div>
+          {environment.projectConflict && (
+            <p className="hint bad">项目目录与用户配置目录重合，请切换项目目录后再编辑项目级配置。</p>
+          )}
           <p className="hint">
             点击「切换项目目录…」选择新的项目根目录（快捷键 Ctrl/⌘+Shift+O），切换后页面会重新读取配置。
+          </p>
+          <h3>托管策略目录</h3>
+          <div className="listRow">
+            <code className="record">{environment.policyDir.path || '—'}</code>
+            {environment.policyDir.path && (
+              <Copy text={environment.policyDir.path} notify={notify} />
+            )}
+          </div>
+          <p className="hint">{environment.policyDir.exists ? '已检测到' : '尚未创建'}</p>
+          <h3>数据目录</h3>
+          <div className="listRow">
+            <code className="record">{environment.dataDir.path || '—'}</code>
+            {environment.dataDir.path && (
+              <Copy text={environment.dataDir.path} notify={notify} />
+            )}
+          </div>
+          <p className="hint">
+            {environment.dataDir.exists ? '已检测到' : '尚未创建'} · 保存方案、备份与用量数据
           </p>
         </Modal>
       )
@@ -453,27 +487,32 @@ export function Operations({
       return (
         <Modal title="备份记录" subtitle="每次应用或恢复前，自动保存目标文件的上一版本。" close={close}>
           {!backups.length && <p className="empty">暂无备份记录</p>}
-          {backups.map((b) => (
-            <div key={b.id} className="listRow">
-              <History size={17} />
-              <div className="record">
-                <b>
-                  {scopeTitles[b.scope]} · {time(b.createdAt)}
-                </b>
-                <p>{b.existed ? '写入前的配置' : '创建文件前的状态'}</p>
+          {backups.map((b) => {
+            const extension = b.scope.startsWith('ext:')
+            return (
+              <div key={b.id} className="listRow">
+                <History size={17} />
+                <div className="record">
+                  <b>
+                    {extension ? '扩展文件 · ' + (b.path || '') : scopeTitles[b.scope]} ·{' '}
+                    {time(b.createdAt)}
+                  </b>
+                  <p>{b.existed ? (extension ? '写入前的内容' : '写入前的配置') : '创建文件前的状态'}</p>
+                </div>
+                <button className="btn small" onClick={() => show({ type: 'restore', record: b })}>
+                  恢复
+                </button>
               </div>
-              <button className="btn small" onClick={() => show({ type: 'restore', record: b })}>
-                恢复
-              </button>
-            </div>
-          ))}
+            )
+          })}
         </Modal>
       )
-    case 'restore':
+    case 'restore': {
+      const extension = record.scope?.startsWith('ext:')
       return (
         <Modal
           title="恢复备份"
-          subtitle={scopes[record.scope].path}
+          subtitle={extension ? record.path : scopes[record.scope].path}
           close={close}
           actions={
             <>
@@ -485,11 +524,20 @@ export function Operations({
           }
         >
           <p>
-            将{scopeTitles[record.scope]}恢复至 {time(record.createdAt)} 写入前的状态。对应草稿也会被替换。
+            {extension ? (
+              <>
+                将扩展文件 <code>{record.path}</code> 恢复至 {time(record.createdAt)} 写入前的状态。
+              </>
+            ) : (
+              <>
+                将{scopeTitles[record.scope]}恢复至 {time(record.createdAt)} 写入前的状态。对应草稿也会被替换。
+              </>
+            )}
           </p>
           {!record.existed && <p className="bad">备份时文件尚未创建，恢复将移除新增的配置或文件。</p>}
         </Modal>
       )
+    }
     case 'reset':
       return (
         <Modal

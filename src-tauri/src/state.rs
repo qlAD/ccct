@@ -3,8 +3,9 @@ use crate::database;
 use crate::error::{ApiError, AppResult};
 use crate::fsutil::{directory, home_dir, normalize_path, path_string};
 use crate::locations::Locations;
-use crate::models::DeviceSettings;
+use crate::models::{CloseBehavior, DeviceSettings};
 use crate::store::{read_device_settings, write_device_settings, Store};
+use crate::usage::{self, UsageStats};
 use rusqlite::Connection;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -76,6 +77,7 @@ impl AppState {
         let settings = DeviceSettings {
             version: 1,
             last_project: Some(locations.project_str()),
+            close_behavior: device.close_behavior,
         };
         let _ = write_device_settings(&locations.private_dir, &settings);
         Ok(Self {
@@ -94,6 +96,11 @@ impl AppState {
         f(&store)
     }
 
+    pub fn usage_stats(&self, days: Option<u32>) -> AppResult<UsageStats> {
+        let guard = self.inner.lock().map_err(|_| ApiError::new(500, "内部状态锁失败。"))?;
+        usage::load_stats(&guard.conn, &guard.locations.user_dir, days)
+    }
+
     pub fn current_project(&self) -> AppResult<String> {
         let guard = self.inner.lock().map_err(|_| ApiError::new(500, "内部状态锁失败。"))?;
         Ok(path_string(&guard.locations.project))
@@ -103,16 +110,41 @@ impl AppState {
         let resolved = valid_project_dir(dir)?;
         let mut guard = self.inner.lock().map_err(|_| ApiError::new(500, "内部状态锁失败。"))?;
         let locations = Locations::new(&resolved, guard.base.home.as_deref());
+        if locations.project_conflicts_with_user() {
+            return Err(ApiError::new(
+                400,
+                "项目目录不能是用户主目录或与用户配置目录重合，请选择独立项目目录。",
+            ));
+        }
         // Validate the target workspace paths before committing the switch.
         let store = Store::new(&guard.conn, &locations, &self.catalog);
         let _ = store.state()?;
+        let existing = read_device_settings(&locations.private_dir);
         let settings = DeviceSettings {
             version: 1,
             last_project: Some(locations.project_str()),
+            close_behavior: existing.close_behavior,
         };
         write_device_settings(&locations.private_dir, &settings)?;
         let project = locations.project_str();
         guard.locations = locations;
         Ok(project)
+    }
+
+    pub fn close_behavior(&self) -> Option<CloseBehavior> {
+        let guard = self.inner.lock().ok()?;
+        read_device_settings(&guard.locations.private_dir).close_behavior
+    }
+
+    pub fn set_close_behavior(&self, behavior: CloseBehavior) -> AppResult<()> {
+        let guard = self.inner.lock().map_err(|_| ApiError::new(500, "内部状态锁失败。"))?;
+        let private_dir = guard.locations.private_dir.clone();
+        let mut settings = read_device_settings(&private_dir);
+        settings.version = 1;
+        if settings.last_project.is_none() {
+            settings.last_project = Some(guard.locations.project_str());
+        }
+        settings.close_behavior = Some(behavior);
+        write_device_settings(&private_dir, &settings)
     }
 }

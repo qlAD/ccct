@@ -33,6 +33,31 @@ export const starter = {
   autoMemoryEnabled: true,
   cleanupPeriodDays: 30,
 }
+export const CONFIG_SOURCE_LABELS = {
+  default: '默认位置',
+  env: '环境变量 CLAUDE_CONFIG_DIR',
+  home: '测试模式（--home）',
+}
+export function configEnvironment(state) {
+  if (state?.environment) return state.environment
+  const userPath = state?.scopes?.user?.path || ''
+  return {
+    configDir: {
+      path: userPath.replace(/[\\/][^\\/]*$/, ''),
+      exists: !!state?.scopes?.user?.exists,
+    },
+    configSource: 'default',
+    project: { path: state?.project || '', exists: true },
+    projectConflict: false,
+    policyDir: { path: '', exists: false },
+    dataDir: { path: '', exists: false },
+  }
+}
+export function configDirLabel(environment) {
+  return environment?.configSource === 'default'
+    ? '~/.claude'
+    : environment?.configDir?.path || '~/.claude'
+}
 export const blank = (scope) =>
   instructionScopes.includes(scope)
     ? { content: '' }
@@ -175,6 +200,10 @@ const commands = {
   restore: 'restore_backup',
   profiles: 'save_profile',
   'delete-profile': 'delete_profile',
+  'extensions-list': 'list_extension_files',
+  'extensions-read': 'read_extension_file',
+  'extensions-write': 'write_extension_file',
+  'extensions-restore': 'restore_extension_backup',
 }
 
 export function formatInvokeError(raw) {
@@ -199,6 +228,14 @@ export async function request(action = 'state', body) {
   const command = commands[action] || action
   try {
     return await invoke(command, body ?? {})
+  } catch (err) {
+    throw Error(formatInvokeError(err))
+  }
+}
+
+export async function getUsageStats(days) {
+  try {
+    return await invoke('get_usage_stats', { days: days ?? null })
   } catch (err) {
     throw Error(formatInvokeError(err))
   }

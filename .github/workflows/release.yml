@@ -66,7 +66,8 @@ jobs:
             patchelf \
             libxdo-dev \
             libssl-dev \
-            build-essential
+            build-essential \
+            xvfb
 
       - name: Install frontend dependencies
         run: npm ci
@@ -82,6 +83,9 @@ jobs:
       - name: Build (Windows)
         if: runner.os == 'Windows'
         run: npx tauri build --bundles msi,nsis
+
+      - name: Verify release artifacts
+        run: node scripts/check-release.mjs
 
       - name: Prepare Linux assets
         if: runner.os == 'Linux'

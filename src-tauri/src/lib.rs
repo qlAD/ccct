@@ -2,11 +2,14 @@ pub mod catalog;
 pub mod commands;
 pub mod database;
 pub mod error;
+pub mod extensions;
 pub mod fsutil;
 pub mod locations;
 pub mod models;
 pub mod state;
 pub mod store;
+pub mod tray;
+pub mod usage;
 pub mod validation;
 
 use state::{AppState, BaseOptions};
@@ -102,21 +105,39 @@ pub fn run() {
             #[cfg(not(debug_assertions))]
             let _ = cli.devtools;
             app.manage(state);
+            if let Err(err) = tray::setup(app) {
+                eprintln!("CCCT: 系统托盘不可用：{err}");
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_state,
+            commands::get_usage_stats,
             commands::apply_change,
             commands::restore_backup,
             commands::save_profile,
             commands::delete_profile,
+            commands::list_extension_files,
+            commands::read_extension_file,
+            commands::write_extension_file,
+            commands::restore_extension_backup,
             commands::choose_project,
             commands::save_export_file,
             commands::open_external,
             commands::frontend_ready,
         ]);
 
-    builder
-        .run(tauri::generate_context!())
-        .expect("error while running CCCT desktop application");
+    let app = builder
+        .build(tauri::generate_context!())
+        .expect("error while building CCCT desktop application");
+    app.run(|app_handle, event| {
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen { .. } = event {
+            tray::show_main_window(app_handle);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = (app_handle, event);
+        }
+    });
 }

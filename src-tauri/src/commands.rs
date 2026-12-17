@@ -1,7 +1,9 @@
 use crate::error::{ApiError, AppResult};
+use crate::extensions::{ExtensionFile, ExtensionList};
 use crate::fsutil::{now_iso, path_string};
 use crate::models::StateResponse;
 use crate::state::AppState;
+use crate::usage::UsageStats;
 use serde_json::{json, Value};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -43,6 +45,13 @@ pub fn get_state(state: State<'_, AppState>) -> AppResult<StateResponse> {
 }
 
 #[tauri::command]
+pub async fn get_usage_stats(app: AppHandle, days: Option<u32>) -> AppResult<UsageStats> {
+    tauri::async_runtime::spawn_blocking(move || app.state::<AppState>().usage_stats(days))
+        .await
+        .map_err(|e| ApiError::new(500, format!("用量统计任务失败：{e}")))?
+}
+
+#[tauri::command]
 pub fn apply_change(
     state: State<'_, AppState>,
     scope: String,
@@ -76,6 +85,46 @@ pub fn save_profile(
 #[tauri::command]
 pub fn delete_profile(state: State<'_, AppState>, id: String) -> AppResult<StateResponse> {
     state.with_store(|store| store.delete_profile(&id))
+}
+
+#[tauri::command]
+pub fn list_extension_files(
+    state: State<'_, AppState>,
+    base: String,
+    kind: String,
+) -> AppResult<ExtensionList> {
+    state.with_store(|store| crate::extensions::list(store, &base, &kind))
+}
+
+#[tauri::command]
+pub fn read_extension_file(
+    state: State<'_, AppState>,
+    base: String,
+    path: String,
+) -> AppResult<ExtensionFile> {
+    state.with_store(|store| crate::extensions::read(store, &base, &path))
+}
+
+#[tauri::command]
+pub fn write_extension_file(
+    state: State<'_, AppState>,
+    base: String,
+    path: String,
+    revision: String,
+    content: String,
+) -> AppResult<StateResponse> {
+    state.with_store(|store| crate::extensions::write(store, &base, &path, &revision, &content))
+}
+
+#[tauri::command]
+pub fn restore_extension_backup(
+    state: State<'_, AppState>,
+    base: String,
+    path: String,
+    revision: String,
+    id: String,
+) -> AppResult<StateResponse> {
+    state.with_store(|store| crate::extensions::restore(store, &base, &path, &revision, &id))
 }
 
 #[tauri::command]

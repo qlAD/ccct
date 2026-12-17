@@ -117,8 +117,8 @@
   background: var(--soft);
 }
 .cx-editor .cx-danger:hover {
-  color: #bc403a !important;
-  background: #fbece8 !important;
+  color: var(--error-ink) !important;
+  background: var(--error-bg) !important;
 }
 .cx-editor .cx-add {
   align-self: center;
@@ -383,4 +383,48 @@
   .cx-editor .cx-add {
     min-height: 30px;
   }
+}
+
+/* --------------------------- dedicated builders --------------------------- */
+.buildPage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.buildBody {
+  padding: 4px 0 18px;
+}
+.cx-select.cx-short {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 190px;
+}
+.cx-note.cx-bad {
+  color: var(--error-ink);
+}
+.cx-note.cx-warn {
+  color: var(--warn-ink);
+}
+.cx-tag {
+  flex: none;
+  font-size: 11px;
+  line-height: 1.5;
+  border-radius: 5px;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+}
+.cx-tag-deny {
+  background: var(--error-bg);
+  color: var(--error-ink);
+  border-color: var(--error-line);
+}
+.cx-tag-ask {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-color: var(--warn-line);
+}
+.cx-tag-allow {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  border-color: var(--ok-line);
 }

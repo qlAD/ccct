@@ -1,6 +1,6 @@
 [package]
 name = "ccct"
-version = "2.0.0"
+version = "2.1.0"
 description = "Claude Code Configure Tool — desktop configuration workbench"
 authors = ["CCCT"]
 license = "MIT"
@@ -21,7 +21,7 @@ test = false
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
@@ -35,6 +35,12 @@ regex = "1"
 url = "2"
 chrono = { version = "0.4", features = ["serde"] }
 tokio = { version = "1", features = ["sync"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libloading = "0.9"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [dev-dependencies]
 tempfile = "3"
