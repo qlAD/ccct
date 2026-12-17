@@ -2150,6 +2150,47 @@ body:has(dialog[open]) {
 .usageTable tbody tr:last-child td {
   border-bottom: 0;
 }
+.usagePager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--faint);
+  font-size: 12px;
+  color: var(--muted);
+}
+.usagePagerInfo {
+  font-variant-numeric: tabular-nums;
+}
+.usagePagerControls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+}
+.usagePageNum {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.usagePageNum:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.usagePageNum.active {
+  background: var(--tint);
+  border-color: var(--tint-line);
+  color: var(--ink);
+  font-weight: 600;
+}
 .usageName {
   max-width: 240px;
   overflow: hidden;

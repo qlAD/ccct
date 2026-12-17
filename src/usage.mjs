@@ -100,6 +100,18 @@ export function buildTrend(days, maxBars = 92) {
   return bars
 }
 
+export function paginate(items, page = 0, pageSize = 20) {
+  const list = Array.isArray(items) ? items : []
+  const size = Math.max(1, Math.trunc(Number(pageSize)) || 1)
+  const total = list.length
+  const pages = Math.max(1, Math.ceil(total / size))
+  const requested = Math.trunc(Number(page)) || 0
+  const current = Math.min(Math.max(0, requested), pages - 1)
+  const start = current * size
+  const end = Math.min(start + size, total)
+  return { items: list.slice(start, end), page: current, pages, total, start, end }
+}
+
 export function createUsageCache(fetcher) {
   const cache = new Map()
   let epoch = 0
