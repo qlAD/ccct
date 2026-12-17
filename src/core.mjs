@@ -33,6 +33,31 @@ export const starter = {
   autoMemoryEnabled: true,
   cleanupPeriodDays: 30,
 }
+export const CONFIG_SOURCE_LABELS = {
+  default: '默认位置',
+  env: '环境变量 CLAUDE_CONFIG_DIR',
+  home: '测试模式（--home）',
+}
+export function configEnvironment(state) {
+  if (state?.environment) return state.environment
+  const userPath = state?.scopes?.user?.path || ''
+  return {
+    configDir: {
+      path: userPath.replace(/[\\/][^\\/]*$/, ''),
+      exists: !!state?.scopes?.user?.exists,
+    },
+    configSource: 'default',
+    project: { path: state?.project || '', exists: true },
+    projectConflict: false,
+    policyDir: { path: '', exists: false },
+    dataDir: { path: '', exists: false },
+  }
+}
+export function configDirLabel(environment) {
+  return environment?.configSource === 'default'
+    ? '~/.claude'
+    : environment?.configDir?.path || '~/.claude'
+}
 export const blank = (scope) =>
   instructionScopes.includes(scope)
     ? { content: '' }

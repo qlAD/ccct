@@ -309,8 +309,8 @@ function Result({ item, tab, notify }) {
   )
 }
 
-function ReferenceList({ tab, notify }) {
-  const [query, setQuery] = useState('')
+function ReferenceList({ tab, notify, initialQuery = '' }) {
+  const [query, setQuery] = useState(initialQuery)
   const [group, setGroup] = useState('')
   const [limit, setLimit] = useState(20)
   const all = useMemo(() => listForTab(tab), [tab])
@@ -396,8 +396,14 @@ function ReferenceList({ tab, notify }) {
   )
 }
 
-export function Guide({ notify }) {
-  const [tab, setTab] = useState('docs')
+export function Guide({ notify, initial }) {
+  const first = tabs.find(([key]) => key === initial?.tab)?.[0] || 'docs'
+  const [tab, setTab] = useState(first)
+  const [seed, setSeed] = useState(initial?.tab === first ? initial?.q || '' : '')
+  function choose(next) {
+    setSeed('')
+    setTab(next)
+  }
   return (
     <div className="guidePage">
       <div className="pageTitle">
@@ -416,7 +422,7 @@ export function Guide({ notify }) {
             key={key}
             type="button"
             aria-pressed={tab === key}
-            onClick={() => setTab(key)}
+            onClick={() => choose(key)}
           >
             {label}
           </button>
@@ -425,7 +431,12 @@ export function Guide({ notify }) {
       {tab === 'builder' ? (
         <CommandBuilder notify={notify} />
       ) : (
-        <ReferenceList key={tab} tab={tab} notify={notify} />
+        <ReferenceList
+          key={tab}
+          tab={tab}
+          notify={notify}
+          initialQuery={tab === first ? seed : ''}
+        />
       )}
     </div>
   )

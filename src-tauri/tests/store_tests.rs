@@ -905,3 +905,32 @@ fn project_overlapping_user_directory_blocks_project_scopes() {
     assert!(err.message.contains("独立项目目录"));
     assert_eq!(state.switch_project(&project).unwrap(), project.to_string_lossy());
 }
+
+#[test]
+fn state_exposes_detected_config_environment() {
+    let env = Env::new();
+    let st = env.state();
+    let e = &st["environment"];
+    assert_eq!(e["configSource"], "home");
+    assert_eq!(
+        e["configDir"]["path"].as_str().unwrap(),
+        env.home.join(".claude").to_str().unwrap()
+    );
+    assert_eq!(e["configDir"]["exists"], false);
+    assert_eq!(e["project"]["path"].as_str().unwrap(), env.project.to_str().unwrap());
+    assert_eq!(e["project"]["exists"], true);
+    assert_eq!(e["projectConflict"], false);
+    assert_eq!(
+        e["policyDir"]["path"].as_str().unwrap(),
+        env.home.join("ClaudeCode").to_str().unwrap()
+    );
+    assert_eq!(
+        e["dataDir"]["path"].as_str().unwrap(),
+        env.home.join(".ccct").to_str().unwrap()
+    );
+    assert_eq!(e["dataDir"]["exists"], true);
+    fs::create_dir_all(env.home.join(".claude")).unwrap();
+    assert_eq!(env.state()["environment"]["configDir"]["exists"], true);
+    let conflicting = env.state_for(&env.home);
+    assert_eq!(conflicting["environment"]["projectConflict"], true);
+}

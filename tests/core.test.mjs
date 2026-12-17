@@ -1,6 +1,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { blank, changes, mergedSettings, pretty, redact, merge, parse, starter } from '../src/core.mjs'
+import {
+  blank,
+  changes,
+  configDirLabel,
+  configEnvironment,
+  CONFIG_SOURCE_LABELS,
+  mergedSettings,
+  pretty,
+  redact,
+  merge,
+  parse,
+  starter,
+} from '../src/core.mjs'
 import { contexts, actions, validateKeys } from '../src/keybindings.mjs'
 import { validate } from '../shared/catalog.mjs'
 import { buildCommand, descriptions } from '../src/cli.mjs'
@@ -121,4 +133,31 @@ test('Keyboard mappings cover named contexts, multi-key chords, unbinds and rese
   assert.equal(binding({ 'ctrl+c': 'chat:submit' })[0].level, 'error')
   assert.equal(binding({ 'ctrl+e': {} })[0].level, 'error')
   assert.equal(binding({ 'ctrl+k': null, 'control+K': 'chat:submit' })[0].level, 'warning')
+})
+
+test('config environment falls back for legacy state and labels the directory', () => {
+  const legacy = {
+    project: '/home/demo/work',
+    scopes: { user: { path: '/home/demo/.claude/settings.json', exists: true } },
+  }
+  const env = configEnvironment(legacy)
+  assert.equal(env.configDir.path, '/home/demo/.claude')
+  assert.equal(env.configDir.exists, true)
+  assert.equal(env.configSource, 'default')
+  assert.equal(env.project.path, '/home/demo/work')
+  assert.equal(env.projectConflict, false)
+  assert.equal(configDirLabel(env), '~/.claude')
+  const modern = {
+    environment: {
+      configDir: { path: '/custom/claude', exists: false },
+      configSource: 'env',
+      project: { path: '/p', exists: true },
+      projectConflict: false,
+      policyDir: { path: '/etc/claude-code', exists: false },
+      dataDir: { path: '/home/demo/.ccct', exists: true },
+    },
+  }
+  assert.equal(configEnvironment(modern), modern.environment)
+  assert.equal(configDirLabel(modern.environment), '/custom/claude')
+  assert.equal(CONFIG_SOURCE_LABELS.env, '环境变量 CLAUDE_CONFIG_DIR')
 })

@@ -234,3 +234,37 @@ test('guide page renders tabs, counts and the docs directory', async () => {
   assert.match(html, /共 227 项/)
   assert.match(html, /快速上手/)
 })
+
+test('guide applies initial tab and query from search', async () => {
+  const { outputFiles } = await build({
+    entryPoints: [fileURLToPath(new URL('../src/guide.jsx', import.meta.url))],
+    platform: 'node',
+    format: 'esm',
+    bundle: true,
+    write: false,
+    loader: { '.css': 'empty' },
+    plugins: [
+      {
+        name: 'external-ui',
+        setup(b) {
+          b.onResolve({ filter: /^(react|lucide-react)$/ }, ({ path }) => ({
+            path: import.meta.resolve(path),
+            external: true,
+          }))
+        },
+      },
+    ],
+  })
+  const url = 'data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64')
+  const { Guide } = await import(url)
+  const html = renderToStaticMarkup(
+    createElement(Guide, { notify: () => {}, initial: { tab: 'env', q: 'ANTHROPIC_API_KEY' } }),
+  )
+  assert.match(html, /环境变量/)
+  assert.match(html, /ANTHROPIC_API_KEY/)
+  assert.match(html, /aria-pressed="true"[^>]*>环境变量/)
+  const flags = renderToStaticMarkup(
+    createElement(Guide, { notify: () => {}, initial: { tab: 'flags', q: '--model' } }),
+  )
+  assert.match(flags, /--model/)
+})
