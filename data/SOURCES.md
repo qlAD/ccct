@@ -1,5 +1,7 @@
 # 配置目录与校验依据
 
+贡献流程、翻译文件格式与测试要求见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+
 目录从 [Claude Code 官方文档汇编](https://code.claude.com/docs/llms-full.txt) 中的以下页面提取字段标识、范围、默认值、结构示例和枚举。中文标签与简述由本项目编写。
 
 - [All settings](https://code.claude.com/docs/en/settings-reference) 的索引共 262 项。其中 196 项是顶层键，含 12 个 `~/.claude.json` 全局偏好。其余 66 项是嵌套设置或数组选项，含 `remote.defaultEnvironmentId` 和 `strictPluginOnlyCustomization` 的四个选项。6 项已标记弃用或移除，保留供迁移旧文件时识别。

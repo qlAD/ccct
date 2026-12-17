@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" role="img" aria-label="CCCT 应用配置与备份恢复数据流：编辑草稿、前端校验、预览、revision 冲突检测、Rust 强制校验、保存快照、原子写入并返回状态">
+  <style>
+    .step { fill: #ffffff; stroke: #d9d7d0; stroke-width: 1.3; }
+    .badge { fill: #fff8ef; stroke: #eedfcf; stroke-width: 1.3; }
+    .h { font: 700 14px 'Segoe UI', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #252521; }
+    .sub { font: 12.5px 'Segoe UI', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #53514b; }
+    .mono { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #53514b; }
+    .note { font: 12.5px 'Segoe UI', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #754933; }
+    .arrow { stroke: #c25a3b; stroke-width: 1.8; fill: none; }
+    .arrow-head { fill: #c25a3b; }
+    @media (prefers-color-scheme: dark) {
+      .step { fill: #272623; stroke: #4a4742; }
+      .badge { fill: #3b2f21; stroke: #5f4a35; }
+      .h { fill: #f1ede8; }
+      .sub { fill: #d0cbc3; }
+      .mono { fill: #d0cbc3; }
+      .note { fill: #e0c8a8; }
+      .arrow { stroke: #f58562; }
+      .arrow-head { fill: #f58562; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow-head" d="M 0 0 L 10 5 L 0 10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="step" x="30" y="36" width="200" height="92" rx="10"/>
+  <text class="h" x="46" y="66">① 编辑草稿</text>
+  <text class="sub" x="46" y="90">表单 / JSON 共用</text>
+  <text class="sub" x="46" y="110">同一份草稿</text>
+
+  <line class="arrow" x1="230" y1="82" x2="254" y2="82" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="258" y="36" width="200" height="92" rx="10"/>
+  <text class="h" x="274" y="66">② 前端即时校验</text>
+  <text class="sub" x="274" y="90">JS 规则即时提示</text>
+  <text class="sub" x="274" y="110">错误阻止，警告提示</text>
+
+  <line class="arrow" x1="458" y1="82" x2="482" y2="82" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="486" y="36" width="200" height="92" rx="10"/>
+  <text class="h" x="502" y="66">③ 预览与差异</text>
+  <text class="sub" x="502" y="90">合并模拟 · 设置来源</text>
+  <text class="sub" x="502" y="110">磁盘版本对比</text>
+
+  <line class="arrow" x1="686" y1="82" x2="710" y2="82" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="714" y="36" width="216" height="92" rx="10"/>
+  <text class="h" x="730" y="66">④ 应用配置</text>
+  <text class="sub" x="730" y="90">携带当前 revision</text>
+  <text class="sub" x="730" y="110">提交给 Rust 后端</text>
+
+  <line class="arrow" x1="822" y1="128" x2="822" y2="192" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="714" y="196" width="216" height="92" rx="10"/>
+  <text class="h" x="730" y="226">⑤ Rust 重算 revision</text>
+  <text class="sub" x="730" y="250">不一致 → 409 拒绝</text>
+  <text class="sub" x="730" y="270">（外部修改冲突）</text>
+
+  <line class="arrow" x1="714" y1="242" x2="690" y2="242" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="486" y="196" width="200" height="92" rx="10"/>
+  <text class="h" x="502" y="226">⑥ 强制校验</text>
+  <text class="mono" x="502" y="248">validate_scope</text>
+  <text class="sub" x="502" y="270">错误 → 422 阻止写入</text>
+
+  <line class="arrow" x1="486" y1="242" x2="462" y2="242" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="258" y="196" width="200" height="92" rx="10"/>
+  <text class="h" x="274" y="226">⑦ 保存上一版本</text>
+  <text class="sub" x="274" y="250">含「文件原本不存在」</text>
+  <text class="sub" x="274" y="270">SHA-256 存入 backups</text>
+
+  <line class="arrow" x1="258" y1="242" x2="234" y2="242" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="30" y="196" width="200" height="92" rx="10"/>
+  <text class="h" x="46" y="226">⑧ 原子写入</text>
+  <text class="sub" x="46" y="250">同目录 tmp + fsync</text>
+  <text class="sub" x="46" y="270">+ rename（或硬链接）</text>
+
+  <line class="arrow" x1="130" y1="288" x2="130" y2="352" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="30" y="356" width="280" height="92" rx="10"/>
+  <text class="h" x="46" y="386">⑨ 写入 15 个作用域</text>
+  <text class="sub" x="46" y="410">新文件 0600，保留已有权限</text>
+  <text class="sub" x="46" y="430">BOM/CRLF 与数字字面量无损</text>
+
+  <line class="arrow" x1="310" y1="402" x2="346" y2="402" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="350" y="356" width="280" height="92" rx="10"/>
+  <text class="h" x="366" y="386">⑩ 返回完整 state</text>
+  <text class="sub" x="366" y="410">前端以返回值替换本地状态</text>
+  <text class="sub" x="366" y="430">草稿刷新，可继续编辑</text>
+
+  <line class="arrow" x1="630" y1="402" x2="666" y2="402" marker-end="url(#arrow)"/>
+
+  <rect class="step" x="670" y="356" width="260" height="92" rx="10"/>
+  <text class="h" x="686" y="386">⑪ 备份可恢复</text>
+  <text class="sub" x="686" y="410">恢复前校验 SHA-256</text>
+  <text class="sub" x="686" y="430">并为当前状态再建备份</text>
+
+  <rect class="badge" x="30" y="474" width="900" height="56" rx="10"/>
+  <text class="note" x="46" y="497">恢复流程：校验备份 SHA-256 → 先备份当前状态 → 逐字节还原（BOM/CRLF），支持删除新建文件与撤回首次创建。</text>
+  <text class="note" x="46" y="519">任何写入前若磁盘被外部修改都会返回 409；校验错误阻止写入，警告仅提示；托管作用域写入返回 403。</text>
+</svg>

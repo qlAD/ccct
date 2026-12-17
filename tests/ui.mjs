@@ -734,7 +734,10 @@ try {
     assert.equal(await evaluate(`document.querySelector('aside nav .navTop .navItem')?.textContent`), '概览')
     const headingMargin = await evaluate(`(() => {
       const top = getComputedStyle(document.querySelector('aside nav h3')).marginTop
-      const expected = matchMedia('(min-height: 950px)').matches ? '24px' : matchMedia('(max-height: 865px)').matches ? '16px' : '21px'
+      let expected = '21px'
+      if (matchMedia('(min-height: 950px)').matches) expected = '24px'
+      else if (matchMedia('(max-height: 800px)').matches) expected = '12px'
+      else if (matchMedia('(max-height: 865px)').matches) expected = '16px'
       return { top, expected }
     })()`)
     assert.equal(headingMargin.top, headingMargin.expected)
@@ -765,5 +768,17 @@ try {
   ws.close()
   child.kill()
   server.close()
-  fs.rmSync(profile, { recursive: true, force: true })
+  await new Promise((resolve) => {
+    if (child.exitCode !== null) return resolve()
+    child.once('exit', resolve)
+    setTimeout(resolve, 2000)
+  })
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      fs.rmSync(profile, { recursive: true, force: true })
+      break
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+  }
 }

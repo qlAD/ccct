@@ -14,6 +14,7 @@ use tauri_plugin_dialog::{
 
 pub const MENU_SHOW: &str = "tray-show";
 pub const MENU_CLOSE_BEHAVIOR: &str = "tray-close-behavior";
+pub const MENU_CHECK_UPDATE: &str = "tray-check-update";
 pub const MENU_QUIT: &str = "tray-quit";
 
 const DIALOG_TITLE: &str = "关闭按钮行为";
@@ -44,6 +45,7 @@ pub enum ClickAction {
 pub enum MenuAction {
     Show,
     ConfigureCloseBehavior,
+    CheckUpdate,
     Quit,
 }
 
@@ -84,6 +86,7 @@ pub fn menu_action(id: &str) -> Option<MenuAction> {
     match id {
         MENU_SHOW => Some(MenuAction::Show),
         MENU_CLOSE_BEHAVIOR => Some(MenuAction::ConfigureCloseBehavior),
+        MENU_CHECK_UPDATE => Some(MenuAction::CheckUpdate),
         MENU_QUIT => Some(MenuAction::Quit),
         _ => None,
     }
@@ -116,11 +119,16 @@ pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), String> {
         None::<&str>,
     )
     .map_err(|e| e.to_string())?;
+    let check_update = MenuItem::with_id(app, MENU_CHECK_UPDATE, "检查更新…", true, None::<&str>)
+        .map_err(|e| e.to_string())?;
     let separator = PredefinedMenuItem::separator(app).map_err(|e| e.to_string())?;
     let quit = MenuItem::with_id(app, MENU_QUIT, "退出 CCCT", true, None::<&str>)
         .map_err(|e| e.to_string())?;
-    let menu = Menu::with_items(app, &[&show, &close_behavior, &separator, &quit])
-        .map_err(|e| e.to_string())?;
+    let menu = Menu::with_items(
+        app,
+        &[&show, &close_behavior, &check_update, &separator, &quit],
+    )
+    .map_err(|e| e.to_string())?;
 
     let mut builder = TrayIconBuilder::with_id("ccct")
         .menu(&menu)
@@ -129,6 +137,7 @@ pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), String> {
         .on_menu_event(|app, event| match menu_action(event.id().as_ref()) {
             Some(MenuAction::Show) => show_main_window(app),
             Some(MenuAction::ConfigureCloseBehavior) => prompt_close_behavior(app, false),
+            Some(MenuAction::CheckUpdate) => crate::update::spawn_check_update(app.clone()),
             Some(MenuAction::Quit) => quit_from_tray(app),
             None => {}
         })

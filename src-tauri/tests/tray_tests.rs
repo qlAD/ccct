@@ -3,7 +3,7 @@ use ccct_lib::models::CloseBehavior;
 use ccct_lib::state::{AppState, BaseOptions};
 use ccct_lib::tray::{
     choice_from_label, click_action, close_outcome, menu_action, ClickAction, CloseOutcome,
-    MenuAction, MENU_CLOSE_BEHAVIOR,
+    MenuAction, MENU_CHECK_UPDATE, MENU_CLOSE_BEHAVIOR,
 };
 use std::fs;
 use tempfile::tempdir;
@@ -77,12 +77,13 @@ fn left_click_focuses_visible_but_unfocused_window() {
 }
 
 #[test]
-fn tray_menu_maps_show_close_behavior_and_quit_ids() {
+fn tray_menu_maps_show_close_behavior_check_update_and_quit_ids() {
     assert_eq!(menu_action("tray-show"), Some(MenuAction::Show));
     assert_eq!(
         menu_action(MENU_CLOSE_BEHAVIOR),
         Some(MenuAction::ConfigureCloseBehavior)
     );
+    assert_eq!(menu_action(MENU_CHECK_UPDATE), Some(MenuAction::CheckUpdate));
     assert_eq!(menu_action("tray-quit"), Some(MenuAction::Quit));
     assert_eq!(menu_action("other"), None);
 }

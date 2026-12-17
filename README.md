@@ -1,6 +1,10 @@
 # Claude Code Configure Tool
 
-本地桌面应用，用于可视化管理本机 Claude Code 配置，并在打开后的「概览」首屏查看本机 Token 热力图与用量统计。配置目录、校验规则和界面随包提供，无需 API 密钥，不联网。程序是独立的第三方工具。
+简体中文 | [English](README.en.md)
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+本地桌面应用，用于可视化管理本机 Claude Code 配置，并在打开后的「概览」首屏查看本机 Token 热力图与用量统计。配置目录、校验规则和界面随包提供，无需 API 密钥；除用户在托盘菜单主动点击「检查更新…」外不联网。程序是独立的第三方工具。
 
 ![常用设置与实时预览](docs/preview.png)
 
@@ -44,7 +48,24 @@ npm run build:renderer # 仅构建前端到 dist/
 
 项目目录选择优先级：`--project` > 上次在界面中选择的项目（`<home>/.ccct/device-settings.json` 的 `lastProject`，仍存在时）> 非根目录且非主目录的当前工作目录 > 用户主目录。运行中可点击顶栏文件路径打开「配置文件位置」弹窗，再点击「切换项目目录…」，或按 `Ctrl/⌘+Shift+O` 选择新的项目根目录；切换后状态与草稿会重新载入。
 
-应用常驻系统托盘：首次关闭主窗口时会弹出对话框，让你选择「最小化到托盘」或「退出应用」，选择会被记住并写入 `<home>/.ccct/device-settings.json` 的 `closeBehavior`，之后按该方式处理关闭；可随时在托盘菜单的「关闭按钮行为…」中更改。最小化到托盘后，点击托盘图标（Windows/macOS）或托盘菜单的「显示主窗口」可恢复窗口，托盘菜单的「退出 CCCT」随时结束进程。Linux 托盘依赖 `libayatana-appindicator3` 运行库；若托盘创建失败，不弹出提示，关闭窗口仍按原行为退出。应用单实例运行，再次启动会聚焦已有窗口（包括从托盘恢复）；窗口位置与尺寸由系统自动记忆。
+应用常驻系统托盘：首次关闭主窗口时会弹出对话框，让你选择「最小化到托盘」或「退出应用」，选择会被记住并写入 `<home>/.ccct/device-settings.json` 的 `closeBehavior`，之后按该方式处理关闭；可随时在托盘菜单的「关闭按钮行为…」中更改。最小化到托盘后，点击托盘图标（Windows/macOS）或托盘菜单的「显示主窗口」可恢复窗口，托盘菜单的「退出 CCCT」随时结束进程。托盘菜单的「检查更新…」仅在发布构建配置了更新公钥与更新清单后可用，且必须由用户主动点击才会访问 GitHub Releases 并校验更新签名。Linux 托盘依赖 `libayatana-appindicator3` 运行库；若托盘创建失败，不弹出提示，关闭窗口仍按原行为退出。应用单实例运行，再次启动会聚焦已有窗口（包括从托盘恢复）；窗口位置与尺寸由系统自动记忆。
+
+### 命令行模式（headless / CI）
+
+除桌面窗口外，`ccct` 还提供只读的无界面命令，适合 SSH、CI 与排错；这些命令不会写入配置、数据库或设备设置：
+
+```bash
+ccct --version                  # 显示版本
+ccct --help                     # 查看全部选项
+ccct --list-scopes [--json]     # 列出 15 个作用域、路径、读写与存在状态
+ccct --check [--json]           # 只读校验当前配置；有错误退出码 1，仅警告为 0
+ccct --doctor [--json]          # 检查项目/配置/策略/数据目录、数据库与作用域读取状态；异常退出码 1
+ccct --check --project /path/to/repo --home /tmp/ccct-home --json
+```
+
+- `--list-scopes`、`--check`、`--doctor` 支持 `--home` / `--project` 隔离与 `--json` 机器可读输出（JSON 错误包含 `ok: false` 与 `error`）。
+- `--check` 复用与界面相同的校验规则；`--doctor` 在项目目录与用户配置目录重合或作用域读取失败时退出码为 1。
+- 命令行模式不会启动 GUI；不带这些选项时仍按桌面应用启动。`--version`、`--help` 不需要解析项目目录。
 
 ### 无 root / 缺少 WebKitGTK 开发包时的本地构建
 
@@ -107,7 +128,7 @@ npm run build
 
 ## 数据、安全与校验边界
 
-- **纯桌面 IPC**：页面只通过 Tauri 命令访问 Rust 后端；capabilities 仅开放 `core:default`、`dialog:default`、`opener:default`，CSP 限制脚本与连接来源。不监听本地端口，不上传配置、不调用模型、不执行导入的钩子或连接 MCP 服务；外部链接由 `open_external` 校验 `http/https/mailto` 后交给系统浏览器。
+- **纯桌面 IPC**：页面只通过 Tauri 命令访问 Rust 后端；capabilities 仅开放 `core:default`、`dialog:default`、`opener:default`，CSP 限制脚本与连接来源。不监听本地端口，不上传配置、不调用模型、不执行导入的钩子或连接 MCP 服务；外部链接由 `open_external` 校验 `http/https/mailto` 后交给系统浏览器。自动更新仅在用户点击托盘「检查更新…」时访问 GitHub Releases 上的更新清单，下载的更新包必须通过配置的签名公钥校验。
 - **SQLite 数据目录**：方案、备份与用量缓存（`usage_files`/`usage_events`，仅文件元数据与 token 数字，不含对话正文）保存在 `<home>/.ccct/ccct.db`（SQLite WAL，权限 `0600`），设备设置保存在 `<home>/.ccct/device-settings.json`（`lastProject`、`closeBehavior`）。首次启动若数据库为空，会自动迁移旧版 `~/.ccct/profiles/*.json` 与 `~/.ccct/backups/*.json`（校验旧 SHA-256 checksum，损坏条目跳过；原文件保留不删）。JSON 编辑器显示原始值；预览与导出可隐藏环境变量、请求头和常见凭据，无法识别任意命令、Markdown 或文本中的所有密钥。分享前请自行复核。
 - **校验体系**：共用同一份 `data/` 目录与 `src/reference.json`。前端用 JS 模块做即时字段提示，Rust 后端移植同一套规则，在写入前和 Markdown 方案保存时强制校验；错误阻止写入，警告仅提示。目录元数据、项目自带 JSON Schema、权限规则、Hooks、环境变量、托管 MCP、CIDR、OIDC、路径与版本号等均有覆盖。Hooks 表单按事件限制可用的处理类型与选项（`Setup` 仅命令、`SessionStart` 仅命令或 MCP 工具并提示启动时尚未连接、`if` 仅过滤类事件、`Interrupt` 不提供后台运行、填写 `args` 后隐藏 `shell`），`FileChanged` 的匹配条件按文件名列表校验且必填。扩展文件按类型校验 YAML 文件头（子代理必填 `name`/`description`）、工作流 `meta` 声明与主题 JSON，名称拒绝路径分隔符、Windows 保留名和保留目录，并限制嵌套深度。
 - **文件安全与原子性**：拒绝直接读写符号链接形式的目录/目标文件与硬链接（扩展文件逐级检查父目录）；严格 UTF-8 解码并保留 BOM 以便逐字节备份/恢复；Unix 下读取先以 `O_NOFOLLOW` 打开，再复核打开后的 inode/dev/nlink 与大小，防止检查后被替换（TOCTOU）；写入前记录 revision，若磁盘被外部修改则拒绝（冲突返回 409）并在替换前再次核对；更新已有文件使用同目录临时文件 + `fsync` + `rename`，新建文件使用硬链接（不支持时回退独占创建）避免覆盖并发创建的同名文件，新文件权限 `0600`，保留已有权限；一般文件/读取上限为 2 MiB，`.claude.json` 可读到 64 MiB。`.claude.json` 的部分更新保留不相关字段，并保持大整数/高精度小数原字面量不丢失。项目目录若为主目录或与用户配置目录（含 `CLAUDE_CONFIG_DIR`）重合，项目级作用域会标记为只读并给出原因，选择项目时也会拒绝这类目录。
@@ -120,19 +141,21 @@ npm run build
 ## 开发与测试
 
 ```bash
-npm run test:unit      # Node 前端规则测试：catalog / core / editors / usage / window（30 项）
-npm run test:rust      # Rust 集成测试（cargo test）：校验 11 项 + 存储/迁移 19 项 + 托盘策略 12 项 + 用量统计 16 项（含 3 项单元测试）
+npm run test:unit      # Node 前端规则、文档站与发布脚本测试
+npm run test:rust      # Rust 集成测试（cargo test）：校验、存储/迁移、托盘策略、更新与用量统计
 npm test               # 先前端测试再 Rust 测试
 npm run test:ui        # 构建前端并在无头 Chromium 中运行 UI 流程测试（可用 CHROMIUM 指定浏览器）
 npm run check:release  # 校验当前平台发布产物并运行 Linux Xvfb 桌面冒烟（--no-gui 跳过桌面启动）
 npm run build:renderer # 构建前端
 npm run build:icons    # 生成 src-tauri/icons 下 4 种尺寸图标
+npm run version:check  # 校验各版本号文件是否一致
+npm run docs:build     # 构建双语文档站到 docs-site/dist
 ```
 
-- **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染、自绘窗口控件渲染、用量统计格式化/热力图网格/趋势聚合/范围缓存失效与合并后的概览统计页渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`、`tests/usage.test.mjs`、`tests/window.test.mjs`）。
+- **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染、自绘窗口控件渲染、用量统计格式化/热力图网格/趋势聚合/范围缓存失效与合并后的概览统计页渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`、`tests/usage.test.mjs`、`tests/window.test.mjs`），以及文档站构建与链接校验、发布配置/更新清单/包管理器清单生成（`tests/docs.test.mjs`、`tests/release.test.mjs`）。
 - **Rust 测试**（`src-tauri/tests/`，使用临时目录隔离）：Schema 与行为校验（权限、Hooks、环境变量、托管 MCP、CIDR、OIDC、键位、MCP、指令）、15 作用域读取、原子写入与 stale revision、BOM/CRLF 精确恢复、`.claude.json` 三视图与隐私、无损数字、托管策略合并与只读、符号链接拒绝、方案 CRUD、备份 checksum 篡改、跨项目备份隔离、旧 JSON 迁移、设备设置与项目切换、托盘关闭/点击/菜单策略，以及用量日志解析、去重、增量扫描、磁盘对账、schema v1→v2 迁移与范围聚合（`usage_tests.rs`）。
 - **UI 流程测试**（`tests/ui.mjs`）：用 Node 内置 `fetch`/`WebSocket` 通过 Chrome DevTools Protocol 驱动无头 Chromium，无需额外 npm 依赖；静态服务构建后的 `dist/`，注入模拟的 Tauri IPC（`__TAURI_INTERNALS__`，状态保存在 localStorage 以模拟重载持久化），覆盖首屏用量概览与 `frontend_ready`、常用设置修改与直接应用、重载持久化、JSON 编辑器拒绝无效内容并修正应用、导入替换与合并确认、方案保存与管理、项目作用域切换与确认应用、备份记录列表、外部链接拦截，并断言页面无脚本错误或未处理 Promise。可设置 `CHROMIUM` 指向浏览器可执行文件、`SHOTS` 目录保存截图。
-- **发布产物校验**（`scripts/check-release.mjs`）：检查当前平台的可执行文件与安装包结构（Linux ELF 与 `.deb` 内容/版本、macOS Mach-O 与 `.dmg`、Windows PE 与 MSI/NSIS），Linux 下还会在 Xvfb 中启动编译后的 Tauri 二进制（`--home`/`--project` 指向临时目录，设置 `CCCT_SMOKE_REPORT`），确认首屏通过 IPC 加载 15 个作用域并生成 SQLite 与 `device-settings.json`；发布工作流在构建后自动执行。
+- **发布产物校验**（`scripts/check-release.mjs`）：检查当前平台的可执行文件与安装包结构（Linux ELF、`.deb` 内容/版本、`.rpm`、AppImage，macOS Mach-O、`.dmg`、更新归档，Windows PE、MSI/NSIS 与更新签名），Linux 下还会在 Xvfb 中启动编译后的 Tauri 二进制（`--home`/`--project` 指向临时目录，设置 `CCCT_SMOKE_REPORT`），确认首屏通过 IPC 加载 15 个作用域并生成 SQLite 与 `device-settings.json`；发布工作流在构建后自动执行。签名、自动更新与包管理器分发配置见 [packaging/README.md](packaging/README.md)。
 
 如需手动试用而不触碰真实用户与项目配置，可同时指定两个隔离目录：
 
@@ -152,18 +175,20 @@ server/mcp.mjs          MCP 前端即时校验（浏览器安全模块）
 server/instructions.mjs 指令前端即时校验
 data/                   官方文档快照与 schema/entries/envVars/coverage（Vite 与 Rust include_str! 共用）
 public/                 mark.svg、dunes.svg、字体等静态资源
-scripts/                catalog.mjs、reference.mjs、build-icons.mjs、check-release.mjs、tauri-env.sh
-tests/                  Node 前端规则测试与 tests/ui.mjs 无头浏览器 UI 流程测试
+scripts/                catalog.mjs、reference.mjs、guide.mjs、build-docs.mjs、check-release.mjs、version.mjs、release-config.mjs、updater-manifest.mjs、package-manifests.mjs、tauri-env.sh
+tests/                  Node 前端规则、文档与发布脚本测试，以及 tests/ui.mjs 无头浏览器 UI 流程测试
 src-tauri/              Tauri 2 + Rust 后端
   Cargo.toml / build.rs / tauri.conf.json / capabilities/default.json / icons/
-  src/                  commands, store, database, validation, locations, fsutil, state, models, error
-  tests/                validation_tests.rs、store_tests.rs
+  src/                  commands, cli, store, database, validation, locations, fsutil, state, models, error, tray, update, usage
+  tests/                validation_tests.rs、store_tests.rs、tray_tests.rs、usage_tests.rs
 docs/                   preview.png、设计与计划文档
+docs-site/              双语文档站源码与资源（用户手册、FAQ、架构图、数据流图）；输出到 docs-site/dist
+packaging/              桌面文件、发布与分发说明（签名、自动更新、包管理器清单）
 ```
 
 ## 更新目录快照
 
-配置目录是构建产物，已随仓库提交，运行时不联网；Rust 通过 `include_str!` 在编译期嵌入 `data/entries.json`、`data/envVars.json`、`data/schema.json` 与 `src/reference.json`，前端由 Vite 直接打包同一批数据。文档基线见 `data/SOURCES.md`。
+配置目录是构建产物，已随仓库提交，运行时离线读取；Rust 通过 `include_str!` 在编译期嵌入 `data/entries.json`、`data/envVars.json`、`data/schema.json` 与 `src/reference.json`，前端由 Vite 直接打包同一批数据。文档基线见 `data/SOURCES.md`。签名、自动更新与包管理器分发配置见 [packaging/README.md](packaging/README.md)。
 
 更新文档后重新生成（需要自行下载最新的 `llms-full.txt`）：
 
@@ -174,4 +199,8 @@ npm run test:rust      # 重新编译 Rust 以嵌入新数据
 npm run build
 ```
 
-`scripts/catalog.mjs` 解析官方文档并输出 `data/*.json`；`scripts/reference.mjs` 生成快捷键与 CLI 参数参考。生成器在索引、字段说明或翻译缺失时报告错误，文档变化后需要同步更新 `scripts/catalog.zh.txt`、`scripts/catalog.env.zh.txt` 与测试基线。
+`scripts/catalog.mjs` 解析官方文档并输出 `data/*.json`；`scripts/reference.mjs` 生成快捷键与 CLI 参数参考。生成器在索引、字段说明或翻译缺失时报告错误，文档变化后需要同步更新 `scripts/catalog.zh.txt`、`scripts/catalog.env.zh.txt` 与测试基线。详细贡献流程与翻译格式见 [data/CONTRIBUTING.md](data/CONTRIBUTING.md)。
+
+## 许可
+
+本项目采用 [MIT 许可证](LICENSE)。第三方依赖与 SchemaStore 的许可分别见 [THIRD-PARTY.txt](THIRD-PARTY.txt) 与 [data/SchemaStore-LICENSE.txt](data/SchemaStore-LICENSE.txt)。
