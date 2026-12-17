@@ -29,7 +29,7 @@ npm run build          # production build: Vite bundle + Rust release + installe
 npm run build:renderer # build frontend only to dist/
 ```
 
-`npm run build` outputs to `src-tauri/target/release/bundle/` (for example `deb/CCCT_2.1.1_amd64.deb`); the debug binary lives at `src-tauri/target/debug/ccct`. macOS / Windows need the corresponding Tauri 2 dependencies installed before building.
+`npm run build` outputs to `src-tauri/target/release/bundle/` (for example `deb/CCCT_2.2.0_amd64.deb`); the debug binary lives at `src-tauri/target/debug/ccct`. macOS / Windows need the corresponding Tauri 2 dependencies installed before building.
 
 ### Launch Arguments and Isolated Trials
 

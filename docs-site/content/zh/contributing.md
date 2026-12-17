@@ -89,7 +89,7 @@ npm run test:unit   # 包含文档站构建与链接校验测试
 
 ```bash
 npm run version:check                  # 校验以上文件版本一致
-npm run version:check -- --tag v2.1.1  # 同时校验与发布 tag 一致
+npm run version:check -- --tag v2.2.0  # 同时校验与发布 tag 一致
 npm run version:set -- 2.2.0           # 同步更新全部版本字段
 ```
 

@@ -19,7 +19,7 @@ npm run build          # production build: Vite bundle + Rust release + installe
 npm run build:renderer # build the frontend only to dist/
 ```
 
-- Production artifacts are written to `src-tauri/target/release/bundle/` (for example `deb/CCCT_2.1.1_amd64.deb` on Linux).
+- Production artifacts are written to `src-tauri/target/release/bundle/` (for example `deb/CCCT_2.2.0_amd64.deb` on Linux).
 - The debug binary lives at `src-tauri/target/debug/ccct`.
 - `data/` is embedded at Rust compile time via `include_str!`; recompile Rust after changing the data.
 
