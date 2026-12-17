@@ -6,8 +6,8 @@ use crate::fsutil::{
     pretty_json, read_text, replace_text, MIB,
 };
 use crate::locations::{
-    is_global_scope, is_instruction_scope, is_mcp_scope, is_readonly_scope, revision, target_id,
-    Locations, TARGETS,
+    is_global_scope, is_instruction_scope, is_mcp_scope, is_project_scope, is_readonly_scope,
+    revision, target_id, Locations, PROJECT_CONFLICT, TARGETS,
 };
 use crate::models::{BackupMeta, DeviceSettings, Profile, ScopeState, StateResponse};
 use crate::validation::{cached_regex, validate_scope};
@@ -673,11 +673,13 @@ fn migrate_legacy(conn: &rusqlite::Connection, loc: &Locations, catalog: &Catalo
                 id: id.to_string(),
                 scope: scope.clone(),
                 target_digest: digest.to_string(),
+                project_key: String::new(),
                 created_at: iso_from_ms(ms),
                 created_ms: ms,
                 existed: existed_name,
                 snapshot_json: compact_json(&saved),
                 checksum: expected_checksum,
+                path: String::new(),
             };
             let project_key = if scope == "localMcp" { project.clone() } else { String::new() };
             database::insert_backup(conn, &row, &project_key, "legacy")?;
@@ -741,6 +743,17 @@ impl<'a> Store<'a> {
                     scope: scope.clone(),
                     created_at: row.created_at,
                     existed: row.existed,
+                    path: None,
+                });
+            } else if row.scope.starts_with("ext:")
+                && (row.project_key.is_empty() || row.project_key == project)
+            {
+                out.push(BackupMeta {
+                    id: row.id,
+                    scope: row.scope.clone(),
+                    created_at: row.created_at,
+                    existed: row.existed,
+                    path: Some(row.path.clone()),
                 });
             }
         }
@@ -761,9 +774,15 @@ impl<'a> Store<'a> {
             data: None,
         };
         let mut scopes = Map::new();
+        let conflict = self.loc.project_conflicts_with_user();
         for scope in TARGETS {
             let Some(path) = self.loc.target(scope) else { continue };
-            let st = read_scope(path, scope, &project, &allowed, &self.loc.policy_dir, &mut cache);
+            let mut st =
+                read_scope(path, scope, &project, &allowed, &self.loc.policy_dir, &mut cache);
+            if conflict && is_project_scope(scope) {
+                st.readonly = true;
+                st.error = Some(PROJECT_CONFLICT.to_string());
+            }
             scopes.insert(scope.to_string(), serde_json::to_value(&st).unwrap_or(Value::Null));
         }
         let profiles = self.load_profiles(&mut warnings)?;
@@ -863,6 +882,9 @@ impl<'a> Store<'a> {
         };
         if is_readonly_scope(scope) {
             return Err(ApiError::new(403, "托管策略仅供预览和导出。"));
+        }
+        if self.loc.project_conflicts_with_user() && is_project_scope(scope) {
+            return Err(ApiError::new(403, PROJECT_CONFLICT));
         }
         let project = self.project();
         let allowed = self.catalog.global_key_set();
@@ -966,11 +988,13 @@ impl<'a> Store<'a> {
             id: backup_id.clone(),
             scope: scope.to_string(),
             target_digest: digest.clone(),
+            project_key: String::new(),
             created_at: iso_from_ms(ms),
             created_ms: ms,
             existed: previous.existed,
             snapshot_json: snapshot_json.clone(),
             checksum,
+            path: String::new(),
         };
         let project_key = if scope == "localMcp" { project.clone() } else { String::new() };
         database::insert_backup(self.conn, &row, &project_key, "native")?;

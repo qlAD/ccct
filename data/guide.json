@@ -1,0 +1,3512 @@
+{
+  "docs": [
+    {
+      "name": "agent-teams",
+      "title": "智能体团队协作",
+      "group": "基础功能",
+      "description": "Coordinate multiple Claude Code instances working together as a team, with shared tasks, inter-agent messaging, and centralized…",
+      "url": "https://code.claude.com/docs/en/agent-teams"
+    },
+    {
+      "name": "agent-view",
+      "title": "管理多个智能体",
+      "group": "基础功能",
+      "description": "Dispatch and manage many Claude Code sessions from one screen",
+      "url": "https://code.claude.com/docs/en/agent-view"
+    },
+    {
+      "name": "agents",
+      "title": "并行运行智能体",
+      "group": "基础功能",
+      "description": "Compare the ways Claude Code can take on multiple tasks at once: subagents, agent view, agent teams, dynamic workflows, and…",
+      "url": "https://code.claude.com/docs/en/agents"
+    },
+    {
+      "name": "approvals",
+      "title": "自动审批拉取请求",
+      "group": "代码审查",
+      "description": "Set how many people a path in your GitHub repository needs, and where Claude may approve, with a policy file and a pull request…",
+      "url": "https://code.claude.com/docs/en/approvals"
+    },
+    {
+      "name": "approvals-classifiers",
+      "title": "审批分类器",
+      "group": "代码审查",
+      "description": "Let a Claude Approvals rule depend on Code Review's answer or on a question you define",
+      "url": "https://code.claude.com/docs/en/approvals-classifiers"
+    },
+    {
+      "name": "approvals-github-rules",
+      "title": "审批与 GitHub 规则",
+      "group": "代码审查",
+      "description": "See how the Claude Approvals check works with required reviews, CODEOWNERS, and merge queues, what can merge without human…",
+      "url": "https://code.claude.com/docs/en/approvals-github-rules"
+    },
+    {
+      "name": "approvals-policy",
+      "title": "审批策略文件参考",
+      "group": "代码审查",
+      "description": "Reference for the Claude Approvals policy file, .claude/approvals.yml: its keys, how rules combine, how approvals count, and an…",
+      "url": "https://code.claude.com/docs/en/approvals-policy"
+    },
+    {
+      "name": "approvals-pull-requests",
+      "title": "在拉取请求中使用审批",
+      "group": "代码审查",
+      "description": "Find what a Claude Approvals check title means and what to do next, use the comment commands, and handle pull requests from…",
+      "url": "https://code.claude.com/docs/en/approvals-pull-requests"
+    },
+    {
+      "name": "approvals-setup",
+      "title": "设置 Claude Approvals",
+      "group": "代码审查",
+      "description": "Turn on Claude Approvals in a GitHub repository: start in observe mode, enforce the policy, require the check, limit what it…",
+      "url": "https://code.claude.com/docs/en/approvals-setup"
+    },
+    {
+      "name": "approvals-troubleshooting",
+      "title": "审批问题排查",
+      "group": "代码审查",
+      "description": "Fix a Claude Approvals check that didn't appear or doesn't pass, a policy file that Approvals refuses, and a classifier that…",
+      "url": "https://code.claude.com/docs/en/approvals-troubleshooting"
+    },
+    {
+      "name": "artifacts",
+      "title": "分享会话生成的作品",
+      "group": "基础功能",
+      "description": "Artifacts turn Claude Code's work into live, interactive pages on claude.ai that you can keep private, share with your…",
+      "url": "https://code.claude.com/docs/en/artifacts"
+    },
+    {
+      "name": "best-practices",
+      "title": "使用建议与最佳实践",
+      "group": "快速上手",
+      "description": "Get more out of Claude Code: tell Claude what it can't see, give it a check to run, and enforce the rules that can't have…",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "name": "changelog",
+      "title": "版本更新记录",
+      "group": "快速上手",
+      "description": "Release notes for Claude Code, including new features, improvements, and bug fixes by version.",
+      "url": "https://code.claude.com/docs/en/changelog"
+    },
+    {
+      "name": "channels",
+      "title": "将事件推送到会话",
+      "group": "自动化",
+      "description": "Use channels to push messages, alerts, and webhooks into your Claude Code session from an MCP server",
+      "url": "https://code.claude.com/docs/en/channels"
+    },
+    {
+      "name": "chrome",
+      "title": "连接 Chrome 浏览器",
+      "group": "工具与集成",
+      "description": "Connect Claude Code to your Chrome browser to test web apps, debug with console logs, automate form filling, and extract data…",
+      "url": "https://code.claude.com/docs/en/chrome"
+    },
+    {
+      "name": "claude-code-on-the-web",
+      "title": "在云端使用 Claude Code",
+      "group": "工具与集成",
+      "description": "Run Claude Code sessions in the cloud from your browser, phone, Desktop app, or terminal, move them with --cloud and --teleport…",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web"
+    },
+    {
+      "name": "claude-directory",
+      "title": "认识 .claude 目录",
+      "group": "基础功能",
+      "description": "Where Claude Code reads CLAUDE.md, settings.json, hooks, skills, commands, subagents, workflows, rules, and auto memory",
+      "url": "https://code.claude.com/docs/en/claude-directory"
+    },
+    {
+      "name": "claude-projects",
+      "title": "用 Projects 统筹项目任务",
+      "group": "基础功能",
+      "description": "Hand Claude a stream of related tasks in one conversation and let it run them as parallel cloud sessions that share repositories…",
+      "url": "https://code.claude.com/docs/en/claude-projects"
+    },
+    {
+      "name": "claude-security",
+      "title": "代码库安全扫描",
+      "group": "代码审查",
+      "description": "Install the Claude Security plugin to scan your codebase for vulnerabilities in a Claude Code session and turn findings into…",
+      "url": "https://code.claude.com/docs/en/claude-security"
+    },
+    {
+      "name": "claude-ship",
+      "title": "拉取请求自动化工具",
+      "group": "代码审查",
+      "description": "Meet the Claude Ship agents for GitHub pull requests: Code Review, PR Steward, and Claude Approvals",
+      "url": "https://code.claude.com/docs/en/claude-ship"
+    },
+    {
+      "name": "claude-tag",
+      "title": "将 Claude Tag 接入 Slack",
+      "group": "工具与集成",
+      "description": "Bring Claude into your team's Slack channels with Claude Tag and find its setup and usage documentation on claude.com.",
+      "url": "https://code.claude.com/docs/en/claude-tag"
+    },
+    {
+      "name": "code-review",
+      "title": "代码审查概览",
+      "group": "代码审查",
+      "description": "Catch bugs in GitHub pull requests with Code Review: Claude reviews each change, verifies its findings, and comments inline",
+      "url": "https://code.claude.com/docs/en/code-review"
+    },
+    {
+      "name": "code-review-costs",
+      "title": "审查成本与用量",
+      "group": "代码审查",
+      "description": "Estimate and cap what your organization spends on Claude Code Review: how reviews are billed through usage credits, what drives…",
+      "url": "https://code.claude.com/docs/en/code-review-costs"
+    },
+    {
+      "name": "code-review-customize",
+      "title": "自定义审查规则",
+      "group": "代码审查",
+      "description": "Tune what Code Review flags on your pull requests with REVIEW.md and CLAUDE.md: recalibrate severity, skip paths, add checks, and…",
+      "url": "https://code.claude.com/docs/en/code-review-customize"
+    },
+    {
+      "name": "code-review-local",
+      "title": "使用 /code-review 在本地审查",
+      "group": "代码审查",
+      "description": "Run /code-review in a Claude Code session to find bugs in your branch's changes, point the review at a pull request or path, and…",
+      "url": "https://code.claude.com/docs/en/code-review-local"
+    },
+    {
+      "name": "code-review-pull-requests",
+      "title": "请求和查看拉取请求审查",
+      "group": "代码审查",
+      "description": "Read Code Review findings on your GitHub pull request, respond to or dismiss them, and request a review with @claude review.",
+      "url": "https://code.claude.com/docs/en/code-review-pull-requests"
+    },
+    {
+      "name": "code-review-setup",
+      "title": "设置代码审查",
+      "group": "代码审查",
+      "description": "Turn on Code Review for your Claude organization: connect GitHub, install the Claude GitHub App, choose repositories, and set…",
+      "url": "https://code.claude.com/docs/en/code-review-setup"
+    },
+    {
+      "name": "code-review-troubleshooting",
+      "title": "代码审查排错",
+      "group": "代码审查",
+      "description": "Fix a Code Review that didn't start, failed, or was skipped for budget, find missing findings, and resolve setup and REVIEW.md…",
+      "url": "https://code.claude.com/docs/en/code-review-troubleshooting"
+    },
+    {
+      "name": "common-workflows",
+      "title": "常用工作流程",
+      "group": "快速上手",
+      "description": "Step-by-step guides for exploring codebases, fixing bugs, refactoring, testing, and other everyday tasks with Claude Code.",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "name": "computer-use",
+      "title": "从命令行操作电脑",
+      "group": "工具与集成",
+      "description": "Enable computer use in the Claude Code CLI so Claude can open apps, click, type, and see your screen on macOS. Test native apps…",
+      "url": "https://code.claude.com/docs/en/computer-use"
+    },
+    {
+      "name": "context-window",
+      "title": "上下文窗口",
+      "group": "基础功能",
+      "description": "An interactive simulation of how Claude Code's context window fills during a session",
+      "url": "https://code.claude.com/docs/en/context-window"
+    },
+    {
+      "name": "cross-session-messaging",
+      "title": "跨会话消息",
+      "group": "基础功能",
+      "description": "Let Claude list and message your other Claude Code sessions on this machine, and reach your sessions on other machines or in the…",
+      "url": "https://code.claude.com/docs/en/cross-session-messaging"
+    },
+    {
+      "name": "debug-your-config",
+      "title": "排查配置问题",
+      "group": "配置参考",
+      "description": "Diagnose why CLAUDE.md, settings, hooks, MCP servers, or skills aren't taking effect",
+      "url": "https://code.claude.com/docs/en/debug-your-config"
+    },
+    {
+      "name": "deep-links",
+      "title": "使用深层链接启动会话",
+      "group": "工具与集成",
+      "description": "Open a Claude Code terminal session from a URL. Embed claude-cli:// links in runbooks, alerts, and dashboards so a click opens…",
+      "url": "https://code.claude.com/docs/en/deep-links"
+    },
+    {
+      "name": "desktop",
+      "title": "桌面端应用",
+      "group": "工具与集成",
+      "description": "Reference for the Code tab in Claude Desktop: parallel sessions, diff review, app previews, computer use, connectors, and…",
+      "url": "https://code.claude.com/docs/en/desktop"
+    },
+    {
+      "name": "desktop-ios-simulator",
+      "title": "使用 iOS 模拟器测试应用",
+      "group": "工具与集成",
+      "description": "Claude Code Desktop opens your app in the iOS Simulator pane when Claude builds, runs, or checks it.",
+      "url": "https://code.claude.com/docs/en/desktop-ios-simulator"
+    },
+    {
+      "name": "desktop-linux",
+      "title": "Linux 桌面版（测试中）",
+      "group": "工具与集成",
+      "description": "Install and update the Claude desktop app on Ubuntu and Debian",
+      "url": "https://code.claude.com/docs/en/desktop-linux"
+    },
+    {
+      "name": "desktop-quickstart",
+      "title": "桌面端快速上手",
+      "group": "工具与集成",
+      "description": "Install the Claude desktop app, open the Code tab, and start your first Claude Code session on a project folder on your computer.",
+      "url": "https://code.claude.com/docs/en/desktop-quickstart"
+    },
+    {
+      "name": "desktop-scheduled-tasks",
+      "title": "桌面端定时任务",
+      "group": "自动化",
+      "description": "Set up scheduled tasks in Claude Code Desktop to run Claude automatically on a recurring basis for daily code reviews, dependency…",
+      "url": "https://code.claude.com/docs/en/desktop-scheduled-tasks"
+    },
+    {
+      "name": "desktop-wsl",
+      "title": "在 WSL 中使用桌面端",
+      "group": "工具与集成",
+      "description": "Run Code sessions inside a WSL 2 distribution on Windows",
+      "url": "https://code.claude.com/docs/en/desktop-wsl"
+    },
+    {
+      "name": "errors",
+      "title": "错误代码与处理",
+      "group": "快速上手",
+      "description": "Look up Claude Code runtime error messages with what each one means and how to fix it.",
+      "url": "https://code.claude.com/docs/en/errors"
+    },
+    {
+      "name": "eval-builder",
+      "title": "测试与调整代码审查",
+      "group": "代码审查",
+      "description": "Find out which of your past bugs /code-review catches, tune REVIEW.md from the results, and test Claude Approvals classifiers.",
+      "url": "https://code.claude.com/docs/en/eval-builder"
+    },
+    {
+      "name": "features-overview",
+      "title": "功能扩展指南",
+      "group": "快速上手",
+      "description": "Understand when to use CLAUDE.md, Skills, subagents, hooks, MCP, and plugins.",
+      "url": "https://code.claude.com/docs/en/features-overview"
+    },
+    {
+      "name": "github-actions",
+      "title": "GitHub Actions 自动化",
+      "group": "自动化",
+      "description": "Run Claude Code in GitHub Actions workflows to respond to @claude mentions, automate tasks, and turn issues into pull requests",
+      "url": "https://code.claude.com/docs/en/github-actions"
+    },
+    {
+      "name": "github-actions-cloud-providers",
+      "title": "在 GitHub Actions 中使用云服务商",
+      "group": "自动化",
+      "description": "Run Claude Code GitHub Actions through Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry instead of the Claude…",
+      "url": "https://code.claude.com/docs/en/github-actions-cloud-providers"
+    },
+    {
+      "name": "github-enterprise-server",
+      "title": "集成 GitHub 企业服务器",
+      "group": "自动化",
+      "description": "Connect Claude Code to your self-hosted GitHub Enterprise Server instance for cloud sessions, code review, and plugin…",
+      "url": "https://code.claude.com/docs/en/github-enterprise-server"
+    },
+    {
+      "name": "gitlab-ci-cd",
+      "title": "GitLab 持续集成和交付",
+      "group": "自动化",
+      "description": "Learn about integrating Claude Code into your development workflow with GitLab CI/CD",
+      "url": "https://code.claude.com/docs/en/gitlab-ci-cd"
+    },
+    {
+      "name": "goal",
+      "title": "持续推进目标",
+      "group": "基础功能",
+      "description": "Set a completion condition with /goal and Claude keeps working until it's met, a model judges it impossible, or an error you have…",
+      "url": "https://code.claude.com/docs/en/goal"
+    },
+    {
+      "name": "headless",
+      "title": "在程序中调用 Claude Code",
+      "group": "自动化",
+      "description": "Use the Agent SDK to run Claude Code programmatically from the CLI, Python, or TypeScript.",
+      "url": "https://code.claude.com/docs/en/headless"
+    },
+    {
+      "name": "hooks-guide",
+      "title": "使用钩子实现自动化",
+      "group": "自动化",
+      "description": "Run shell commands automatically when Claude Code edits files, finishes tasks, or needs input",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    },
+    {
+      "name": "how-claude-code-works",
+      "title": "工作原理",
+      "group": "快速上手",
+      "description": "Understand the agentic loop, built-in tools, and how Claude Code interacts with your project.",
+      "url": "https://code.claude.com/docs/en/how-claude-code-works"
+    },
+    {
+      "name": "jetbrains",
+      "title": "JetBrains 开发环境",
+      "group": "工具与集成",
+      "description": "Use Claude Code with JetBrains IDEs including IntelliJ, PyCharm, WebStorm, and more",
+      "url": "https://code.claude.com/docs/en/jetbrains"
+    },
+    {
+      "name": "large-codebases",
+      "title": "大型代码库和单体仓库",
+      "group": "基础功能",
+      "description": "Configure Claude Code for monorepos and large single-tree codebases with nested CLAUDE.md files, sparse worktrees, code…",
+      "url": "https://code.claude.com/docs/en/large-codebases"
+    },
+    {
+      "name": "mcp",
+      "title": "通过 MCP 连接外部工具",
+      "group": "工具与集成",
+      "description": "Learn how to connect Claude Code to your tools with the Model Context Protocol.",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "name": "mcp-quickstart",
+      "title": "MCP 服务器连接入门",
+      "group": "工具与集成",
+      "description": "Add an MCP server to Claude Code, verify the connection, and find the configuration on disk.",
+      "url": "https://code.claude.com/docs/en/mcp-quickstart"
+    },
+    {
+      "name": "memory",
+      "title": "项目记忆与 CLAUDE.md",
+      "group": "基础功能",
+      "description": "Give Claude persistent instructions with CLAUDE.md or AGENTS.md files, and let Claude accumulate learnings automatically with…",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "name": "mobile",
+      "title": "移动端",
+      "group": "工具与集成",
+      "description": "Start, monitor, and steer Claude Code tasks from your phone with the Claude app for iOS and Android.",
+      "url": "https://code.claude.com/docs/en/mobile"
+    },
+    {
+      "name": "overview",
+      "title": "Claude Code 概览",
+      "group": "快速上手",
+      "description": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands, and integrates with your development…",
+      "url": "https://code.claude.com/docs/en/overview"
+    },
+    {
+      "name": "platforms",
+      "title": "支持的平台与集成",
+      "group": "工具与集成",
+      "description": "Choose where to run Claude Code and what to connect it to",
+      "url": "https://code.claude.com/docs/en/platforms"
+    },
+    {
+      "name": "plugins/overview",
+      "title": "插件概览",
+      "group": "扩展与插件",
+      "description": "Understand what a Claude Code plugin is, when you need one instead of a standalone skill or MCP server, and which page to read to…",
+      "url": "https://code.claude.com/docs/en/plugins/overview"
+    },
+    {
+      "name": "pr-steward",
+      "title": "自动跟进拉取请求",
+      "group": "代码审查",
+      "description": "Let PR Steward push fixes to your GitHub pull requests for failing checks, merge conflicts, and review feedback",
+      "url": "https://code.claude.com/docs/en/pr-steward"
+    },
+    {
+      "name": "pr-steward-pull-requests",
+      "title": "用 PR Steward 跟进反馈",
+      "group": "代码审查",
+      "description": "See what PR Steward adds to your GitHub pull request, give it instructions, start or stop it with a comment or a label, and limit…",
+      "url": "https://code.claude.com/docs/en/pr-steward-pull-requests"
+    },
+    {
+      "name": "pr-steward-security",
+      "title": "PR Steward 访问范围",
+      "group": "代码审查",
+      "description": "Check which GitHub identity, permissions, and repositories PR Steward uses, where its sessions run, and what limits approvals and…",
+      "url": "https://code.claude.com/docs/en/pr-steward-security"
+    },
+    {
+      "name": "pr-steward-setup",
+      "title": "设置 PR Steward",
+      "group": "代码审查",
+      "description": "Turn on PR Steward for your Claude organization: require reviews, add a repository, set spend limits, and choose when it starts…",
+      "url": "https://code.claude.com/docs/en/pr-steward-setup"
+    },
+    {
+      "name": "pr-steward-troubleshooting",
+      "title": "PR Steward 排错",
+      "group": "代码审查",
+      "description": "Fix a PR Steward that didn't start, stopped, or paused on a GitHub pull request, and resolve the messages that an Owner sees…",
+      "url": "https://code.claude.com/docs/en/pr-steward-troubleshooting"
+    },
+    {
+      "name": "prompt-caching",
+      "title": "提示词缓存",
+      "group": "基础功能",
+      "description": "See why a model switch triggers a slow uncached turn in Claude Code, what /compact costs, and how to check your prompt cache hit…",
+      "url": "https://code.claude.com/docs/en/prompt-caching"
+    },
+    {
+      "name": "prompt-library",
+      "title": "提示词示例库",
+      "group": "快速上手",
+      "description": "Copy-paste prompts for Claude Code, tagged by task and role.",
+      "url": "https://code.claude.com/docs/en/prompt-library"
+    },
+    {
+      "name": "quickstart",
+      "title": "快速入门",
+      "group": "快速上手",
+      "description": "Install Claude Code in your terminal, sign in, and use the CLI to explore your codebase and make your first code change.",
+      "url": "https://code.claude.com/docs/en/quickstart"
+    },
+    {
+      "name": "remote-control",
+      "title": "从其他设备控制本机会话",
+      "group": "工具与集成",
+      "description": "Continue a local Claude Code session from your phone, tablet, or any browser using Remote Control",
+      "url": "https://code.claude.com/docs/en/remote-control"
+    },
+    {
+      "name": "routines",
+      "title": "云端定时任务",
+      "group": "自动化",
+      "description": "Put Claude Code on autopilot",
+      "url": "https://code.claude.com/docs/en/routines"
+    },
+    {
+      "name": "scheduled-tasks",
+      "title": "会话内循环运行提示词",
+      "group": "自动化",
+      "description": "Use /loop and the cron scheduling tools to run prompts repeatedly, poll for status, or set one-time reminders within a Claude…",
+      "url": "https://code.claude.com/docs/en/scheduled-tasks"
+    },
+    {
+      "name": "security-guidance",
+      "title": "在编程中发现安全问题",
+      "group": "代码审查",
+      "description": "Install the security-guidance plugin to have Claude review its own code changes for vulnerabilities and fix them in the same…",
+      "url": "https://code.claude.com/docs/en/security-guidance"
+    },
+    {
+      "name": "sessions",
+      "title": "会话管理",
+      "group": "基础功能",
+      "description": "Name, resume, branch, and switch between Claude Code conversations",
+      "url": "https://code.claude.com/docs/en/sessions"
+    },
+    {
+      "name": "share-sessions",
+      "title": "共享云端和远程会话",
+      "group": "基础功能",
+      "description": "Check what recipients of a shared Claude Code session can read, choose who can open the link, and stop sharing.",
+      "url": "https://code.claude.com/docs/en/share-sessions"
+    },
+    {
+      "name": "ship-command",
+      "title": "使用 /ship 和 /steward 准备拉取请求",
+      "group": "代码审查",
+      "description": "Run /ship to open a GitHub pull request, get a review, and have Claude work on feedback and failing checks, or /steward to skip…",
+      "url": "https://code.claude.com/docs/en/ship-command"
+    },
+    {
+      "name": "ship-command-troubleshooting",
+      "title": "/ship 和 /steward 排错",
+      "group": "代码审查",
+      "description": "Look up a message or a symptom from /ship or /steward: a missing command, nothing committed or pushed, a watch that didn't start…",
+      "url": "https://code.claude.com/docs/en/ship-command-troubleshooting"
+    },
+    {
+      "name": "skills",
+      "title": "创建和使用技能",
+      "group": "扩展与插件",
+      "description": "Create, manage, and share skills to extend Claude's capabilities in Claude Code",
+      "url": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "name": "sub-agents",
+      "title": "创建自定义子智能体",
+      "group": "基础功能",
+      "description": "Create and use specialized AI subagents in Claude Code for task-specific workflows and improved context management.",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "name": "troubleshoot-install",
+      "title": "安装和登录排错",
+      "group": "快速上手",
+      "description": "Fix command not found, PATH, permission, network, and authentication errors when installing or signing in to Claude Code.",
+      "url": "https://code.claude.com/docs/en/troubleshoot-install"
+    },
+    {
+      "name": "troubleshooting",
+      "title": "常见问题排查",
+      "group": "快速上手",
+      "description": "Fix high CPU or memory usage, hangs, auto-compact thrashing, and search problems in Claude Code, and find the right page for…",
+      "url": "https://code.claude.com/docs/en/troubleshooting"
+    },
+    {
+      "name": "ultrareview",
+      "title": "深度代码审查",
+      "group": "代码审查",
+      "description": "Run a deep, multi-agent code review in the cloud with /code-review ultra to find and verify bugs before you merge.",
+      "url": "https://code.claude.com/docs/en/ultrareview"
+    },
+    {
+      "name": "vs-code",
+      "title": "在 VS Code 中使用",
+      "group": "工具与集成",
+      "description": "Install the Claude Code extension for VS Code or Cursor, sign in, and have your first conversation with Claude in a chat panel…",
+      "url": "https://code.claude.com/docs/en/vs-code"
+    },
+    {
+      "name": "vs-code-guide",
+      "title": "VS Code 扩展指南",
+      "group": "工具与集成",
+      "description": "Chat with Claude in VS Code: add files, switch models, review and undo edits, manage sessions, and connect MCP servers, plugins…",
+      "url": "https://code.claude.com/docs/en/vs-code-guide"
+    },
+    {
+      "name": "vs-code-settings",
+      "title": "VS Code 设置与快捷键",
+      "group": "工具与集成",
+      "description": "Reference for Claude Code VS Code extension settings, commands, and shortcuts, plus using the CLI with VS Code and uninstalling.",
+      "url": "https://code.claude.com/docs/en/vs-code-settings"
+    },
+    {
+      "name": "vs-code-troubleshooting",
+      "title": "VS Code 扩展排错",
+      "group": "工具与集成",
+      "description": "Fix the Claude Code VS Code extension when you can't install it, start it, or sign in, or when a button, shortcut, or…",
+      "url": "https://code.claude.com/docs/en/vs-code-troubleshooting"
+    },
+    {
+      "name": "web-quickstart",
+      "title": "网页端快速上手",
+      "group": "工具与集成",
+      "description": "Run Claude Code in the cloud from your browser or phone",
+      "url": "https://code.claude.com/docs/en/web-quickstart"
+    },
+    {
+      "name": "workflows",
+      "title": "动态工作流编排子智能体",
+      "group": "自动化",
+      "description": "Dynamic workflows orchestrate many subagents from a script Claude writes and you can rerun",
+      "url": "https://code.claude.com/docs/en/workflows"
+    },
+    {
+      "name": "worktrees",
+      "title": "通过 Git 工作树并行开发",
+      "group": "基础功能",
+      "description": "Isolate parallel Claude Code sessions in separate git worktrees so changes don't collide",
+      "url": "https://code.claude.com/docs/en/worktrees"
+    },
+    {
+      "name": "admin-setup",
+      "title": "为组织设置 Claude Code",
+      "group": "组织管理",
+      "description": "A decision map for administrators deploying Claude Code, covering API providers, managed settings, policy enforcement, usage…",
+      "url": "https://code.claude.com/docs/en/admin-setup"
+    },
+    {
+      "name": "amazon-bedrock",
+      "title": "接入 Amazon Bedrock",
+      "group": "模型与服务",
+      "description": "Learn about configuring Claude Code through Amazon Bedrock, including setup, IAM configuration, and troubleshooting.",
+      "url": "https://code.claude.com/docs/en/amazon-bedrock"
+    },
+    {
+      "name": "analytics",
+      "title": "团队用量分析",
+      "group": "组织管理",
+      "description": "View Claude Code usage metrics, track adoption, and measure engineering velocity in the analytics dashboard.",
+      "url": "https://code.claude.com/docs/en/analytics"
+    },
+    {
+      "name": "authentication",
+      "title": "登录与身份认证",
+      "group": "安全与权限",
+      "description": "Log in to Claude Code and configure authentication for individuals, teams, and organizations.",
+      "url": "https://code.claude.com/docs/en/authentication"
+    },
+    {
+      "name": "auto-mode-classifier-billing",
+      "title": "自动模式分类器计费",
+      "group": "模型与服务",
+      "description": "Resolve Claude Code's auto mode notice saying this session isn't eligible: what it means, why it appears, and what to do.",
+      "url": "https://code.claude.com/docs/en/auto-mode-classifier-billing"
+    },
+    {
+      "name": "auto-mode-config",
+      "title": "配置自动模式",
+      "group": "安全与权限",
+      "description": "Tell the auto mode classifier which repos, buckets, and domains your organization trusts, set your own block and allow rules, and…",
+      "url": "https://code.claude.com/docs/en/auto-mode-config"
+    },
+    {
+      "name": "champion-kit",
+      "title": "团队推广资料包",
+      "group": "组织管理",
+      "description": "A playbook for engineers advocating Claude Code internally: what to share, how to answer questions, and how to grow adoption on…",
+      "url": "https://code.claude.com/docs/en/champion-kit"
+    },
+    {
+      "name": "claude-apps-gateway",
+      "title": "Claude 应用网关",
+      "group": "模型与服务",
+      "description": "Run Claude Code through Amazon Bedrock, Claude Platform on AWS, Google Cloud, or Microsoft Foundry behind a self-hosted gateway…",
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway"
+    },
+    {
+      "name": "claude-apps-gateway-config",
+      "title": "应用网关配置",
+      "group": "模型与服务",
+      "description": "Reference for every gateway.yaml option: listener and TLS, OIDC, session, Postgres store, Amazon Bedrock, Claude Platform on AWS…",
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway-config"
+    },
+    {
+      "name": "claude-apps-gateway-deploy",
+      "title": "应用网关部署与运维",
+      "group": "模型与服务",
+      "description": "Register the gateway with your IdP, build the container, deploy on Kubernetes or Cloud Run, and operate it: health checks, secret…",
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway-deploy"
+    },
+    {
+      "name": "claude-apps-gateway-on-aws",
+      "title": "在 AWS 上部署应用网关",
+      "group": "模型与服务",
+      "description": "A worked example of running Claude apps gateway on AWS: ECS Fargate or EKS, Amazon RDS for PostgreSQL, AWS Secrets Manager, and…",
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway-on-aws"
+    },
+    {
+      "name": "claude-apps-gateway-on-gcp",
+      "title": "在 Google Cloud 上部署应用网关",
+      "group": "模型与服务",
+      "description": "A worked example of running Claude apps gateway on Google Cloud: Cloud Run or GKE, Cloud SQL for PostgreSQL, Secret Manager, and…",
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway-on-gcp"
+    },
+    {
+      "name": "claude-apps-gateway-spend-limits",
+      "title": "应用网关支出限额",
+      "group": "模型与服务",
+      "description": "Cap each developer's spend through the Claude apps gateway by day, week, or month",
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits"
+    },
+    {
+      "name": "claude-models-on-google-cloud-anthropic-managed",
+      "title": "Google Cloud 上的 Anthropic 托管模型",
+      "group": "模型与服务",
+      "description": "Configure Claude Code to use the Claude API that Anthropic runs through your Google Cloud project, with Google Cloud credentials…",
+      "url": "https://code.claude.com/docs/en/claude-models-on-google-cloud-anthropic-managed"
+    },
+    {
+      "name": "claude-platform-on-aws",
+      "title": "接入 AWS 上的 Claude 平台",
+      "group": "模型与服务",
+      "description": "Configure Claude Code to use the Anthropic-operated Claude API with AWS authentication, IAM access control, and AWS Marketplace…",
+      "url": "https://code.claude.com/docs/en/claude-platform-on-aws"
+    },
+    {
+      "name": "cloud-environments",
+      "title": "云端环境配置",
+      "group": "组织管理",
+      "description": "Configure cloud environments for Claude Code cloud sessions: network access levels, environment variables, setup scripts, and…",
+      "url": "https://code.claude.com/docs/en/cloud-environments"
+    },
+    {
+      "name": "corporate-launcher",
+      "title": "企业启动器",
+      "group": "组织管理",
+      "description": "Route the processes Claude Code starts from its own binary, including the background service and every agent view session…",
+      "url": "https://code.claude.com/docs/en/corporate-launcher"
+    },
+    {
+      "name": "costs",
+      "title": "成本管理",
+      "group": "模型与服务",
+      "description": "Track token usage, set team spend limits, and reduce Claude Code costs with context management, model selection, extended…",
+      "url": "https://code.claude.com/docs/en/costs"
+    },
+    {
+      "name": "data-usage",
+      "title": "数据使用说明",
+      "group": "安全与权限",
+      "description": "Learn about Anthropic's data usage policies for Claude",
+      "url": "https://code.claude.com/docs/en/data-usage"
+    },
+    {
+      "name": "devcontainer",
+      "title": "开发容器",
+      "group": "工具与集成",
+      "description": "Run Claude Code inside a dev container for consistent, isolated environments across your team.",
+      "url": "https://code.claude.com/docs/en/devcontainer"
+    },
+    {
+      "name": "fast-mode",
+      "title": "使用快速模式加速回复",
+      "group": "模型与服务",
+      "description": "Get faster Opus and Fable responses in Claude Code by toggling fast mode with /fast.",
+      "url": "https://code.claude.com/docs/en/fast-mode"
+    },
+    {
+      "name": "feature-availability",
+      "title": "功能可用性",
+      "group": "快速上手",
+      "description": "Compare which Claude Code features work on each Anthropic subscription plan, the Anthropic Console, and cloud providers such as…",
+      "url": "https://code.claude.com/docs/en/feature-availability"
+    },
+    {
+      "name": "gateways",
+      "title": "通过网关调用模型",
+      "group": "模型与服务",
+      "description": "Route Claude Code through a self-hosted gateway for centralized credentials, usage tracking, and cost controls",
+      "url": "https://code.claude.com/docs/en/gateways"
+    },
+    {
+      "name": "google-vertex-ai",
+      "title": "接入 Google Cloud 智能体平台",
+      "group": "模型与服务",
+      "description": "Learn about configuring Claude Code through Google Cloud's Agent Platform, formerly Vertex AI, including setup, IAM…",
+      "url": "https://code.claude.com/docs/en/google-vertex-ai"
+    },
+    {
+      "name": "hipaa-setup",
+      "title": "HIPAA 合规设置",
+      "group": "安全与权限",
+      "description": "Prepare computers and organization settings to run Claude Code under the unified HIPAA configuration, with cloud sessions…",
+      "url": "https://code.claude.com/docs/en/hipaa-setup"
+    },
+    {
+      "name": "llm-gateway",
+      "title": "其他大模型网关",
+      "group": "模型与服务",
+      "description": "Route Claude Code through an LLM gateway your organization already runs",
+      "url": "https://code.claude.com/docs/en/llm-gateway"
+    },
+    {
+      "name": "llm-gateway-connect",
+      "title": "连接大模型网关",
+      "group": "模型与服务",
+      "description": "Point Claude Code at your organization's LLM gateway",
+      "url": "https://code.claude.com/docs/en/llm-gateway-connect"
+    },
+    {
+      "name": "llm-gateway-protocol",
+      "title": "网关兼容性参考",
+      "group": "模型与服务",
+      "description": "Keep an LLM gateway compatible with Claude Code: the endpoints it calls, the headers and body fields to forward, and what breaks…",
+      "url": "https://code.claude.com/docs/en/llm-gateway-protocol"
+    },
+    {
+      "name": "llm-gateway-rollout",
+      "title": "面向组织部署大模型网关",
+      "group": "模型与服务",
+      "description": "Deploy a gateway product for Claude Code: configure it to forward what Claude Code sends, issue developer credentials, distribute…",
+      "url": "https://code.claude.com/docs/en/llm-gateway-rollout"
+    },
+    {
+      "name": "managed-mcp",
+      "title": "管理组织的 MCP 访问权限",
+      "group": "组织管理",
+      "description": "Restrict which MCP servers users can add or connect to, or provide servers to every user, with managed configuration files…",
+      "url": "https://code.claude.com/docs/en/managed-mcp"
+    },
+    {
+      "name": "managed-settings",
+      "title": "部署托管设置",
+      "group": "组织管理",
+      "description": "Deploy managed settings to every developer's machine: delivery mechanisms per OS, how Claude Code combines managed sources, and…",
+      "url": "https://code.claude.com/docs/en/managed-settings"
+    },
+    {
+      "name": "microsoft-foundry",
+      "title": "接入 Microsoft Foundry",
+      "group": "模型与服务",
+      "description": "Learn about configuring Claude Code through Microsoft Foundry, including setup, configuration, and troubleshooting.",
+      "url": "https://code.claude.com/docs/en/microsoft-foundry"
+    },
+    {
+      "name": "model-config",
+      "title": "配置模型与推理强度",
+      "group": "模型与服务",
+      "description": "Configure which model Claude Code uses, effort levels, extended context, and the auto-compact window",
+      "url": "https://code.claude.com/docs/en/model-config"
+    },
+    {
+      "name": "monitoring-usage",
+      "title": "用量监控与遥测",
+      "group": "组织管理",
+      "description": "Learn how to enable and configure OpenTelemetry for Claude Code.",
+      "url": "https://code.claude.com/docs/en/monitoring-usage"
+    },
+    {
+      "name": "network-config",
+      "title": "企业网络设置",
+      "group": "组织管理",
+      "description": "Configure Claude Code for enterprise environments with proxy servers, custom Certificate Authorities (CA), and mutual Transport…",
+      "url": "https://code.claude.com/docs/en/network-config"
+    },
+    {
+      "name": "permission-modes",
+      "title": "选择权限模式",
+      "group": "安全与权限",
+      "description": "Control whether Claude asks before acting",
+      "url": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "name": "permissions",
+      "title": "配置权限规则",
+      "group": "安全与权限",
+      "description": "Control what Claude Code can access and do with fine-grained permission rules, modes, and managed policies.",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "name": "plugin-evals",
+      "title": "插件评估测试",
+      "group": "扩展与插件",
+      "description": "Write eval cases for your Claude Code plugin, run them with claude plugin eval, grade the results, compare against a no-plugin…",
+      "url": "https://code.claude.com/docs/en/plugin-evals"
+    },
+    {
+      "name": "plugins/anthropic-marketplaces",
+      "title": "Anthropic 官方插件市场",
+      "group": "扩展与插件",
+      "description": "Get Anthropic's official plugin marketplace for Claude Code, browse its plugins, and move off the deprecated marketplaces.",
+      "url": "https://code.claude.com/docs/en/plugins/anthropic-marketplaces"
+    },
+    {
+      "name": "plugins/cli-hints",
+      "title": "在命令行工具中推荐插件",
+      "group": "扩展与插件",
+      "description": "Prompt Claude Code users to install your official-marketplace plugin by emitting a claude-code-hint tag from your CLI or SDK.",
+      "url": "https://code.claude.com/docs/en/plugins/cli-hints"
+    },
+    {
+      "name": "plugins/cli-reference",
+      "title": "插件命令参考",
+      "group": "扩展与插件",
+      "description": "Reference for the claude plugin shell commands, /plugin and /reload-plugins in a session, and the flags that load a plugin for…",
+      "url": "https://code.claude.com/docs/en/plugins/cli-reference"
+    },
+    {
+      "name": "plugins/code-intelligence",
+      "title": "代码智能插件",
+      "group": "扩展与插件",
+      "description": "Install a language server plugin so Claude sees type errors after edits and navigates code by symbol, and answer the LSP plugin…",
+      "url": "https://code.claude.com/docs/en/plugins/code-intelligence"
+    },
+    {
+      "name": "plugins/components",
+      "title": "添加插件组件",
+      "group": "扩展与插件",
+      "description": "Add skills, hooks, MCP servers, and other component types to a Claude Code plugin, with an example that validates for each.",
+      "url": "https://code.claude.com/docs/en/plugins/components"
+    },
+    {
+      "name": "plugins/create",
+      "title": "创建插件",
+      "group": "扩展与插件",
+      "description": "Build your first Claude Code plugin from an empty directory, test it without a marketplace, and convert an existing .claude/…",
+      "url": "https://code.claude.com/docs/en/plugins/create"
+    },
+    {
+      "name": "plugins/create-marketplace",
+      "title": "创建插件市场",
+      "group": "扩展与插件",
+      "description": "Build a plugin marketplace from a marketplace.json file and test it locally before you host it.",
+      "url": "https://code.claude.com/docs/en/plugins/create-marketplace"
+    },
+    {
+      "name": "plugins/dependencies",
+      "title": "插件依赖管理",
+      "group": "扩展与插件",
+      "description": "Declare the plugins your plugin depends on, with version ranges such as ^1.2, and see how Claude Code installs, resolves, and…",
+      "url": "https://code.claude.com/docs/en/plugins/dependencies"
+    },
+    {
+      "name": "plugins/host-marketplace",
+      "title": "托管和维护插件市场",
+      "group": "扩展与插件",
+      "description": "Publish a plugin marketplace where users can reach it, grant access to a private one, and release updates and renames without…",
+      "url": "https://code.claude.com/docs/en/plugins/host-marketplace"
+    },
+    {
+      "name": "plugins/install",
+      "title": "安装和管理插件",
+      "group": "扩展与插件",
+      "description": "Install Claude Code plugins from a marketplace on any surface you use, choose an install scope, and update or remove them later.",
+      "url": "https://code.claude.com/docs/en/plugins/install"
+    },
+    {
+      "name": "plugins/loading",
+      "title": "插件加载机制",
+      "group": "扩展与插件",
+      "description": "Trace where Claude Code loads each plugin from, which settings file decides whether it loads, and why an update changed nothing.",
+      "url": "https://code.claude.com/docs/en/plugins/loading"
+    },
+    {
+      "name": "plugins/manifest-reference",
+      "title": "插件清单参考",
+      "group": "扩展与插件",
+      "description": "Reference for plugin.json: fields with types and defaults, accepted path forms, and the userConfig and environment variable…",
+      "url": "https://code.claude.com/docs/en/plugins/manifest-reference"
+    },
+    {
+      "name": "plugins/marketplace-reference",
+      "title": "插件市场参考",
+      "group": "扩展与插件",
+      "description": "Reference for marketplace.json fields, plugin entries, and the plugin and marketplace source objects, with where each is valid.",
+      "url": "https://code.claude.com/docs/en/plugins/marketplace-reference"
+    },
+    {
+      "name": "plugins/measure",
+      "title": "插件成本与用量",
+      "group": "扩展与插件",
+      "description": "Measure a Claude Code plugin's token cost, find out whether people still use it, and pick the telemetry events for…",
+      "url": "https://code.claude.com/docs/en/plugins/measure"
+    },
+    {
+      "name": "plugins/mods/admin",
+      "title": "为组织管理 Mod",
+      "group": "扩展与插件",
+      "description": "Control Claude Code mods with managed settings: stop user-installed mods, allow only your own, review what a mod can do, and…",
+      "url": "https://code.claude.com/docs/en/plugins/mods/admin"
+    },
+    {
+      "name": "plugins/mods/api",
+      "title": "使用 Mod 接口",
+      "group": "扩展与插件",
+      "description": "Call the mods API from a Claude Code mod to add commands and tools, call a model, run work on a timer, message other sessions…",
+      "url": "https://code.claude.com/docs/en/plugins/mods/api"
+    },
+    {
+      "name": "plugins/mods/create",
+      "title": "创建 Mod",
+      "group": "扩展与插件",
+      "description": "Have Claude write a Claude Code mod from a description, or write one yourself that counts tool calls and adds a command",
+      "url": "https://code.claude.com/docs/en/plugins/mods/create"
+    },
+    {
+      "name": "plugins/mods/events",
+      "title": "通过 Mod 响应事件",
+      "group": "扩展与插件",
+      "description": "Handle Claude Code events from a mod: observe, rewrite, or answer tool calls, prompts, and turns, filter which events a hook…",
+      "url": "https://code.claude.com/docs/en/plugins/mods/events"
+    },
+    {
+      "name": "plugins/mods/gallery",
+      "title": "Mod 界面示例",
+      "group": "扩展与插件",
+      "description": "See the interface elements a Claude Code mod can draw, such as text, buttons, fields, Markdown, code, and diffs, with sample code…",
+      "url": "https://code.claude.com/docs/en/plugins/mods/gallery"
+    },
+    {
+      "name": "plugins/mods/interface",
+      "title": "用 Mod 定制界面",
+      "group": "扩展与插件",
+      "description": "Draw panes, a band above the prompt, buttons, and text fields from a Claude Code mod, handle presses and input, and keep state…",
+      "url": "https://code.claude.com/docs/en/plugins/mods/interface"
+    },
+    {
+      "name": "plugins/mods/overview",
+      "title": "Mod 概览",
+      "group": "扩展与插件",
+      "description": "Add panes, commands, and tool call rules to Claude Code with a mod",
+      "url": "https://code.claude.com/docs/en/plugins/mods/overview"
+    },
+    {
+      "name": "plugins/mods/reference",
+      "title": "Mod 开发参考",
+      "group": "扩展与插件",
+      "description": "Find the type declarations that list every mod event, method, and prop, and look up file layout, which app draws what, and limits.",
+      "url": "https://code.claude.com/docs/en/plugins/mods/reference"
+    },
+    {
+      "name": "plugins/mods/test",
+      "title": "测试 Mod",
+      "group": "扩展与插件",
+      "description": "Write automated tests for a Claude Code mod that fire events, stub Claude Code's answers, and press buttons, with no session…",
+      "url": "https://code.claude.com/docs/en/plugins/mods/test"
+    },
+    {
+      "name": "plugins/mods/troubleshoot",
+      "title": "Mod 排错",
+      "group": "扩展与插件",
+      "description": "Find out why a Claude Code mod does nothing: match the symptom or message to its cause, look up refusal messages, and read the…",
+      "url": "https://code.claude.com/docs/en/plugins/mods/troubleshoot"
+    },
+    {
+      "name": "plugins/org",
+      "title": "组织插件管理",
+      "group": "扩展与插件",
+      "description": "Control which plugins Claude Code installs and allows across your organization through managed settings.",
+      "url": "https://code.claude.com/docs/en/plugins/org"
+    },
+    {
+      "name": "plugins/publish",
+      "title": "发布和分发插件",
+      "group": "扩展与插件",
+      "description": "Publish a Claude Code plugin through your own marketplace or Anthropic's directory, with a pre-release checklist and how users…",
+      "url": "https://code.claude.com/docs/en/plugins/publish"
+    },
+    {
+      "name": "plugins/relevance",
+      "title": "面向组织推荐插件",
+      "group": "扩展与插件",
+      "description": "Add a relevance block to marketplace plugin entries so Claude Code suggests them when a user's work matches, and allowlist the…",
+      "url": "https://code.claude.com/docs/en/plugins/relevance"
+    },
+    {
+      "name": "plugins/security",
+      "title": "插件安全与信任",
+      "group": "扩展与插件",
+      "description": "Decide whether to trust a plugin before you install it, from what a plugin can do on your machine to how to review one and remove…",
+      "url": "https://code.claude.com/docs/en/plugins/security"
+    },
+    {
+      "name": "plugins/troubleshooting",
+      "title": "插件排错",
+      "group": "扩展与插件",
+      "description": "Fix plugin errors in Claude Code",
+      "url": "https://code.claude.com/docs/en/plugins/troubleshooting"
+    },
+    {
+      "name": "sandbox-admin-config",
+      "title": "为组织强制启用 Bash 沙箱",
+      "group": "安全与权限",
+      "description": "Require Bash sandboxing with managed settings, limit which settings developers can change, and test your policy.",
+      "url": "https://code.claude.com/docs/en/sandbox-admin-config"
+    },
+    {
+      "name": "sandbox-environments",
+      "title": "选择沙箱环境",
+      "group": "安全与权限",
+      "description": "Compare Claude Code sandbox options: the built-in sandboxed Bash tool, sandbox runtime, dev containers, Docker, and VMs",
+      "url": "https://code.claude.com/docs/en/sandbox-environments"
+    },
+    {
+      "name": "sandbox-reference",
+      "title": "Bash 沙箱配置参考",
+      "group": "安全与权限",
+      "description": "Reference for Bash sandboxing: default access, what runs outside the sandbox, new hosts by permission mode, and sandbox settings…",
+      "url": "https://code.claude.com/docs/en/sandbox-reference"
+    },
+    {
+      "name": "sandbox-setup",
+      "title": "设置 Bash 沙箱",
+      "group": "安全与权限",
+      "description": "Choose a sandbox mode, turn on Bash sandboxing, check that it works, and change which folders, hosts, and credentials sandboxed…",
+      "url": "https://code.claude.com/docs/en/sandbox-setup"
+    },
+    {
+      "name": "sandbox-troubleshooting",
+      "title": "Bash 沙箱排错",
+      "group": "安全与权限",
+      "description": "Fix sandboxed commands that fail in Claude Code, including blocked hosts, git errors, and Bash sandboxing startup errors.",
+      "url": "https://code.claude.com/docs/en/sandbox-troubleshooting"
+    },
+    {
+      "name": "sandboxing",
+      "title": "Bash 沙箱概览",
+      "group": "安全与权限",
+      "description": "Understand what Bash sandboxing is, which commands it limits, how it works with permissions, and whether it fits your work.",
+      "url": "https://code.claude.com/docs/en/sandboxing"
+    },
+    {
+      "name": "security",
+      "title": "安全性",
+      "group": "安全与权限",
+      "description": "Learn about Claude Code's security safeguards and best practices for safe usage.",
+      "url": "https://code.claude.com/docs/en/security"
+    },
+    {
+      "name": "self-hosted-environments",
+      "title": "自托管环境概览",
+      "group": "组织管理",
+      "description": "Run Claude Code cloud sessions on infrastructure you control: set up a self-hosted environment, deploy runners, and route…",
+      "url": "https://code.claude.com/docs/en/self-hosted-environments"
+    },
+    {
+      "name": "self-hosted-environments-configuration",
+      "title": "自托管会话配置",
+      "group": "组织管理",
+      "description": "Customize self-hosted environment sessions with wrapper scripts for per-session credentials, lifecycle hooks, and on-demand…",
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-configuration"
+    },
+    {
+      "name": "self-hosted-environments-deploy",
+      "title": "部署自托管环境",
+      "group": "组织管理",
+      "description": "Run self-hosted runners in production: security hardening, network egress control, git credentials, Kubernetes and Compose…",
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-deploy"
+    },
+    {
+      "name": "self-hosted-environments-identity",
+      "title": "验证自托管会话身份",
+      "group": "组织管理",
+      "description": "Verify the CLAUDE_CODE_SESSION_ACCESS_TOKEN JWT so services on your network can trust requests from sessions in your self-hosted…",
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-identity"
+    },
+    {
+      "name": "self-hosted-environments-quickstart",
+      "title": "自托管快速入门",
+      "group": "组织管理",
+      "description": "Set up your first self-hosted environment: install Claude Code, create the environment, start a runner, and route a session to it.",
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-quickstart"
+    },
+    {
+      "name": "self-hosted-environments-reference",
+      "title": "自托管环境参考",
+      "group": "组织管理",
+      "description": "Reference for the self-hosted runner and orchestrator: CLI flags, environment variables, and Prometheus metrics.",
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-reference"
+    },
+    {
+      "name": "self-hosted-environments-testing",
+      "title": "自托管环境端到端测试",
+      "group": "组织管理",
+      "description": "Verify a self-hosted runner image from CI: dispatch a session with the CLI, read Claude's replies through a Stop hook, and script…",
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-testing"
+    },
+    {
+      "name": "server-managed-settings",
+      "title": "配置服务端托管设置",
+      "group": "组织管理",
+      "description": "Centrally configure Claude Code for your organization through server-delivered settings, without requiring device management…",
+      "url": "https://code.claude.com/docs/en/server-managed-settings"
+    },
+    {
+      "name": "settings",
+      "title": "配置文件与优先级",
+      "group": "配置参考",
+      "description": "Change Claude Code settings, pick the scope a key belongs in, verify the change, and learn which value Claude Code uses when a…",
+      "url": "https://code.claude.com/docs/en/settings"
+    },
+    {
+      "name": "settings-example",
+      "title": "配置文件示例",
+      "group": "配置参考",
+      "description": "Realistic settings.json files for a developer, a team, and an organization: copy one, keep the keys you want, and change the…",
+      "url": "https://code.claude.com/docs/en/settings-example"
+    },
+    {
+      "name": "settings-reference",
+      "title": "全部设置项",
+      "group": "配置参考",
+      "description": "Reference for Claude Code settings.json keys: where each one goes, its type and default, and a paste-ready example, with an index…",
+      "url": "https://code.claude.com/docs/en/settings-reference"
+    },
+    {
+      "name": "setup",
+      "title": "安装和高级设置",
+      "group": "快速上手",
+      "description": "System requirements, platform-specific installation, version management, and uninstallation for Claude Code.",
+      "url": "https://code.claude.com/docs/en/setup"
+    },
+    {
+      "name": "third-party-integrations",
+      "title": "企业部署概览",
+      "group": "组织管理",
+      "description": "Learn how Claude Code can integrate with various third-party services and infrastructure to meet enterprise deployment…",
+      "url": "https://code.claude.com/docs/en/third-party-integrations"
+    },
+    {
+      "name": "zero-data-retention",
+      "title": "零数据保留",
+      "group": "安全与权限",
+      "description": "Learn about Zero Data Retention (ZDR) for Claude Code, available to qualified accounts on Claude for Enterprise, including scope…",
+      "url": "https://code.claude.com/docs/en/zero-data-retention"
+    },
+    {
+      "name": "accessibility",
+      "title": "屏幕阅读器与无障碍",
+      "group": "配置参考",
+      "description": "Set up Claude Code for screen readers such as VoiceOver and NVDA, plus settings for screen magnifiers, reduced motion, and…",
+      "url": "https://code.claude.com/docs/en/accessibility"
+    },
+    {
+      "name": "advisor",
+      "title": "使用顾问模型处理复杂问题",
+      "group": "模型与服务",
+      "description": "Pair your main model with a stronger advisor model that Claude consults at key moments during a task.",
+      "url": "https://code.claude.com/docs/en/advisor"
+    },
+    {
+      "name": "agent-sdk/agent-loop",
+      "title": "智能体循环的工作原理",
+      "group": "Agent SDK",
+      "description": "Understand the message lifecycle, tool execution, context window, and architecture that power your SDK agents.",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    },
+    {
+      "name": "agent-sdk/claude-code-features",
+      "title": "在 SDK 中使用 Claude Code 功能",
+      "group": "Agent SDK",
+      "description": "Load project instructions, skills, hooks, and other Claude Code features into your SDK agents.",
+      "url": "https://code.claude.com/docs/en/agent-sdk/claude-code-features"
+    },
+    {
+      "name": "agent-sdk/configuration",
+      "title": "配置智能体",
+      "group": "Agent SDK",
+      "description": "Configure Agent SDK sessions: compose the options object, set the model, environment, and limits, and find each feature option's…",
+      "url": "https://code.claude.com/docs/en/agent-sdk/configuration"
+    },
+    {
+      "name": "agent-sdk/cost-tracking",
+      "title": "跟踪成本与用量",
+      "group": "Agent SDK",
+      "description": "Learn how to track token usage, estimate costs, and configure prompt caching with the Claude Agent SDK.",
+      "url": "https://code.claude.com/docs/en/agent-sdk/cost-tracking"
+    },
+    {
+      "name": "agent-sdk/custom-tools",
+      "title": "自定义工具",
+      "group": "Agent SDK",
+      "description": "Define custom tools with the Claude Agent SDK's in-process MCP server so Claude can call your functions, hit your APIs, and…",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "name": "agent-sdk/examples",
+      "title": "SDK 示例",
+      "group": "Agent SDK",
+      "description": "Find a complete, runnable Agent SDK project or a guided recipe in the Claude Cookbook that matches what you want to build.",
+      "url": "https://code.claude.com/docs/en/agent-sdk/examples"
+    },
+    {
+      "name": "agent-sdk/file-checkpointing",
+      "title": "使用检查点回退文件",
+      "group": "Agent SDK",
+      "description": "Track file changes during agent sessions and restore files to any previous state",
+      "url": "https://code.claude.com/docs/en/agent-sdk/file-checkpointing"
+    },
+    {
+      "name": "agent-sdk/hooks",
+      "title": "使用钩子控制智能体行为",
+      "group": "Agent SDK",
+      "description": "Intercept and customize agent behavior at key execution points with hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "name": "agent-sdk/hosting",
+      "title": "托管 Agent SDK",
+      "group": "Agent SDK",
+      "description": "Deploy the Agent SDK in production: subprocess architecture, session persistence, scaling, observability, and multi-tenant…",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+    },
+    {
+      "name": "agent-sdk/mcp",
+      "title": "通过 MCP 连接外部工具",
+      "group": "Agent SDK",
+      "description": "Configure MCP servers to extend your agent with external tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/mcp"
+    },
+    {
+      "name": "agent-sdk/migration-guide",
+      "title": "迁移到 Claude Agent SDK",
+      "group": "Agent SDK",
+      "description": "Guide for migrating the Claude Code TypeScript and Python SDKs to the Claude Agent SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/migration-guide"
+    },
+    {
+      "name": "agent-sdk/modifying-system-prompts",
+      "title": "修改系统提示词",
+      "group": "Agent SDK",
+      "description": "Choose between the claude_code preset and a custom system prompt, and customize behavior with CLAUDE.md, output styles, append…",
+      "url": "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts"
+    },
+    {
+      "name": "agent-sdk/observability",
+      "title": "通过 OpenTelemetry 监控",
+      "group": "Agent SDK",
+      "description": "Export traces, metrics, and events from the Agent SDK to your observability backend using OpenTelemetry.",
+      "url": "https://code.claude.com/docs/en/agent-sdk/observability"
+    },
+    {
+      "name": "agent-sdk/overview",
+      "title": "Agent SDK 概览",
+      "group": "Agent SDK",
+      "description": "Build production AI agents with Claude Code as a library",
+      "url": "https://code.claude.com/docs/en/agent-sdk/overview"
+    },
+    {
+      "name": "agent-sdk/permissions",
+      "title": "设置智能体权限",
+      "group": "Agent SDK",
+      "description": "Control how your agent uses tools with permission modes, hooks, and declarative allow/deny rules.",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    },
+    {
+      "name": "agent-sdk/plugins",
+      "title": "在 SDK 中使用插件",
+      "group": "Agent SDK",
+      "description": "Load custom plugins to extend Claude Code with skills, agents, hooks, and MCP servers through the Agent SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/plugins"
+    },
+    {
+      "name": "agent-sdk/python",
+      "title": "Python SDK 参考",
+      "group": "Agent SDK",
+      "description": "Complete API reference for the Python Agent SDK, including all functions, types, and classes.",
+      "url": "https://code.claude.com/docs/en/agent-sdk/python"
+    },
+    {
+      "name": "agent-sdk/quickstart",
+      "title": "Agent SDK 快速入门",
+      "group": "Agent SDK",
+      "description": "Get started with the Python or TypeScript Agent SDK to build AI agents that work autonomously",
+      "url": "https://code.claude.com/docs/en/agent-sdk/quickstart"
+    },
+    {
+      "name": "agent-sdk/secure-deployment",
+      "title": "安全部署智能体",
+      "group": "Agent SDK",
+      "description": "A guide to securing Claude Code and Agent SDK deployments with isolation, credential management, and network controls",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    },
+    {
+      "name": "agent-sdk/session-storage",
+      "title": "使用外部存储保存会话",
+      "group": "Agent SDK",
+      "description": "Mirror Agent SDK session transcripts to your own object store, key-value store, or database so other hosts can resume your…",
+      "url": "https://code.claude.com/docs/en/agent-sdk/session-storage"
+    },
+    {
+      "name": "agent-sdk/sessions",
+      "title": "管理 SDK 会话",
+      "group": "Agent SDK",
+      "description": "How sessions persist agent conversation history, and when to use continue, resume, and fork to return to a prior run.",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "name": "agent-sdk/skills",
+      "title": "使用技能扩展智能体",
+      "group": "Agent SDK",
+      "description": "Control which skills Claude can invoke in Claude Agent SDK sessions, dispatch commands by name, and author skills your sessions…",
+      "url": "https://code.claude.com/docs/en/agent-sdk/skills"
+    },
+    {
+      "name": "agent-sdk/streaming-output",
+      "title": "流式输出回复",
+      "group": "Agent SDK",
+      "description": "Get real-time responses from the Agent SDK as text and tool calls stream in",
+      "url": "https://code.claude.com/docs/en/agent-sdk/streaming-output"
+    },
+    {
+      "name": "agent-sdk/streaming-vs-single-mode",
+      "title": "向运行中的智能体发送消息",
+      "group": "Agent SDK",
+      "description": "Send follow-up messages and images to one Agent SDK session with streaming input, read each response, and interrupt a response to…",
+      "url": "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode"
+    },
+    {
+      "name": "agent-sdk/structured-outputs",
+      "title": "获取结构化输出",
+      "group": "Agent SDK",
+      "description": "Return validated JSON from agent workflows using JSON Schema, Zod, or Pydantic",
+      "url": "https://code.claude.com/docs/en/agent-sdk/structured-outputs"
+    },
+    {
+      "name": "agent-sdk/subagents",
+      "title": "在 SDK 中使用子智能体",
+      "group": "Agent SDK",
+      "description": "Define and invoke subagents to isolate context, run tasks in parallel, and apply specialized instructions in your Claude Agent…",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "name": "agent-sdk/todo-tracking",
+      "title": "跟踪待办事项",
+      "group": "Agent SDK",
+      "description": "Track todos in Agent SDK sessions and render Claude's progress in your application from structured tool calls",
+      "url": "https://code.claude.com/docs/en/agent-sdk/todo-tracking"
+    },
+    {
+      "name": "agent-sdk/tool-search",
+      "title": "使用工具搜索",
+      "group": "Agent SDK",
+      "description": "Scale your agent to thousands of tools by discovering and loading only what's needed, on demand.",
+      "url": "https://code.claude.com/docs/en/agent-sdk/tool-search"
+    },
+    {
+      "name": "agent-sdk/troubleshooting",
+      "title": "Agent SDK 排错",
+      "group": "Agent SDK",
+      "description": "Fix Agent SDK errors: the Claude Code CLI fails to start or exits, your prompt generator throws, a tool message is too large, or…",
+      "url": "https://code.claude.com/docs/en/agent-sdk/troubleshooting"
+    },
+    {
+      "name": "agent-sdk/typescript",
+      "title": "TypeScript SDK 参考",
+      "group": "Agent SDK",
+      "description": "Complete API reference for the TypeScript Agent SDK, including all functions, types, and interfaces.",
+      "url": "https://code.claude.com/docs/en/agent-sdk/typescript"
+    },
+    {
+      "name": "agent-sdk/typescript-v2-preview",
+      "title": "TypeScript SDK V2 会话接口（已移除）",
+      "group": "Agent SDK",
+      "description": "Reference for the removed V2 TypeScript Agent SDK session API, with session-based send/stream patterns for multi-turn…",
+      "url": "https://code.claude.com/docs/en/agent-sdk/typescript-v2-preview"
+    },
+    {
+      "name": "agent-sdk/user-input",
+      "title": "处理审批和用户输入",
+      "group": "Agent SDK",
+      "description": "Surface Claude's approval requests and clarifying questions to users, then return their decisions to the SDK.",
+      "url": "https://code.claude.com/docs/en/agent-sdk/user-input"
+    },
+    {
+      "name": "channels-reference",
+      "title": "消息渠道参考",
+      "group": "自动化",
+      "description": "Build an MCP server that pushes webhooks, alerts, and chat messages into a Claude Code session",
+      "url": "https://code.claude.com/docs/en/channels-reference"
+    },
+    {
+      "name": "checkpointing",
+      "title": "检查点与回退",
+      "group": "基础功能",
+      "description": "Track, rewind, and summarize Claude's edits and conversation to manage session state.",
+      "url": "https://code.claude.com/docs/en/checkpointing"
+    },
+    {
+      "name": "cli-reference",
+      "title": "命令行参考",
+      "group": "配置参考",
+      "description": "Reference for the Claude Code command-line interface, including commands and flags.",
+      "url": "https://code.claude.com/docs/en/cli-reference"
+    },
+    {
+      "name": "code-mode",
+      "title": "通过代码编排工具调用",
+      "group": "自动化",
+      "description": "Try Code Mode, an experimental feature in which Claude writes JavaScript that makes several tool calls in one step.",
+      "url": "https://code.claude.com/docs/en/code-mode"
+    },
+    {
+      "name": "commands",
+      "title": "会话斜杠命令",
+      "group": "配置参考",
+      "description": "Reference for commands available in Claude Code, including built-in commands and bundled skills.",
+      "url": "https://code.claude.com/docs/en/commands"
+    },
+    {
+      "name": "env-vars",
+      "title": "环境变量",
+      "group": "配置参考",
+      "description": "Reference for environment variables that control Claude Code behavior.",
+      "url": "https://code.claude.com/docs/en/env-vars"
+    },
+    {
+      "name": "fullscreen",
+      "title": "全屏渲染",
+      "group": "配置参考",
+      "description": "Enable a smoother, flicker-free rendering mode with mouse support and stable memory usage in long conversations.",
+      "url": "https://code.claude.com/docs/en/fullscreen"
+    },
+    {
+      "name": "glossary",
+      "title": "术语表",
+      "group": "快速上手",
+      "description": "Definitions for Claude Code terminology",
+      "url": "https://code.claude.com/docs/en/glossary"
+    },
+    {
+      "name": "hooks",
+      "title": "钩子事件与配置参考",
+      "group": "自动化",
+      "description": "Reference for Claude Code hook events, configuration schema, JSON input/output formats, exit codes, async hooks, HTTP hooks…",
+      "url": "https://code.claude.com/docs/en/hooks"
+    },
+    {
+      "name": "interactive-mode",
+      "title": "交互模式",
+      "group": "基础功能",
+      "description": "Reference for keyboard shortcuts, input modes, and interactive features in Claude Code sessions.",
+      "url": "https://code.claude.com/docs/en/interactive-mode"
+    },
+    {
+      "name": "keybindings",
+      "title": "自定义键盘快捷键",
+      "group": "配置参考",
+      "description": "Customize keyboard shortcuts in Claude Code with a keybindings configuration file.",
+      "url": "https://code.claude.com/docs/en/keybindings"
+    },
+    {
+      "name": "legal-and-compliance",
+      "title": "法律与合规",
+      "group": "安全与权限",
+      "description": "Legal agreements, compliance certifications, and security information for Claude Code.",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance"
+    },
+    {
+      "name": "output-styles",
+      "title": "输出风格",
+      "group": "配置参考",
+      "description": "Change Claude Code's role, tone, and response format with a built-in output style such as Concise or Explanatory, or write a…",
+      "url": "https://code.claude.com/docs/en/output-styles"
+    },
+    {
+      "name": "statusline",
+      "title": "自定义状态栏",
+      "group": "配置参考",
+      "description": "Configure a custom status bar to monitor context window usage, costs, and git status in Claude Code",
+      "url": "https://code.claude.com/docs/en/statusline"
+    },
+    {
+      "name": "terminal-config",
+      "title": "终端配置",
+      "group": "配置参考",
+      "description": "Fix Shift+Enter for newlines, get a terminal bell when Claude finishes, configure tmux, match the color theme, and enable Vim…",
+      "url": "https://code.claude.com/docs/en/terminal-config"
+    },
+    {
+      "name": "tools-reference",
+      "title": "内置工具参考",
+      "group": "工具与集成",
+      "description": "Reference for the tools Claude Code can use, including permission requirements and per-tool behavior.",
+      "url": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "name": "voice-dictation",
+      "title": "语音听写",
+      "group": "配置参考",
+      "description": "Speak your prompts in the Claude Code CLI with hold-to-record or tap-to-record voice dictation.",
+      "url": "https://code.claude.com/docs/en/voice-dictation"
+    }
+  ],
+  "commands": [
+    {
+      "name": "/access",
+      "title": "查看账户验证计划",
+      "description": "Open a read-only list of the verification programs your account is in, such as the Cyber Verification Program",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/add-dir",
+      "title": "添加工作目录",
+      "description": "Add a working directory for file access",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/add-dir <path>"
+    },
+    {
+      "name": "/advisor",
+      "title": "配置顾问模型",
+      "description": "Enable or disable the advisor tool, which consults a second model for guidance at key moments during a task",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/advisor [model|off]"
+    },
+    {
+      "name": "/agents",
+      "title": "管理子智能体",
+      "description": "Print a reminder to ask Claude to create or manage subagents, or to edit .claude/agents/ or ~/.claude/agents/ directly",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/artifact-capabilities",
+      "title": "查看 Artifact 运行能力",
+      "description": "Load the reference for the runtime capabilities a published artifact can use, such as calling your connectors or offering a file…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/artifact-diagramming",
+      "title": "加载 Artifact 绘图指南",
+      "description": "Load diagramming guidance for Claude to follow in artifacts: when a diagram helps, what to draw, and how to write inline SVG that…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/artifacts",
+      "title": "打开或分享 Artifact",
+      "description": "List the artifacts you own or that are shared with you, then attach one to the session, open it in your browser, or copy its link",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/auto-mode-setup",
+      "title": "设置自动模式",
+      "description": "Draft autoMode.environment entries from your project and recent sessions, then review the draft and save it to your user settings",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/autocompact",
+      "title": "设置自动压缩窗口",
+      "description": "Set the auto-compact window: how full the context window gets before Claude Code compacts automatically",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/autocompact [auto|<tokens>]"
+    },
+    {
+      "name": "/autofix-pr",
+      "title": "在云端跟进并修复拉取请求",
+      "description": "Spawn a cloud session that watches the current branch's PR and pushes fixes when CI fails or reviewers leave comments",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/autofix-pr [prompt]"
+    },
+    {
+      "name": "/background",
+      "title": "将会话转到后台",
+      "description": "Detach the current session to run as a background agent and free this terminal",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/background [prompt]"
+    },
+    {
+      "name": "/batch",
+      "title": "并行执行批量变更",
+      "description": "Orchestrate large-scale changes across a codebase in parallel",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/batch <instruction>"
+    },
+    {
+      "name": "/branch",
+      "title": "创建会话分支",
+      "description": "Create a branch of the current conversation at this point, so you can try a different direction without losing the conversation…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/branch [name]"
+    },
+    {
+      "name": "/btw",
+      "title": "在旁支临时提问",
+      "description": "Ask a side question about the current session without adding to the conversation",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/btw [question]"
+    },
+    {
+      "name": "/bug",
+      "title": "报告问题",
+      "description": "Report a bug or share your conversation",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/bug [report]"
+    },
+    {
+      "name": "/cd",
+      "title": "切换工作目录",
+      "description": "Move this session to a new working directory, keeping the conversation",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/cd <path>"
+    },
+    {
+      "name": "/changelog",
+      "title": "查看更新日志",
+      "description": "Browse and search the release notes for each version",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/chrome",
+      "title": "管理 Chrome 集成",
+      "description": "Configure Claude in Chrome settings",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/claude-api",
+      "title": "使用或迁移 Claude API",
+      "description": "Load Claude API and Managed Agents reference material for your project's language",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/claude-api [migrate|upgrade|api-version|managed-agents-onboard|managed-agents-secure|prompt-audit|harness-audit|cost-optimize|latency-optimize|build-eval|hillclimb|preserved-thinking-migration]"
+    },
+    {
+      "name": "/claude-approvals",
+      "title": "编辑或解释审批策略",
+      "description": "Edit, explain, or tune a Claude Approvals policy file or classifier",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/claude-approvals [what to change or explain]"
+    },
+    {
+      "name": "/claude-in-chrome",
+      "title": "在 Chrome 中执行任务",
+      "description": "Have Claude carry out a task in your browser, such as testing a page, filling a form, or reading console logs, through Claude in…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/claude-in-chrome [task]"
+    },
+    {
+      "name": "/clear",
+      "title": "开始空白会话",
+      "description": "Start a new conversation with empty context",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/clear [name]"
+    },
+    {
+      "name": "/code-review",
+      "title": "审查代码变更",
+      "description": "Review the current diff, or a PR number, branch, or path you pass, for correctness bugs",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]"
+    },
+    {
+      "name": "/color",
+      "title": "设置会话提示栏颜色",
+      "description": "Set the prompt bar color for the current session",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/color [color|default]"
+    },
+    {
+      "name": "/compact",
+      "title": "压缩当前上下文",
+      "description": "Free up context by summarizing the conversation so far",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/compact [instructions]"
+    },
+    {
+      "name": "/config",
+      "title": "打开或修改配置",
+      "description": "Open the Settings interface to adjust preferences",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/config [key=value ...]"
+    },
+    {
+      "name": "/context",
+      "title": "查看上下文占用",
+      "description": "Visualize current context usage as a colored grid",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/context [all]"
+    },
+    {
+      "name": "/copy",
+      "title": "复制助手回复",
+      "description": "Copy the last assistant response to clipboard",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/copy [N]"
+    },
+    {
+      "name": "/cost",
+      "title": "查看成本与用量",
+      "description": "Alias for /usage",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/dataviz",
+      "title": "制作数据可视化",
+      "description": "Design guidance for charts, graphs, and dashboards",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/dataviz [request]"
+    },
+    {
+      "name": "/debug",
+      "title": "排查会话问题",
+      "description": "Enable debug logging for the current session and troubleshoot issues by reading the session debug log",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/debug [description]"
+    },
+    {
+      "name": "/deep-research",
+      "title": "深入研究问题",
+      "description": "Fan out web searches on a question, fetch and cross-check sources, and synthesize a cited report",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/deep-research <question>"
+    },
+    {
+      "name": "/design",
+      "title": "创建设计",
+      "description": "Draft UI mockups, screen flows, landing pages, or posters as artboards on one canvas, published as a Claude Design artifact, for…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/design [brief]"
+    },
+    {
+      "name": "/design consent",
+      "title": "授予或撤销设计授权",
+      "description": "Manage your consent for Claude to access standalone Claude Design at claude.ai/design, which has closed",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/design consent, /design revoke"
+    },
+    {
+      "name": "/design-login",
+      "title": "登录设计服务",
+      "description": "Authorize design-system access for /design-sync with your claude.ai account",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/design-sync",
+      "title": "同步设计",
+      "description": "Publish your repo's React design system to claude.ai as a Design System artifact",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/design-sync [hint]"
+    },
+    {
+      "name": "/desktop",
+      "title": "转到桌面应用",
+      "description": "Continue the current session in the Claude Code Desktop app",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/diff",
+      "title": "查看代码差异",
+      "description": "Review the changes in your working tree, including the edits Claude has made so far",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/doctor",
+      "title": "诊断安装与配置",
+      "description": "Run a setup checkup that diagnoses installation, settings, extension, and CLAUDE.md problems and proposes fixes that Claude…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/doctor [prompt-audit [path]]"
+    },
+    {
+      "name": "/effort",
+      "title": "调整推理强度",
+      "description": "Set the effort level: low to xhigh, max, or auto; status prints it. ultracode or ultracode on turns ultracode on for the session…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/effort [level|auto|status|ultracode [on|off]]"
+    },
+    {
+      "name": "/eval-builder",
+      "title": "构建评估",
+      "description": "Test /code-review on your repository's past bugs and tune REVIEW.md from the results, or test a Claude Approvals custom classifier",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/eval-builder [question]"
+    },
+    {
+      "name": "/exit",
+      "title": "退出会话",
+      "description": "Exit the CLI. In an attached background session, this detaches and the session keeps running",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/export",
+      "title": "导出会话",
+      "description": "Export the current conversation as plain text",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/export [filename]"
+    },
+    {
+      "name": "/fast",
+      "title": "切换快速模式",
+      "description": "Toggle fast mode on or off",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/fast [on|off]"
+    },
+    {
+      "name": "/feedback",
+      "title": "发送反馈",
+      "description": "Send product feedback about Claude Code",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/feedback [report]"
+    },
+    {
+      "name": "/fewer-permission-prompts",
+      "title": "优化权限询问规则",
+      "description": "Scan your transcripts for common read-only Bash and MCP tool calls, then add a prioritized allowlist to project…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/focus",
+      "title": "切换专注视图",
+      "description": "Toggle the focus view, which shows only your last prompt, a one-line tool-call summary with edit diffstats, and the final response",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/fork",
+      "title": "将对话复制到后台会话",
+      "description": "Copy the current conversation into a new background session and keep working here",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/fork [prompt]"
+    },
+    {
+      "name": "/goal",
+      "title": "设置持续工作目标",
+      "description": "Set a goal: Claude keeps working across turns until the condition is met or the goal clears for another reason",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/goal [condition|clear]"
+    },
+    {
+      "name": "/heapdump",
+      "title": "导出内存快照",
+      "description": "Write a JavaScript heap snapshot and a memory breakdown to ~/Desktop, or your home directory on Linux without a Desktop folder…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/help",
+      "title": "查看帮助",
+      "description": "Show help and available commands",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/hooks",
+      "title": "管理事件钩子",
+      "description": "View hook configurations",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/ide",
+      "title": "连接开发环境",
+      "description": "Manage IDE integrations and show status",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/import",
+      "title": "导入其他编程助手的配置",
+      "description": "Bring configuration from OpenAI Codex, Google Gemini CLI, or Cursor on your machine into Claude Code, including instruction…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/import [codex|gemini|cursor] [--dry-run] [--yes]"
+    },
+    {
+      "name": "/init",
+      "title": "初始化项目指令",
+      "description": "Initialize project with a CLAUDE.md guide",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/insights",
+      "title": "分析使用习惯",
+      "description": "Generate an HTML report analyzing your recent sessions on this machine: which projects you work in, how you use Claude Code…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/install-github-app",
+      "title": "安装 GitHub 应用",
+      "description": "Install the Claude GitHub App for a repository, with an optional step to set up GitHub Actions workflows and secrets",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/install-slack-app",
+      "title": "安装 Slack 应用",
+      "description": "Install the Claude Slack app",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/keybindings",
+      "title": "编辑快捷键",
+      "description": "Open your keyboard shortcuts file",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/list-agents",
+      "title": "列出可通信的智能体",
+      "description": "List the subagents, agent team teammates, and other Claude Code sessions Claude can message, with the name to use for each",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/login",
+      "title": "登录账户",
+      "description": "Sign in to your Anthropic account",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/logout",
+      "title": "退出登录",
+      "description": "Sign out from your Anthropic account",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/loop",
+      "title": "在当前会话循环执行任务",
+      "description": "Run a prompt repeatedly while the session stays open",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/loop [interval] [prompt]"
+    },
+    {
+      "name": "/mcp",
+      "title": "管理 MCP 服务器",
+      "description": "Manage MCP server connections and OAuth authentication",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/mcp [(reconnect|enable|disable) (<server>|all)]"
+    },
+    {
+      "name": "/memory",
+      "title": "管理记忆和指令",
+      "description": "Edit CLAUDE.md files, enable or disable auto memory, and view auto memory entries",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/mobile",
+      "title": "获取移动端下载二维码",
+      "description": "Show QR code to download the Claude mobile app",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/model",
+      "title": "切换模型",
+      "description": "Switch the AI model and save it as your default for new sessions",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/model [model]"
+    },
+    {
+      "name": "/motion",
+      "title": "制作动画",
+      "description": "Make a new animation from your brief as a Claude Motion artifact, for example /motion an explainer of how our deploy pipeline…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/motion [brief]"
+    },
+    {
+      "name": "/output-style",
+      "title": "切换输出风格",
+      "description": "List output styles or switch to one, for example /output-style concise",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/output-style [style]"
+    },
+    {
+      "name": "/passes",
+      "title": "分享体验资格",
+      "description": "Share a free week of Claude Code with friends",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/permissions",
+      "title": "查看和编辑权限",
+      "description": "Manage allow, ask, and deny rules for tool permissions",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/plan",
+      "title": "进入计划模式",
+      "description": "Enter plan mode directly from the prompt",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/plan [description]"
+    },
+    {
+      "name": "/plugin",
+      "title": "管理插件",
+      "description": "Manage Claude Code plugins",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/plugin [subcommand]"
+    },
+    {
+      "name": "/plugin-authoring",
+      "title": "创建插件",
+      "description": "Load the reference Claude works from to write a mod",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/powerup",
+      "title": "浏览互动教程",
+      "description": "Discover Claude Code features through quick interactive lessons with animated demos",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/pr-comments",
+      "title": "查看拉取请求评论（已移除）",
+      "description": "Removed in v2.1.91",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "readOnly": true,
+      "syntax": "/pr-comments [PR]"
+    },
+    {
+      "name": "/privacy-settings",
+      "title": "管理隐私设置",
+      "description": "View and update your privacy settings or get a link to them on claude.ai",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/radio",
+      "title": "收听 Claude FM",
+      "description": "Open Claude FM lo-fi radio in your browser",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/rate-limit-options",
+      "title": "查看用量限制选项",
+      "description": "Show ways to keep working when a claude.ai usage limit blocks a request: wait and continue automatically when the limit resets…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/recap",
+      "title": "回顾会话进展",
+      "description": "Generate a one-line summary of the current session on demand",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/reload-plugins",
+      "title": "重新加载插件",
+      "description": "Reload all active plugins to apply pending changes without restarting",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/reload-plugins [--force]"
+    },
+    {
+      "name": "/reload-skills",
+      "title": "重新扫描技能和命令",
+      "description": "Re-scan skill and command directories so skills added or changed on disk during the session become available without restarting",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/remote-control",
+      "title": "开启远程控制",
+      "description": "Make this session available for Remote Control from claude.ai",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/remote-env",
+      "title": "选择云环境",
+      "description": "Choose the default cloud environment for cloud sessions you start from the CLI",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/rename",
+      "title": "重命名会话",
+      "description": "Rename the current session and show the name on the prompt bar",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/rename [name]"
+    },
+    {
+      "name": "/restart",
+      "title": "重启 Claude Code",
+      "description": "Restart Claude Code and resume this session, which applies an installed update",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/resume",
+      "title": "恢复历史会话",
+      "description": "Resume a conversation by ID or name, or open the session picker",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/resume [session]"
+    },
+    {
+      "name": "/review",
+      "title": "代码审查别名",
+      "description": "Alias of /code-review: reviews the current diff, or a PR number, branch, or path you pass, such as /review 1234, and takes the…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]"
+    },
+    {
+      "name": "/rewind",
+      "title": "回退对话或文件改动",
+      "description": "Rewind the conversation and/or code to a previous point, or summarize from a selected message",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/run",
+      "title": "运行项目并操作应用",
+      "description": "Launch and drive your project's app to see a change working, not only passing tests",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/run-skill-generator",
+      "title": "生成项目运行技能",
+      "description": "Teach /run and /verify how to build, launch, and drive your project's app from a clean environment by writing a per-project skill",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/sandbox",
+      "title": "配置沙箱",
+      "description": "Toggle sandbox mode",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/schedule",
+      "title": "管理云端定时任务",
+      "description": "Create, update, list, or run cloud scheduled tasks, formerly routines",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/schedule [description]"
+    },
+    {
+      "name": "/scroll-speed",
+      "title": "调整滚动速度",
+      "description": "Adjust mouse wheel scroll speed interactively",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/security-review",
+      "title": "审查代码安全性",
+      "description": "Analyze the changes on your current branch for security vulnerabilities",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/setup-bedrock",
+      "title": "设置 Amazon Bedrock",
+      "description": "Configure Amazon Bedrock authentication, region, and model pins through an interactive wizard",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/setup-vertex",
+      "title": "设置 Google Cloud",
+      "description": "Configure Google Cloud's Agent Platform authentication, project, region, and model pins through an interactive wizard",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/ship",
+      "title": "提交改动并跟进拉取请求",
+      "description": "Commit and push your work where /ship can, open a GitHub pull request for your branch if it has none, then review the change",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/ship [level] [pr] [+bot]"
+    },
+    {
+      "name": "/ship:review",
+      "title": "审查待发布代码",
+      "description": "Alias for /code-review",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/simplify",
+      "title": "优化最近修改的代码",
+      "description": "Review the changed code for cleanup opportunities and apply the fixes",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/simplify [target]"
+    },
+    {
+      "name": "/skill-doctor",
+      "title": "分析技能成本和使用频率",
+      "description": "Show what each of your skills costs in context and how often it gets used, so you can find skills to turn off",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/skills",
+      "title": "查看可用技能",
+      "description": "List available skills",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/slides",
+      "title": "制作演示文稿",
+      "description": "Make a new presentation as a Claude Slides artifact filled from your brief, for example /slides a quarterly review of the…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/slides [brief]"
+    },
+    {
+      "name": "/stats",
+      "title": "查看使用统计",
+      "description": "Alias for /usage",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/status",
+      "title": "查看系统状态",
+      "description": "Open the Settings interface on the Status tab, showing version, model, account, and connectivity",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/statusline",
+      "title": "自定义状态栏",
+      "description": "Configure Claude Code's status line",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/steward",
+      "title": "跟进拉取请求的反馈和检查",
+      "description": "Watch your open GitHub pull request in this session and push fixes for review feedback and failing checks, without the review…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/steward [pr] [+bot]"
+    },
+    {
+      "name": "/stickers",
+      "title": "查询贴纸供应",
+      "description": "Check Claude Code sticker availability",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/stop",
+      "title": "停止后台会话",
+      "description": "Stop the background session you're attached to, or the one you send it to as a peek reply; the transcript and any worktree are…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/subtask",
+      "title": "将子任务交给后台智能体",
+      "description": "Spawn a forked subagent: a background subagent that inherits the full conversation and works on the task while you keep working",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/subtask <task>"
+    },
+    {
+      "name": "/tags",
+      "title": "设置会话用量标签",
+      "description": "In some Enterprise organizations, choose up to five of your admin's tags for this session's usage",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/tags [tag=value ...|clear]"
+    },
+    {
+      "name": "/tasks",
+      "title": "查看后台任务",
+      "description": "View and manage background work in the current session, including subagents that have finished",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/team-onboarding",
+      "title": "引导团队上手",
+      "description": "Generate a team onboarding guide from your Claude Code usage history",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/teleport",
+      "title": "将云会话带回终端",
+      "description": "Pull a cloud session into this terminal",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/terminal-setup",
+      "title": "设置终端快捷键",
+      "description": "Install a Shift+Enter keybinding for newlines in VS Code, Cursor, Devin Desktop, Alacritty, or Zed",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/theme",
+      "title": "切换主题",
+      "description": "Change the color theme",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/tui",
+      "title": "切换终端渲染模式",
+      "description": "Set the terminal UI renderer and relaunch into it. fullscreen enables the flicker-free alt-screen renderer. default, or classic…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/tui [classic|fullscreen]"
+    },
+    {
+      "name": "/ultraplan",
+      "title": "在云端规划任务（已移除）",
+      "description": "Removed",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "readOnly": true,
+      "syntax": "/ultraplan <prompt>"
+    },
+    {
+      "name": "/ultrareview",
+      "title": "发起深度代码审查",
+      "description": "Run a deep, multi-agent code review in a cloud sandbox with ultrareview",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/ultrareview [PR or branch]"
+    },
+    {
+      "name": "/update-config",
+      "title": "修改配置文件",
+      "description": "Describe a settings change, such as allowing a command, setting an environment variable, or adding a hook, and Claude edits the…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/update-config [request]"
+    },
+    {
+      "name": "/upgrade",
+      "title": "升级订阅方案",
+      "description": "Open the upgrade page in your browser to switch to a higher plan tier",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/usage",
+      "title": "查看用量和额度",
+      "description": "Show session cost, plan usage limits, and activity stats",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/usage-credits",
+      "title": "管理额外用量额度",
+      "description": "Configure usage credits, or request them from your admin, when you hit a limit",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/verify",
+      "title": "运行应用验证代码变更",
+      "description": "Confirm a code change does what it should by building your project's app, running it, and observing the result, rather than…",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/vim",
+      "title": "切换 Vim 编辑模式（已移除）",
+      "description": "Removed in v2.1.92",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "readOnly": true
+    },
+    {
+      "name": "/voice",
+      "title": "设置语音输入",
+      "description": "Toggle voice dictation, or enable it in a specific mode",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/voice [hold|tap|off]"
+    },
+    {
+      "name": "/web-setup",
+      "title": "为云端会话连接 GitHub",
+      "description": "Connect your GitHub account for cloud sessions using your local gh CLI credentials",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/whiteboard",
+      "title": "制作白板",
+      "description": "Make a new whiteboard from your brief as a Claude Whiteboards artifact, for example /whiteboard a service map of the checkout flow",
+      "url": "https://code.claude.com/docs/en/commands#all-commands",
+      "syntax": "/whiteboard [brief]"
+    },
+    {
+      "name": "/workflow-authoring",
+      "title": "创建工作流",
+      "description": "Load the reference for writing dynamic workflow scripts: the script API, resume behavior, quality patterns, and worked examples",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    },
+    {
+      "name": "/workflows",
+      "title": "查看和管理工作流",
+      "description": "Open the workflow progress view to watch, pause, resume, or save running and completed workflows",
+      "url": "https://code.claude.com/docs/en/commands#all-commands"
+    }
+  ],
+  "cli": [
+    {
+      "name": "claude",
+      "title": "开始交互式会话",
+      "description": "Start interactive session",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude"
+    },
+    {
+      "name": "claude \"query\"",
+      "title": "使用提示词开启会话",
+      "description": "Start interactive session with initial prompt",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude \"explain this project\""
+    },
+    {
+      "name": "claude -p \"query\"",
+      "title": "输出回复后退出",
+      "description": "Query via SDK, then exit",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude -p \"explain this function\""
+    },
+    {
+      "name": "cat file | claude -p \"query\"",
+      "title": "处理管道输入",
+      "description": "Process piped content",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "cat logs.txt | claude -p \"explain\""
+    },
+    {
+      "name": "claude -c",
+      "title": "继续最近的会话",
+      "description": "Continue most recent conversation in current directory",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude -c"
+    },
+    {
+      "name": "claude -c -p \"query\"",
+      "title": "非交互式继续会话",
+      "description": "Continue via SDK",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude -c -p \"Check for type errors\""
+    },
+    {
+      "name": "claude -r \"<session>\" \"query\"",
+      "title": "恢复指定会话并提问",
+      "description": "Resume session by ID or name",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude -r \"auth-refactor\" \"Finish this PR\""
+    },
+    {
+      "name": "claude update",
+      "title": "更新到最新版本",
+      "description": "Update to latest version",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude update"
+    },
+    {
+      "name": "claude gateway",
+      "title": "启动自托管网关",
+      "description": "Start the self-hosted Claude apps gateway server, for administrators deploying SSO and policy in front of Claude Code on Amazon…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude gateway --config gateway.yaml"
+    },
+    {
+      "name": "claude install [version]",
+      "title": "安装指定版本",
+      "description": "Install or reinstall the native binary",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude install stable"
+    },
+    {
+      "name": "claude auth login",
+      "title": "登录账户",
+      "description": "Sign in to your Anthropic account",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude auth login --console"
+    },
+    {
+      "name": "claude auth logout",
+      "title": "退出登录",
+      "description": "Log out from your Anthropic account",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude auth logout"
+    },
+    {
+      "name": "claude auth status",
+      "title": "查看认证状态",
+      "description": "Show authentication status as JSON. Use --text for human-readable output",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude auth status"
+    },
+    {
+      "name": "claude agents",
+      "title": "管理后台会话",
+      "description": "Open agent view to monitor and dispatch parallel background sessions",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude agents --json"
+    },
+    {
+      "name": "claude attach <id|name>",
+      "title": "连接后台会话",
+      "description": "Attach to a background session in this terminal",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude attach 7c5dcf5d"
+    },
+    {
+      "name": "claude auto-mode defaults",
+      "title": "查看默认自动模式规则",
+      "description": "Print the auto mode classifier rules built into Claude Code as JSON. Use claude auto-mode config to see those rules with your…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude auto-mode defaults --label 'Git Destructive'"
+    },
+    {
+      "name": "claude auto-mode reset",
+      "title": "重置自动模式设置",
+      "description": "Restore the default auto mode configuration by removing the autoMode section from your user settings file",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude auto-mode reset --yes"
+    },
+    {
+      "name": "claude daemon logs",
+      "title": "跟踪后台服务日志",
+      "description": "Follow the background-session supervisor's log file, ~/.claude/daemon.log, printing new lines as they arrive until you press…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude daemon logs"
+    },
+    {
+      "name": "claude daemon run",
+      "title": "前台运行后台服务",
+      "description": "Run the background-session supervisor in the foreground of this terminal, printing its log",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude daemon run"
+    },
+    {
+      "name": "claude daemon status",
+      "title": "查看后台服务状态",
+      "description": "Print the background-session supervisor's state, version, socket directory, and worker count for diagnostics",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude daemon status"
+    },
+    {
+      "name": "claude daemon stop --any",
+      "title": "停止后台服务",
+      "description": "Stop the background-session supervisor and the sessions it hosts",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude daemon stop --any --keep-workers"
+    },
+    {
+      "name": "claude doctor",
+      "title": "诊断安装与设置",
+      "description": "Print read-only installation and settings diagnostics from the terminal without starting a session, including install health…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude doctor"
+    },
+    {
+      "name": "claude import [source]",
+      "title": "导入其他工具的配置",
+      "description": "Start an interactive session that runs /import to bring configuration from other coding agents into Claude Code",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude import codex --dry-run"
+    },
+    {
+      "name": "claude logs <id|name>",
+      "title": "查看指定会话的日志",
+      "description": "Print recent output from a background session",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude logs 7c5dcf5d"
+    },
+    {
+      "name": "claude mcp",
+      "title": "管理 MCP 服务器",
+      "description": "Configure Model Context Protocol (MCP) servers",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands"
+    },
+    {
+      "name": "claude mcp add --web <name> <url>",
+      "title": "添加云端 MCP 连接器",
+      "description": "Add a remote MCP server to your claude.ai account as a connector",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude mcp add --web notion https://mcp.notion.com/mcp"
+    },
+    {
+      "name": "claude mcp login <name>",
+      "title": "登录 MCP 服务",
+      "description": "Run a configured MCP server's OAuth flow without opening the interactive /mcp panel",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude mcp login sentry"
+    },
+    {
+      "name": "claude mcp logout <name>",
+      "title": "清除 MCP 登录凭证",
+      "description": "Clear stored OAuth credentials for an MCP server",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude mcp logout sentry"
+    },
+    {
+      "name": "claude plugin",
+      "title": "管理插件",
+      "description": "Manage Claude Code plugins",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude plugin install code-review@claude-plugins-official"
+    },
+    {
+      "name": "claude purge [path]",
+      "title": "清除项目本地数据",
+      "description": "Delete local Claude Code state for a project, such as transcripts, task lists, debug logs, file-edit history, prompt history…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude purge ~/work/repo --dry-run"
+    },
+    {
+      "name": "claude remote-control",
+      "title": "启动远程控制",
+      "description": "Start a Remote Control server to control Claude Code from claude.ai or the Claude app",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude remote-control --name \"My Project\""
+    },
+    {
+      "name": "claude respawn <id>",
+      "title": "重启后台会话",
+      "description": "Restart a background session, running or stopped, with its conversation intact",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude respawn 7c5dcf5d"
+    },
+    {
+      "name": "claude rm <id>",
+      "title": "从列表移除后台会话",
+      "description": "Remove a background session from the list",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude rm 7c5dcf5d"
+    },
+    {
+      "name": "claude self-hosted-runner",
+      "title": "启动自托管运行程序",
+      "description": "Start a runner process that registers this machine or container with a self-hosted environment and hosts Claude Code cloud…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude self-hosted-runner setup"
+    },
+    {
+      "name": "claude setup-token",
+      "title": "生成长期 OAuth 令牌",
+      "description": "Generate a long-lived OAuth token for CI and scripts",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude setup-token"
+    },
+    {
+      "name": "claude stop <id>",
+      "title": "停止后台会话",
+      "description": "Stop a background session",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude stop 7c5dcf5d"
+    },
+    {
+      "name": "claude ultrareview [target]",
+      "title": "非交互式深度代码审查",
+      "description": "Run ultrareview non-interactively",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-commands",
+      "example": "claude ultrareview 1234 --json"
+    }
+  ],
+  "flags": [
+    {
+      "name": "--add-dir",
+      "title": "添加可访问的工作目录",
+      "description": "Add additional working directories for Claude to read and edit files",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --add-dir ../apps ../lib"
+    },
+    {
+      "name": "--advisor",
+      "title": "指定顾问模型",
+      "description": "Enable the server-side advisor tool for this session with a model alias, fable, opus, or sonnet, or a full model ID. Takes…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--advisor <model>",
+      "example": "claude --advisor opus"
+    },
+    {
+      "name": "--agent",
+      "title": "指定会话智能体",
+      "description": "Specify an agent for the current session (overrides the agent setting)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --agent my-custom-agent"
+    },
+    {
+      "name": "--agents",
+      "title": "以 JSON 定义子智能体",
+      "description": "Define custom subagents dynamically via JSON. Accepts the fields listed for CLI-defined subagents",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --agents '{\"reviewer\":{\"description\":\"Reviews code\",\"prompt\":\"You are a code reviewer\"}}'"
+    },
+    {
+      "name": "--allow-account-switch",
+      "title": "允许切换会话账户",
+      "description": "If claude -p with --resume or --continue stops with a This session was started with message, add this flag to continue on your…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --continue --allow-account-switch \"query\""
+    },
+    {
+      "name": "--allow-dangerously-skip-permissions",
+      "title": "允许切换到绕过权限模式",
+      "description": "Add bypassPermissions to the Shift+Tab mode cycle without starting in it",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --permission-mode default --allow-dangerously-skip-permissions"
+    },
+    {
+      "name": "--allowedTools",
+      "title": "指定免询问工具",
+      "description": "Tools that execute without prompting for permission, apart from reads from network paths",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--allowedTools, --allowed-tools",
+      "example": "claude --allowedTools \"Bash(npm test)\" \"Read\""
+    },
+    {
+      "name": "--append-subagent-system-prompt",
+      "title": "追加子智能体系统提示词",
+      "description": "Append custom text to the end of every subagent's system prompt, nested subagents included, apart from a forked subagent, which…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --append-subagent-system-prompt \"Cite file paths in every answer\" \"query\""
+    },
+    {
+      "name": "--append-subagent-system-prompt-file",
+      "title": "从文件追加子智能体提示词",
+      "description": "Load text from a file and append it to subagent system prompts",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --append-subagent-system-prompt-file ./subagent-rules.txt \"query\""
+    },
+    {
+      "name": "--append-system-prompt",
+      "title": "追加系统提示词",
+      "description": "Append custom text to the end of the default system prompt",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --append-system-prompt \"Always use TypeScript\""
+    },
+    {
+      "name": "--append-system-prompt-file",
+      "title": "从文件追加系统提示词",
+      "description": "Load additional system prompt text from a file and append to the default prompt",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --append-system-prompt-file ./extra-rules.txt"
+    },
+    {
+      "name": "--autocompact",
+      "title": "设置会话压缩窗口",
+      "description": "Set the auto-compact window for this session without changing your saved settings",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--autocompact <auto|tokens>",
+      "example": "claude --autocompact 500k"
+    },
+    {
+      "name": "--ax-screen-reader",
+      "title": "屏幕阅读器模式",
+      "description": "Render screen-reader friendly output: flat text without decorative borders or animations",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --ax-screen-reader"
+    },
+    {
+      "name": "--bare",
+      "title": "最小加载模式",
+      "description": "Minimal mode: skip auto-discovery of your hooks and of skills, custom commands, subagents, MCP servers, auto memory, and…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --bare -p \"query\""
+    },
+    {
+      "name": "--betas",
+      "title": "指定 API 测试功能",
+      "description": "Beta headers to include in API requests with the -p flag, for API key users only",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p \"query\" --betas context-1m-2025-08-07"
+    },
+    {
+      "name": "--bg",
+      "title": "启动后台会话",
+      "description": "Start the session as a background agent and return immediately",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--bg, --background",
+      "example": "claude --bg \"investigate the flaky test\""
+    },
+    {
+      "name": "--channels",
+      "title": "指定 MCP 消息渠道",
+      "description": "(Research preview) MCP servers whose channel notifications Claude should listen for in this session",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --channels plugin:my-notifier@my-marketplace"
+    },
+    {
+      "name": "--chrome",
+      "title": "启用 Chrome 集成",
+      "description": "Enable Chrome browser integration for web automation and testing",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --chrome"
+    },
+    {
+      "name": "--cloud",
+      "title": "开启或连接云会话",
+      "description": "With a task description, create a new cloud session",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --cloud \"Fix the login bug\""
+    },
+    {
+      "name": "--continue",
+      "title": "继续最近的会话",
+      "description": "Load the most recent conversation in the current directory, including a background session that has finished; opening finished…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--continue, -c",
+      "example": "claude --continue"
+    },
+    {
+      "name": "--correlation-id",
+      "title": "指定云任务关联 ID",
+      "description": "With --environment, pass an ID to the spawn-runner hook as CLAUDE_RUNNER_CORRELATION_ID. Requires Claude Code v2.1.328 or later",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--correlation-id <id>",
+      "example": "claude -p \"Run the build\" --environment ccpool_abc123 --correlation-id build-4821"
+    },
+    {
+      "name": "--dangerously-load-development-channels",
+      "title": "加载未审批的开发渠道",
+      "description": "Enable channels that are not on the approved allowlist, for local development",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --dangerously-load-development-channels server:webhook"
+    },
+    {
+      "name": "--dangerously-skip-permissions",
+      "title": "绕过权限询问（高风险）",
+      "description": "Skip permission prompts",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --dangerously-skip-permissions"
+    },
+    {
+      "name": "--debug",
+      "title": "启用调试模式",
+      "description": "Enable debug mode with optional category filtering, such as --debug='mcp,startup' or --debug='!mcp'. The filter binds only in the…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --debug='mcp,startup'"
+    },
+    {
+      "name": "--debug-file",
+      "title": "指定调试日志文件",
+      "description": "Write debug logs to a specific file path",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--debug-file <path>",
+      "example": "claude --debug-file /tmp/claude-debug.log"
+    },
+    {
+      "name": "--desktop",
+      "title": "在桌面应用打开项目",
+      "description": "Open the Claude Desktop app on the current directory and exit without starting a session in the terminal",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --desktop"
+    },
+    {
+      "name": "--disable-slash-commands",
+      "title": "禁用命令和技能",
+      "description": "Disable all skills and commands for this session",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --disable-slash-commands"
+    },
+    {
+      "name": "--disallowedTools",
+      "title": "指定禁止使用的工具",
+      "description": "Deny rules",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--disallowedTools, --disallowed-tools",
+      "example": "claude --disallowedTools \"Bash(git log *)\" \"Bash(git diff *)\" \"Edit\""
+    },
+    {
+      "name": "--effort",
+      "title": "设置推理强度",
+      "description": "Set the effort level for the current session",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --effort high"
+    },
+    {
+      "name": "--enable-auto-mode",
+      "title": "启用自动模式（已移除）",
+      "description": "Removed in v2.1.111",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "readOnly": true,
+      "example": "claude --permission-mode auto"
+    },
+    {
+      "name": "--environment",
+      "title": "指定自托管云环境",
+      "description": "Create a new cloud session that runs on the self-hosted environment with the given ID. Environment IDs start with ccpool_. See…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--environment <environment-id>",
+      "example": "claude -p \"Fix the login bug\" --environment ccpool_abc123"
+    },
+    {
+      "name": "--exclude-dynamic-system-prompt-sections",
+      "title": "从系统提示词中分离动态内容",
+      "description": "Move per-user context, such as the auto memory location, out of the system prompt and into the first user message",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --exclude-dynamic-system-prompt-sections \"query\""
+    },
+    {
+      "name": "--exec",
+      "title": "启动后台命令任务",
+      "description": "Run a shell command as a PTY-backed background job instead of starting a Claude session",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --bg --exec 'pytest -x'"
+    },
+    {
+      "name": "--fallback-model",
+      "title": "设置备用模型",
+      "description": "Enable automatic fallback to the specified model(s) when the primary model is overloaded or not available, for example a retired…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --fallback-model sonnet,haiku"
+    },
+    {
+      "name": "--fork-session",
+      "title": "恢复会话时使用新 ID",
+      "description": "When resuming, create a new session ID instead of reusing the original (use with --resume or --continue)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --resume abc123 --fork-session"
+    },
+    {
+      "name": "--forward-subagent-text",
+      "title": "在输出流中转发子智能体消息",
+      "description": "Emit subagent text and thinking blocks in the output stream as assistant and user messages with parent_tool_use_id set, so you…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --output-format stream-json --verbose --forward-subagent-text \"query\""
+    },
+    {
+      "name": "--from-pr",
+      "title": "根据拉取请求查找会话",
+      "description": "Open the session picker filtered to sessions linked to a specific pull request",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --from-pr 123"
+    },
+    {
+      "name": "--ide",
+      "title": "自动连接 IDE",
+      "description": "Automatically connect to IDE on startup if exactly one valid IDE is available",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --ide"
+    },
+    {
+      "name": "--init",
+      "title": "运行初始化钩子",
+      "description": "Run Setup hooks with the init matcher before the session (print mode only)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --init \"query\""
+    },
+    {
+      "name": "--init-only",
+      "title": "仅运行启动钩子",
+      "description": "Run Setup and SessionStart hooks, then exit without starting a conversation",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --init-only"
+    },
+    {
+      "name": "--include-hook-events",
+      "title": "输出钩子事件",
+      "description": "Include hook lifecycle events in the output stream",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --output-format stream-json --verbose --include-hook-events \"query\""
+    },
+    {
+      "name": "--include-partial-messages",
+      "title": "包含流式消息片段",
+      "description": "Include partial streaming events in output",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --output-format stream-json --verbose --include-partial-messages \"query\""
+    },
+    {
+      "name": "--input-format",
+      "title": "指定输入格式",
+      "description": "Specify input format for print mode (options: text, stream-json)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --input-format stream-json --output-format stream-json --verbose"
+    },
+    {
+      "name": "--json-schema",
+      "title": "约束 JSON 输出结构",
+      "description": "Get validated JSON output matching a JSON Schema after the agent completes its workflow (print mode only)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --json-schema '{\"type\":\"object\",\"properties\":{\"answer\":{\"type\":\"string\"}}}' \"query\""
+    },
+    {
+      "name": "--maintenance",
+      "title": "运行维护钩子",
+      "description": "Run Setup hooks with the maintenance matcher before the session (print mode only)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --maintenance \"query\""
+    },
+    {
+      "name": "--max-budget-usd",
+      "title": "限制预估 API 成本（美元）",
+      "description": "Stop the run once estimated spend on API calls reaches this amount (print mode only)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --max-budget-usd 5.00 \"query\""
+    },
+    {
+      "name": "--max-turns",
+      "title": "限制执行轮数",
+      "description": "Limit the number of agentic turns (print mode only)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --max-turns 3 \"query\""
+    },
+    {
+      "name": "--mcp-config",
+      "title": "指定 MCP 配置",
+      "description": "Load MCP servers from JSON files or strings (space-separated)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --mcp-config ./mcp.json"
+    },
+    {
+      "name": "--metadata",
+      "title": "指定云会话元数据",
+      "description": "With --environment, label the new session for the orchestrator's --hook-label",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--metadata <key=value>",
+      "example": "claude -p \"Run the build\" --environment ccpool_abc123 --metadata size=large"
+    },
+    {
+      "name": "--model",
+      "title": "指定会话模型",
+      "description": "Sets the model for the current session with a model alias such as sonnet, opus, haiku, or fable, or a model's full name",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --model claude-sonnet-5"
+    },
+    {
+      "name": "--name",
+      "title": "设置会话名称",
+      "description": "Set a display name for the session, shown in /resume and the terminal title",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--name, -n",
+      "example": "claude -n \"my-feature-work\""
+    },
+    {
+      "name": "--no-chrome",
+      "title": "禁用 Chrome 集成",
+      "description": "Disable Chrome browser integration for this session",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --no-chrome"
+    },
+    {
+      "name": "--no-session-persistence",
+      "title": "禁止保存会话到磁盘",
+      "description": "Disable session persistence so sessions are not saved to disk and cannot be resumed",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --no-session-persistence \"query\""
+    },
+    {
+      "name": "--output-format",
+      "title": "指定输出格式",
+      "description": "Specify output format for print mode (options: text, json, stream-json)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p \"query\" --output-format json"
+    },
+    {
+      "name": "--permission-mode",
+      "title": "指定权限模式",
+      "description": "Begin in a specified permission mode",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --permission-mode plan"
+    },
+    {
+      "name": "--permission-prompt-tool",
+      "title": "指定权限审批工具",
+      "description": "Specify an MCP tool to handle permission prompts in non-interactive mode",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --mcp-config ./mcp.json --permission-prompt-tool mcp__permissions__approve \"query\""
+    },
+    {
+      "name": "--permission-prompts",
+      "title": "指定权限询问处理方",
+      "description": "Set who answers permission prompts in print mode",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --permission-prompts none \"query\""
+    },
+    {
+      "name": "--plugin-dir",
+      "title": "从本地文件加载插件",
+      "description": "Load a plugin from a directory or .zip archive, or several from a folder of plugins, for this session only",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --plugin-dir ./my-plugin"
+    },
+    {
+      "name": "--plugin-url",
+      "title": "从网址加载插件",
+      "description": "Fetch a plugin .zip archive from a URL for this session only",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --plugin-url https://example.com/plugin.zip"
+    },
+    {
+      "name": "--print",
+      "title": "输出回复后退出",
+      "description": "Print response without interactive mode (see Agent SDK documentation for programmatic usage details)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--print, -p",
+      "example": "claude -p \"query\""
+    },
+    {
+      "name": "--prompt-suggestions",
+      "title": "输出下一步提示词建议",
+      "description": "Emit a prompt_suggestion message with a predicted next user prompt after each turn that generates one; very short conversations…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --prompt-suggestions --output-format stream-json --verbose \"query\""
+    },
+    {
+      "name": "--ref",
+      "title": "指定检出版本",
+      "description": "With --environment, base the new session's checkout on a named ref",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--ref <branch>",
+      "example": "claude -p \"Run the smoke test\" --environment ccpool_abc123 --ref main"
+    },
+    {
+      "name": "--remote",
+      "title": "云会话别名（已弃用）",
+      "description": "Deprecated alias for --cloud, including the existing-session form",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --remote \"Fix the login bug\""
+    },
+    {
+      "name": "--remote-control",
+      "title": "启用远程控制",
+      "description": "Start an interactive session with Remote Control enabled so you can also control it from claude.ai or the Claude app",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--remote-control, --rc",
+      "example": "claude --remote-control \"My Project\""
+    },
+    {
+      "name": "--remote-control-session-name-prefix",
+      "title": "设置远程会话名称前缀",
+      "description": "Prefix for auto-generated Remote Control session names when no explicit name is set",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--remote-control-session-name-prefix <prefix>",
+      "example": "claude remote-control --remote-control-session-name-prefix dev-box"
+    },
+    {
+      "name": "--replay-user-messages",
+      "title": "回显输入消息",
+      "description": "Re-emit user messages from stdin back on stdout for acknowledgment",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -p --input-format stream-json --output-format stream-json --verbose --replay-user-messages"
+    },
+    {
+      "name": "--restricted",
+      "title": "受限评估模式",
+      "description": "Restricted mode for evaluation harnesses: removes WebFetch and built-in tools that run commands or code",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --restricted -p \"query\""
+    },
+    {
+      "name": "--resume",
+      "title": "恢复指定会话",
+      "description": "Resume a specific session by ID or name, or show an interactive picker to choose a session",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--resume, -r",
+      "example": "claude --resume auth-refactor"
+    },
+    {
+      "name": "--safe-mode",
+      "title": "禁用自定义配置排查问题",
+      "description": "Start with your customizations disabled to troubleshoot a broken configuration",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --safe-mode"
+    },
+    {
+      "name": "--session-id",
+      "title": "指定会话 UUID",
+      "description": "Use a specific session ID for the conversation (must be a valid UUID)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --session-id \"550e8400-e29b-41d4-a716-446655440000\""
+    },
+    {
+      "name": "--setting-sources",
+      "title": "选择设置来源",
+      "description": "Comma-separated list of setting sources to load (user, project, local)",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --setting-sources user,project"
+    },
+    {
+      "name": "--settings",
+      "title": "加载额外 JSON 配置",
+      "description": "Path to a settings JSON file or an inline JSON string",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --settings ./settings.json"
+    },
+    {
+      "name": "--strict-mcp-config",
+      "title": "仅采用指定的 MCP 配置",
+      "description": "Skip the MCP servers configured in places such as .mcp.json, ~/.claude.json, or a plugin, and load the ones you pass with…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --strict-mcp-config --mcp-config ./mcp.json"
+    },
+    {
+      "name": "--system-prompt",
+      "title": "替换系统提示词",
+      "description": "Replace the entire system prompt with custom text",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --system-prompt \"You are a Python expert\""
+    },
+    {
+      "name": "--system-prompt-file",
+      "title": "从文件替换系统提示词",
+      "description": "Load system prompt from a file, replacing the default prompt",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --system-prompt-file ./custom-prompt.txt"
+    },
+    {
+      "name": "--system-prompt-snapshot",
+      "title": "控制系统提示词快照",
+      "description": "Pass off to rebuild the system prompt on every request instead of reusing the prompt recorded on the conversation's first…",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --system-prompt-snapshot off"
+    },
+    {
+      "name": "--teleport",
+      "title": "在终端恢复云会话",
+      "description": "Resume a cloud session in your local terminal",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --teleport"
+    },
+    {
+      "name": "--teammate-mode",
+      "title": "设置队友显示方式",
+      "description": "Set how agent team teammates display: in-process (default), auto, tmux, or iterm2",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --teammate-mode auto"
+    },
+    {
+      "name": "--tmux",
+      "title": "为工作树创建 tmux 会话",
+      "description": "Create a tmux session for the worktree",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude -w feature-auth --tmux"
+    },
+    {
+      "name": "--tools",
+      "title": "限定可用的内置工具",
+      "description": "Restrict which built-in tools Claude can use",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --tools \"Bash,Edit,Read\""
+    },
+    {
+      "name": "--verbose",
+      "title": "显示完整日志",
+      "description": "Enable verbose logging, shows full turn-by-turn output",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "example": "claude --verbose"
+    },
+    {
+      "name": "--version",
+      "title": "查看版本",
+      "description": "Output the version number",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--version, -v",
+      "example": "claude -v"
+    },
+    {
+      "name": "--worktree",
+      "title": "在独立工作树中启动",
+      "description": "Start Claude in an isolated git worktree at <repo>/.claude/worktrees/<name>. If you don't give a name, Claude Code generates one",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags",
+      "syntax": "--worktree, -w",
+      "example": "claude -w feature-auth"
+    }
+  ],
+  "events": [
+    {
+      "name": "SessionStart",
+      "title": "会话启动或恢复",
+      "description": "When a session begins or resumes",
+      "url": "https://code.claude.com/docs/en/hooks#sessionstart"
+    },
+    {
+      "name": "Setup",
+      "title": "初始化或维护",
+      "description": "When you start Claude Code with --init-only, or with --init or --maintenance in -p mode",
+      "url": "https://code.claude.com/docs/en/hooks#setup"
+    },
+    {
+      "name": "UserPromptSubmit",
+      "title": "提交提示词",
+      "description": "When a prompt is submitted, before Claude processes it",
+      "url": "https://code.claude.com/docs/en/hooks#userpromptsubmit"
+    },
+    {
+      "name": "UserPromptExpansion",
+      "title": "展开命令提示词",
+      "description": "When a user-typed command expands into a prompt, before it reaches Claude",
+      "url": "https://code.claude.com/docs/en/hooks#userpromptexpansion"
+    },
+    {
+      "name": "PreSkillShellCommand",
+      "title": "技能执行命令前",
+      "description": "Before a skill's injected shell command runs",
+      "url": "https://code.claude.com/docs/en/hooks#preskillshellcommand"
+    },
+    {
+      "name": "PreToolUse",
+      "title": "工具调用前",
+      "description": "Before a tool call executes",
+      "url": "https://code.claude.com/docs/en/hooks#pretooluse"
+    },
+    {
+      "name": "PermissionRequest",
+      "title": "请求权限",
+      "description": "When a tool call needs a permission decision",
+      "url": "https://code.claude.com/docs/en/hooks#permissionrequest"
+    },
+    {
+      "name": "PermissionDenied",
+      "title": "自动模式拒绝权限",
+      "description": "When auto mode denies a tool call, including denials without a classifier verdict",
+      "url": "https://code.claude.com/docs/en/hooks#permissiondenied"
+    },
+    {
+      "name": "PostToolUse",
+      "title": "工具调用成功",
+      "description": "After a tool call succeeds",
+      "url": "https://code.claude.com/docs/en/hooks#posttooluse"
+    },
+    {
+      "name": "PostToolUseFailure",
+      "title": "工具调用失败",
+      "description": "After a tool call fails",
+      "url": "https://code.claude.com/docs/en/hooks#posttoolusefailure"
+    },
+    {
+      "name": "PostToolBatch",
+      "title": "一批工具调用结束",
+      "description": "After a full batch of parallel tool calls resolves, before the next model call",
+      "url": "https://code.claude.com/docs/en/hooks#posttoolbatch"
+    },
+    {
+      "name": "Notification",
+      "title": "发送通知",
+      "description": "When Claude Code sends a notification",
+      "url": "https://code.claude.com/docs/en/hooks#notification"
+    },
+    {
+      "name": "MessageDisplay",
+      "title": "显示助手消息",
+      "description": "While assistant message text is displayed",
+      "url": "https://code.claude.com/docs/en/hooks#messagedisplay"
+    },
+    {
+      "name": "SubagentStart",
+      "title": "子智能体启动",
+      "description": "When a subagent is spawned",
+      "url": "https://code.claude.com/docs/en/hooks#subagentstart"
+    },
+    {
+      "name": "SubagentStop",
+      "title": "子智能体结束",
+      "description": "When a subagent finishes",
+      "url": "https://code.claude.com/docs/en/hooks#subagentstop"
+    },
+    {
+      "name": "TaskCreated",
+      "title": "创建任务",
+      "description": "When a task is being created via TaskCreate",
+      "url": "https://code.claude.com/docs/en/hooks#taskcreated"
+    },
+    {
+      "name": "TaskCompleted",
+      "title": "完成任务",
+      "description": "When a task is being marked as completed",
+      "url": "https://code.claude.com/docs/en/hooks#taskcompleted"
+    },
+    {
+      "name": "Stop",
+      "title": "回复结束",
+      "description": "When Claude finishes responding",
+      "url": "https://code.claude.com/docs/en/hooks#stop"
+    },
+    {
+      "name": "StopFailure",
+      "title": "接口异常结束",
+      "description": "When the turn ends due to an API error",
+      "url": "https://code.claude.com/docs/en/hooks#stopfailure"
+    },
+    {
+      "name": "Interrupt",
+      "title": "中断当前轮次",
+      "description": "When an interrupt ends the main conversation's turn",
+      "url": "https://code.claude.com/docs/en/hooks#interrupt"
+    },
+    {
+      "name": "TeammateIdle",
+      "title": "队友即将空闲",
+      "description": "When an agent team teammate is about to go idle",
+      "url": "https://code.claude.com/docs/en/hooks#teammateidle"
+    },
+    {
+      "name": "InstructionsLoaded",
+      "title": "加载指令",
+      "description": "When a CLAUDE.md or .claude/rules/*.md file is loaded into context",
+      "url": "https://code.claude.com/docs/en/hooks#instructionsloaded"
+    },
+    {
+      "name": "ConfigChange",
+      "title": "配置变更",
+      "description": "When a configuration file changes during a session",
+      "url": "https://code.claude.com/docs/en/hooks#configchange"
+    },
+    {
+      "name": "CwdChanged",
+      "title": "工作目录变更",
+      "description": "When the working directory changes, for example when Claude executes a cd command",
+      "url": "https://code.claude.com/docs/en/hooks#cwdchanged"
+    },
+    {
+      "name": "DirectoryAdded",
+      "title": "添加工作目录",
+      "description": "When a working directory is added mid-session via /add-dir or the SDK register_repo_root control request",
+      "url": "https://code.claude.com/docs/en/hooks#directoryadded"
+    },
+    {
+      "name": "FileChanged",
+      "title": "文件变更",
+      "description": "When a watched file changes on disk",
+      "url": "https://code.claude.com/docs/en/hooks#filechanged"
+    },
+    {
+      "name": "WorktreeCreate",
+      "title": "创建工作树",
+      "description": "When a worktree is being created via --worktree, isolation: \"worktree\", or for a background session",
+      "url": "https://code.claude.com/docs/en/hooks#worktreecreate"
+    },
+    {
+      "name": "WorktreeRemove",
+      "title": "移除工作树",
+      "description": "When a worktree that a WorktreeCreate hook created is being removed",
+      "url": "https://code.claude.com/docs/en/hooks#worktreeremove"
+    },
+    {
+      "name": "PreCompact",
+      "title": "上下文压缩前",
+      "description": "Before context compaction",
+      "url": "https://code.claude.com/docs/en/hooks#precompact"
+    },
+    {
+      "name": "PostCompact",
+      "title": "上下文压缩后",
+      "description": "After context compaction completes",
+      "url": "https://code.claude.com/docs/en/hooks#postcompact"
+    },
+    {
+      "name": "PreModelSwitch",
+      "title": "切换模型前",
+      "description": "Before Claude Code applies a model switch that you or a client requested",
+      "url": "https://code.claude.com/docs/en/hooks#premodelswitch"
+    },
+    {
+      "name": "PostModelSwitch",
+      "title": "切换模型后",
+      "description": "After the session's model changes, including changes Claude Code makes on its own, such as restoring the model when you resume a…",
+      "url": "https://code.claude.com/docs/en/hooks#postmodelswitch"
+    },
+    {
+      "name": "Elicitation",
+      "title": "MCP请求用户输入",
+      "description": "When an MCP server requests user input during a tool call",
+      "url": "https://code.claude.com/docs/en/hooks#elicitation"
+    },
+    {
+      "name": "ElicitationResult",
+      "title": "用户回复MCP请求",
+      "description": "After a user responds to an MCP elicitation, before the response is sent back to the server",
+      "url": "https://code.claude.com/docs/en/hooks#elicitationresult"
+    },
+    {
+      "name": "SessionEnd",
+      "title": "会话结束",
+      "description": "When a session terminates",
+      "url": "https://code.claude.com/docs/en/hooks#sessionend"
+    }
+  ]
+}

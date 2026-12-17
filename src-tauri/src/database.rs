@@ -5,18 +5,20 @@ use rusqlite::{params, Connection, OptionalExtension};
 use std::fs;
 use std::path::Path;
 
-pub const SCHEMA_VERSION: i64 = 2;
+pub const SCHEMA_VERSION: i64 = 3;
 
 #[derive(Debug, Clone)]
 pub struct BackupRow {
     pub id: String,
     pub scope: String,
     pub target_digest: String,
+    pub project_key: String,
     pub created_at: String,
     pub created_ms: i64,
     pub existed: bool,
     pub snapshot_json: String,
     pub checksum: String,
+    pub path: String,
 }
 
 pub fn open(private_dir: &Path) -> AppResult<Connection> {
@@ -105,6 +107,11 @@ fn migrate(conn: &Connection) -> AppResult<()> {
         )?;
         conn.pragma_update(None, "user_version", 2)?;
         meta_set(conn, "schema_version", "2")?;
+    }
+    if current < 3 {
+        conn.execute_batch("ALTER TABLE backups ADD COLUMN path TEXT NOT NULL DEFAULT '';")?;
+        conn.pragma_update(None, "user_version", 3)?;
+        meta_set(conn, "schema_version", "3")?;
     }
     Ok(())
 }
@@ -214,8 +221,8 @@ pub fn delete_profile(conn: &Connection, id: &str) -> AppResult<bool> {
 
 pub fn insert_backup(conn: &Connection, row: &BackupRow, project_key: &str, source: &str) -> AppResult<()> {
     conn.execute(
-        "INSERT OR IGNORE INTO backups(id, scope, target_digest, project_key, created_at, created_ms, existed, snapshot_json, checksum, source)
-         VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+        "INSERT OR IGNORE INTO backups(id, scope, target_digest, project_key, created_at, created_ms, existed, snapshot_json, checksum, source, path)
+         VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
         params![
             row.id,
             row.scope,
@@ -226,7 +233,8 @@ pub fn insert_backup(conn: &Connection, row: &BackupRow, project_key: &str, sour
             if row.existed { 1i64 } else { 0i64 },
             row.snapshot_json,
             row.checksum,
-            source
+            source,
+            row.path
         ],
     )?;
     Ok(())
@@ -234,7 +242,7 @@ pub fn insert_backup(conn: &Connection, row: &BackupRow, project_key: &str, sour
 
 pub fn list_backups(conn: &Connection) -> AppResult<Vec<BackupRow>> {
     let mut stmt = conn.prepare(
-        "SELECT id, scope, target_digest, created_at, created_ms, existed, snapshot_json, checksum FROM backups ORDER BY created_ms DESC, rowid DESC",
+        "SELECT id, scope, target_digest, created_at, created_ms, existed, snapshot_json, checksum, path, project_key FROM backups ORDER BY created_ms DESC, rowid DESC",
     )?;
     let rows = stmt.query_map([], |row| {
         Ok(BackupRow {
@@ -246,6 +254,8 @@ pub fn list_backups(conn: &Connection) -> AppResult<Vec<BackupRow>> {
             existed: row.get::<_, i64>(5)? != 0,
             snapshot_json: row.get(6)?,
             checksum: row.get(7)?,
+            path: row.get(8)?,
+            project_key: row.get(9)?,
         })
     })?;
     Ok(rows.flatten().collect())
@@ -254,7 +264,7 @@ pub fn list_backups(conn: &Connection) -> AppResult<Vec<BackupRow>> {
 pub fn find_backup(conn: &Connection, id: &str) -> AppResult<Option<BackupRow>> {
     let row = conn
         .query_row(
-            "SELECT id, scope, target_digest, created_at, created_ms, existed, snapshot_json, checksum FROM backups WHERE id = ?1",
+            "SELECT id, scope, target_digest, created_at, created_ms, existed, snapshot_json, checksum, path, project_key FROM backups WHERE id = ?1",
             params![id],
             |row| {
                 Ok(BackupRow {
@@ -266,6 +276,8 @@ pub fn find_backup(conn: &Connection, id: &str) -> AppResult<Option<BackupRow>> 
                     existed: row.get::<_, i64>(5)? != 0,
                     snapshot_json: row.get(6)?,
                     checksum: row.get(7)?,
+                    path: row.get(8)?,
+                    project_key: row.get(9)?,
                 })
             },
         )

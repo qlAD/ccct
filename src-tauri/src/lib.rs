@@ -2,6 +2,7 @@ pub mod catalog;
 pub mod commands;
 pub mod database;
 pub mod error;
+pub mod extensions;
 pub mod fsutil;
 pub mod locations;
 pub mod models;
@@ -116,6 +117,10 @@ pub fn run() {
             commands::restore_backup,
             commands::save_profile,
             commands::delete_profile,
+            commands::list_extension_files,
+            commands::read_extension_file,
+            commands::write_extension_file,
+            commands::restore_extension_backup,
             commands::choose_project,
             commands::save_export_file,
             commands::open_external,

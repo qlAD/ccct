@@ -207,7 +207,7 @@ export function validate(config, scope = 'user') {
 }
 
 const permissionSyntax = /^(?:[A-Za-z][\w.-]*|mcp__[\w.*-]+)(?:\((?!\s*\)$)[^\n\r]+\))?$/
-const ifEvents = new Set([
+export const ifEvents = new Set([
   'PreToolUse',
   'PostToolUse',
   'PostToolUseFailure',
@@ -291,9 +291,17 @@ function validateHooks(config, fail, warn) {
   for (const [event, groups] of pairs(config.hooks)) {
     list(groups).forEach((group, i) => {
       const path = 'hooks.' + event + '.' + i
-      if (group?.matcher && nonMatchingEvents.has(event)) {
+      const matcherValue = group?.matcher
+      if (event === 'FileChanged') {
+        if (typeof matcherValue !== 'string' || !matcherValue.trim())
+          fail(path + '.matcher', '文件变更事件需要指定要监听的文件名')
+      } else if (matcherValue && nonMatchingEvents.has(event)) {
         warn(path + '.matcher', '此事件不支持匹配条件，Claude Code 会忽略 matcher')
-      } else if (typeof group?.matcher === 'string' && group.matcher !== '*' && !patternOK(group.matcher)) {
+      } else if (
+        typeof matcherValue === 'string' &&
+        matcherValue !== '*' &&
+        !patternOK(matcherValue)
+      ) {
         fail(path + '.matcher', '无效的事件匹配表达式')
       }
       list(group?.hooks).forEach((hook, j) => {
@@ -307,11 +315,20 @@ function validateHooks(config, fail, warn) {
         ) {
           warn(at + '.type', '此事件不支持当前钩子类型，运行时将跳过')
         }
+        if (event === 'SessionStart' && hook?.type === 'mcp_tool') {
+          warn(at + '.type', '启动时 MCP 尚未连接，只有之后重新触发的会话开始事件可用')
+        }
         if (typeof hook?.if === 'string') {
           if (!permissionSyntax.test(hook.if)) fail(at + '.if', '钩子条件必须是一条工具权限规则')
           if (!ifEvents.has(event)) warn(at + '.if', '此事件不支持 if 条件，设置后钩子不会运行')
         }
         if (hook?.args && hook.shell) warn(at + '.shell', '指定 args 后，shell 不会生效')
+        if (event === 'Interrupt') {
+          for (const key of ['async', 'asyncRewake']) {
+            if (hook?.[key] !== undefined)
+              warn(at + '.' + key, 'Interrupt 事件不支持后台运行设置，将被忽略')
+          }
+        }
       })
     })
   }
@@ -322,10 +339,16 @@ function validateHooks(config, fail, warn) {
 }
 
 const hostOnly =
-  /^CLAUDE_CODE_(REMOTE|ACCOUNT_UUID|MESSAGING_(SOCKET|TOKEN)|PROJECT_DIR_NAME|RESTRICTED|ATTRIBUTION_PROJECT|DISABLE_(POWERSHELL_CMD_RM_DENY|DANGEROUS_RM_TIMEOUT|SUBSTITUTION_RM_PROMPT|INLINE_SHELL_RM_PROMPT|MOUNTED_DRIVE_RM_PROMPT|ULTRAREVIEW_TRUST_CHECK|UNCHECKED_ACTIONS_ERROR)|STRICT_INLINE_SHELL_RM_PROMPT|EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS|WARN_(DISK|MEMORY)_FREE_GIB)$/
+  /^(?:CLAUDE_CODE_(?:REMOTE|ACCOUNT_UUID|MESSAGING_(?:SOCKET|TOKEN)|PROJECT_DIR_NAME|RESTRICTED|ATTRIBUTION_PROJECT|AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS|BRIDGE_SESSION_ID|CHILD_SESSION|CONNECT_TIMEOUT_MS|ENABLE_AUTO_MODE|ENABLE_OPUS_4_7_FAST_MODE|MAX_SUBAGENTS_PER_SESSION|OPUS_4_6_FAST_MODE_OVERRIDE|REMOTE_SESSION_ID|SESSION_ID|DISABLE_(?:POWERSHELL_CMD_RM_DENY|DANGEROUS_RM_TIMEOUT|SUBSTITUTION_RM_PROMPT|INLINE_SHELL_RM_PROMPT|MOUNTED_DRIVE_RM_PROMPT|ULTRAREVIEW_TRUST_CHECK|UNCHECKED_ACTIONS_ERROR)|STRICT_INLINE_SHELL_RM_PROMPT|EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS|WARN_(?:DISK|MEMORY)_FREE_GIB)|CLAUDECODE|CLAUDE_EFFORT|CLAUDE_JOB_DIR|CLAUDE_PID|CLAUDE_SUBAGENT_BG_SHELL_MAX_MS|TASK_MAX_OUTPUT_LENGTH)$/
 const nonProject =
   /^(CLAUDE_CONFIG_DIR|CLAUDE_AX_.*|HOME|TMPDIR|TMP|TEMP|XDG_.*|SYSTEMROOT|COMSPEC|PROGRAMDATA|LOCALAPPDATA|PATHEXT|PSMODULEPATH|PROGRAMFILES.*|ENABLE_BETA_TRACING_DETAILED|BETA_TRACING_ENDPOINT|ENABLE_ENHANCED_TELEMETRY_BETA|CLAUDE_CODE_(TMPDIR|ENABLE_TELEMETRY|ENHANCED_TELEMETRY_BETA|PROCESS_WRAPPER|SYNC_SKILLS|SYNC_PLUGINS|PLUGIN_CACHE_DIR|PLUGIN_SEED_DIR|OAUTH_(TOKEN|REFRESH_TOKEN|SCOPES)|USER_DIALOG_TIMEOUT_MS|DISABLE_ATTACHMENTS|DISABLE_FILE_MENTIONS|EXPERIMENTAL_CODE_MODE)|OTEL_(EXPORTER_OTLP_.*(ENDPOINT|HEADERS|PROTOCOL|CERTIFICATE|CLIENT_KEY|INSECURE)|EXPORTER_PROMETHEUS_(HOST|PORT)|LOG_(RAW_API_BODIES|USER_PROMPTS|ASSISTANT_RESPONSES|TOOL_CONTENT|TOOL_DETAILS)|(LOGS|METRICS|TRACES)_EXPORTER|RESOURCE_INCLUDE_HOST))$/
 const deprecatedEnv = new Set(envVars.filter((x) => x.deprecated).map((x) => x.key))
+export const isHostOnlyEnv = (key) => hostOnly.test(key)
+export const isNonProjectEnv = (key) => nonProject.test(key.toUpperCase())
+export const isReadOnlyEnv = (key) => deprecatedEnv.has(key) || isHostOnlyEnv(key)
+export const envIgnoredInProject = (key, value) =>
+  (/^OTEL_(LOGS|METRICS|TRACES)_EXPORTER$/.test(key) && value === 'none') ||
+  (/^OTEL_LOG_(USER_PROMPTS|TOOL_CONTENT|TOOL_DETAILS)$/.test(key) && /^(0|off|false|no)$/i.test(value))
 function validateEnvironment(env, project, warn) {
   for (const [key, value] of pairs(env)) {
     const at = 'env.' + key
@@ -333,10 +356,8 @@ function validateEnvironment(env, project, warn) {
     if (deprecatedEnv.has(key)) warn(at, '此环境变量已弃用或移除')
     if (hostOnly.test(key)) warn(at, '此变量由启动环境提供，写在设置文件中会被忽略')
     else if (project && nonProject.test(key.toUpperCase())) {
-      const disabled =
-        (/^OTEL_(LOGS|METRICS|TRACES)_EXPORTER$/.test(key) && value === 'none') ||
-        (/^OTEL_LOG_(USER_PROMPTS|TOOL_CONTENT|TOOL_DETAILS)$/.test(key) && /^(0|off|false|no)$/i.test(value))
-      if (!disabled) warn(at, '项目和本地配置中不支持该值，请使用用户设置或启动环境')
+      if (!envIgnoredInProject(key, value))
+        warn(at, '项目和本地配置中不支持该值，请使用用户设置或启动环境')
     }
     if (value && /(?:TOKEN|PASSWORD|PASSPHRASE|SECRET|API_KEY|PRIVATE_KEY)$/i.test(key)) {
       warn(at, '疑似凭证会以明文保存，请勿提交到共享仓库或公开导出文件')
