@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Modal, IconBtn, Copy, Code, Issues, Diff, Mask } from './ui.jsx'
 import {
+  CONFIG_SOURCE_LABELS,
   scopeTitles,
   parse,
   pretty,
@@ -234,6 +235,7 @@ export function Operations({
   notify,
   reset,
   chooseProject,
+  environment,
 }) {
   const [text, setText] = useState(modal.name || '')
   const [imported, setImported] = useState('')
@@ -263,13 +265,24 @@ export function Operations({
   switch (modal.type) {
     case 'location':
       return (
-        <Modal title="配置文件位置" subtitle={scopeTitles[scope]} close={close}>
-          <h3>目标文件{disk.exists ? '' : '（尚未创建）'}</h3>
+        <Modal title="配置目录" subtitle={scopeTitles[scope]} close={close}>
+          <h3>用户配置目录</h3>
+          <div className="listRow">
+            <code className="record">{environment.configDir.path || '—'}</code>
+            {environment.configDir.path && (
+              <Copy text={environment.configDir.path} notify={notify} />
+            )}
+          </div>
+          <p className="hint">
+            {CONFIG_SOURCE_LABELS[environment.configSource] || '配置目录'} ·{' '}
+            {environment.configDir.exists ? '已检测到' : '尚未创建'}
+          </p>
+          <h3>当前配置文件{disk.exists ? '' : '（尚未创建）'}</h3>
           <div className="listRow">
             <code className="record">{disk.path}</code>
             <Copy text={disk.path} notify={notify} />
           </div>
-          <h3>项目目录</h3>
+          <h3>当前项目目录</h3>
           <div className="listRow">
             <code className="record">{state.project}</code>
             <Copy text={state.project} notify={notify} />
@@ -277,8 +290,29 @@ export function Operations({
               切换项目目录…
             </button>
           </div>
+          {environment.projectConflict && (
+            <p className="hint bad">项目目录与用户配置目录重合，请切换项目目录后再编辑项目级配置。</p>
+          )}
           <p className="hint">
             点击「切换项目目录…」选择新的项目根目录（快捷键 Ctrl/⌘+Shift+O），切换后页面会重新读取配置。
+          </p>
+          <h3>托管策略目录</h3>
+          <div className="listRow">
+            <code className="record">{environment.policyDir.path || '—'}</code>
+            {environment.policyDir.path && (
+              <Copy text={environment.policyDir.path} notify={notify} />
+            )}
+          </div>
+          <p className="hint">{environment.policyDir.exists ? '已检测到' : '尚未创建'}</p>
+          <h3>数据目录</h3>
+          <div className="listRow">
+            <code className="record">{environment.dataDir.path || '—'}</code>
+            {environment.dataDir.path && (
+              <Copy text={environment.dataDir.path} notify={notify} />
+            )}
+          </div>
+          <p className="hint">
+            {environment.dataDir.exists ? '已检测到' : '尚未创建'} · 保存方案、备份与用量数据
           </p>
         </Modal>
       )

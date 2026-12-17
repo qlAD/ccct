@@ -117,8 +117,8 @@
   background: var(--soft);
 }
 .cx-editor .cx-danger:hover {
-  color: #bc403a !important;
-  background: #fbece8 !important;
+  color: var(--error-ink) !important;
+  background: var(--error-bg) !important;
 }
 .cx-editor .cx-add {
   align-self: center;
@@ -400,10 +400,10 @@
   max-width: 190px;
 }
 .cx-note.cx-bad {
-  color: #bc403a;
+  color: var(--error-ink);
 }
 .cx-note.cx-warn {
-  color: #995e25;
+  color: var(--warn-ink);
 }
 .cx-tag {
   flex: none;
@@ -414,17 +414,17 @@
   border: 1px solid var(--line);
 }
 .cx-tag-deny {
-  background: #fbece8;
-  color: #a53c36;
-  border-color: #f0d4cd;
+  background: var(--error-bg);
+  color: var(--error-ink);
+  border-color: var(--error-line);
 }
 .cx-tag-ask {
-  background: #fff6e6;
-  color: #8a5a16;
-  border-color: #f0e0c0;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-color: var(--warn-line);
 }
 .cx-tag-allow {
-  background: #eef7ef;
-  color: #2e6b3a;
-  border-color: #cfe4d3;
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  border-color: var(--ok-line);
 }

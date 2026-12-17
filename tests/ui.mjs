@@ -102,6 +102,14 @@ const MOCK_SCRIPT = `
   const initial = () => ({
     _n: 0,
     project: '/home/demo/work',
+    environment: {
+      configDir: { path: '/home/demo/.claude', exists: true },
+      configSource: 'default',
+      project: { path: '/home/demo/work', exists: true },
+      projectConflict: false,
+      policyDir: { path: '/etc/claude-code', exists: true },
+      dataDir: { path: '/home/demo/.ccct', exists: true },
+    },
     scopes: {
       user: scope('.claude/settings.json', {}),
       project: scope('work/.claude/settings.json', {}),
@@ -641,6 +649,100 @@ try {
     await evaluate(`document.querySelector('a[href^="https://code.claude.com"]').click()`)
     await waitFor(`!!localStorage.getItem('ccct-e2e-external')`, '外部链接调用')
     assert.match(await evaluate(`localStorage.getItem('ccct-e2e-external')`), /^https:\/\/code\.claude\.com\//)
+  })
+
+  await stepRun('命令面板：搜索参考内容与设置并跳转', async () => {
+    await evaluate(`window.__t.clickSelector('.quickFind')`)
+    await waitFor(`!!document.querySelector('dialog[open] .find-box input')`, '搜索面板')
+    await evaluate(`window.__t.setInput('dialog[open] .find-box input', 'ANTHROPIC_API_KEY')`)
+    await waitFor(`document.querySelectorAll('dialog[open] .results button').length > 0`, '变量搜索结果')
+    assert.match(await evaluate(`document.querySelector('dialog[open] .results button').innerText`), /ANTHROPIC_API_KEY/)
+    await evaluate(`(() => { const el = document.querySelector('dialog[open] .find-box input'); el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })()`)
+    await waitFor(`!document.querySelector('dialog[open]') && document.querySelector('.guideTabs [aria-pressed="true"]')?.textContent === '环境变量'`, '跳到环境变量分页')
+    assert.equal(await evaluate(`document.querySelector('.guideSearch input')?.value`), 'ANTHROPIC_API_KEY')
+
+    await evaluate(`window.__t.click('参考中心')`)
+    await waitFor(`document.querySelector('.guideTabs [aria-pressed="true"]')?.textContent === '文档目录'`, '侧栏回到默认参考分页')
+
+    await evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))`)
+    await waitFor(`!!document.querySelector('dialog[open] .find-box input')`, 'Ctrl+K 打开')
+    await evaluate(`window.__t.setInput('dialog[open] .find-box input', 'ANTHROPIC_API_KEY')`)
+    await waitFor(`document.querySelectorAll('dialog[open] .results button').length > 0`, '重复搜索结果')
+    await evaluate(`(() => { const el = document.querySelector('dialog[open] .find-box input'); el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })()`)
+    await waitFor(`document.querySelector('.guideTabs [aria-pressed="true"]')?.textContent === '环境变量'`, '重复搜索重新应用分页')
+    assert.equal(await evaluate(`document.querySelector('.guideSearch input')?.value`), 'ANTHROPIC_API_KEY')
+
+    await evaluate(`window.__t.click('文档目录', '.guideTabs button')`)
+    await waitFor(`document.querySelector('.guideTabs [aria-pressed="true"]')?.textContent === '文档目录'`, '切到文档目录')
+    await evaluate(`window.__t.click('环境变量', '.guideTabs button')`)
+    await waitFor(`document.querySelector('.guideTabs [aria-pressed="true"]')?.textContent === '环境变量'`, '切回环境变量分页')
+    assert.equal(await evaluate(`document.querySelector('.guideSearch input')?.value`), '')
+
+    await evaluate(`window.__t.clickSelector('.quickFind')`)
+    await waitFor(`!!document.querySelector('dialog[open] .find-box input')`, '搜索面板')
+    await evaluate(`window.__t.setInput('dialog[open] .find-box input', 'cleanupPeriodDays')`)
+    await waitFor(`document.querySelectorAll('dialog[open] .results button').length > 0`, '设置搜索结果')
+    await evaluate(`(() => { const el = document.querySelector('dialog[open] .find-box input'); el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })()`)
+    await waitFor(`document.querySelector('.pageTitle h1')?.textContent === '搜索结果'`, '跳到全部设置并过滤')
+    assert.match(await evaluate(`document.body.innerText`), /cleanupPeriodDays/)
+    await evaluate(`window.__t.clickSelector('.byline .textBtn')`)
+    await waitFor(`document.querySelector('.pageTitle h1')?.textContent !== '搜索结果'`, '清除搜索')
+  })
+
+  await stepRun('明暗主题切换与持久化', async () => {
+    assert.equal(await evaluate(`document.documentElement.dataset.theme`), 'light')
+    await evaluate(`window.__t.clickSelector('button[aria-label="深色模式"]')`)
+    await waitFor(`document.documentElement.dataset.theme === 'dark'`, '切到暗色')
+    assert.equal(await evaluate(`localStorage.getItem('theme')`), 'dark')
+    await waitFor(`!!document.querySelector('button[aria-label="浅色模式"]')`, '主题按钮图标切换')
+    await reload()
+    await waitFor(`!!document.querySelector('.top') && document.documentElement.dataset.theme === 'dark'`, '重载后保持暗色')
+    await evaluate(`window.__t.clickSelector('button[aria-label="浅色模式"]')`)
+    await waitFor(`document.documentElement.dataset.theme === 'light'`, '切回浅色')
+    assert.equal(await evaluate(`localStorage.getItem('theme')`), 'light')
+    await evaluate(`localStorage.setItem('theme', 'bogus')`)
+    await reload()
+    await waitFor(`!!document.querySelector('.top') && document.documentElement.dataset.theme === 'light'`, '非法主题值回落浅色')
+    await waitFor(`localStorage.getItem('theme') === 'light'`, '非法值已重置')
+  })
+
+  await stepRun('底部配置目录检测与弹窗', async () => {
+    await waitFor(`document.querySelector('.configSwitch')?.innerText.includes('~/.claude')`, '检测按钮路径')
+    await evaluate(`window.__t.clickSelector('.configSwitch')`)
+    await waitFor(`!!document.querySelector('dialog[open]') && document.querySelector('dialog[open]').innerText.includes('用户配置目录')`, '配置目录弹窗')
+    const text = await evaluate(`document.querySelector('dialog[open]').innerText`)
+    for (const part of ['配置目录', '用户配置目录', '/home/demo/.claude', '当前项目目录', '/home/demo/work', '数据目录', '/home/demo/.ccct']) {
+      assert.ok(text.includes(part), part)
+    }
+    await evaluate(`window.__t.clickSelector('dialog[open] button[aria-label="关闭"]')`)
+    await waitFor(`!document.querySelector('dialog[open]')`, '关闭配置目录弹窗')
+  })
+
+  await stepRun('侧栏分组、视觉规格与暗色变量', async () => {
+    const labels = await evaluate(`[...document.querySelectorAll('aside nav h3')].map((el) => el.textContent)`)
+    assert.deepEqual(labels, ['基础配置', '能力扩展', '个性化', '账户与系统', '工具与参考'])
+    assert.equal(await evaluate(`document.querySelector('.quickFind kbd')?.textContent`), 'Ctrl K')
+    assert.equal(await evaluate(`Math.round(document.querySelector('aside').getBoundingClientRect().width)`), 236)
+    assert.equal(await evaluate(`Math.round(document.querySelector('.brand').getBoundingClientRect().height)`), 69)
+    assert.equal(
+      await evaluate(`getComputedStyle(document.documentElement).getPropertyValue('--nav').trim()`),
+      '#fcfbf9',
+    )
+    assert.equal(await evaluate(`document.querySelectorAll('aside nav .navItem').length`), 29)
+    const headingMargin = await evaluate(`(() => {
+      const top = getComputedStyle(document.querySelector('aside nav h3')).marginTop
+      const expected = matchMedia('(min-height: 950px)').matches ? '24px' : matchMedia('(max-height: 865px)').matches ? '16px' : '21px'
+      return { top, expected }
+    })()`)
+    assert.equal(headingMargin.top, headingMargin.expected)
+    await evaluate(`window.__t.clickSelector('button[aria-label="深色模式"]')`)
+    await waitFor(`document.documentElement.dataset.theme === 'dark'`, '切到暗色')
+    assert.equal(
+      await evaluate(`getComputedStyle(document.documentElement).getPropertyValue('--nav').trim()`),
+      '#21201e',
+    )
+    await evaluate(`window.__t.clickSelector('button[aria-label="浅色模式"]')`)
+    await waitFor(`document.documentElement.dataset.theme === 'light'`, '切回浅色')
   })
 
   await stepRun('页面无脚本错误', async () => {

@@ -3,57 +3,45 @@ import { createRoot } from 'react-dom/client'
 import {
   ArrowUpRight,
   BookOpen,
-  Boxes,
   Braces,
-  Brain,
   Check,
   ChevronDown,
   ChevronRight,
-  Cloud,
-  Cpu,
-  Database,
-  Ellipsis,
   FileJson,
   FileText,
   Folder,
   FolderCog,
   FolderLock,
   Globe,
-  History,
-  KeyRound,
   Keyboard,
-  Layers3,
   LayoutDashboard,
-  LayoutGrid,
+  Layers3,
   LockKeyhole,
   Menu,
-  Monitor,
+  Moon,
   Plug,
   RotateCcw,
   Save,
   Search,
-  ShieldCheck,
   SlidersHorizontal,
-  SquareTerminal,
-  Star,
-  Terminal,
+  Sun,
   Upload,
   Download,
   UserRound,
-  Webhook,
   X,
-  Wrench,
-  GitBranch,
-  Users,
-  Blocks,
   Eye,
   RefreshCw,
 } from 'lucide-react'
-import { validate, categories } from '../shared/catalog.mjs'
+import { validate } from '../shared/catalog.mjs'
+import { navSections, pageTitles } from './navigation.mjs'
+import { navIcons } from './navIcons.jsx'
 import { validateMcp } from '../server/mcp.mjs'
 import { validateInstructions } from '../server/instructions.mjs'
 import { validateKeys } from './keybindings.mjs'
 import {
+  CONFIG_SOURCE_LABELS,
+  configDirLabel,
+  configEnvironment,
   scopeTitles,
   standard,
   mcpScopes,
@@ -75,8 +63,18 @@ import { UsagePage } from './usage.jsx'
 import { createUsageCache } from './usage.mjs'
 import { WindowControls } from './window.jsx'
 import { Guide } from './guide.jsx'
+import { SearchDialog } from './search.jsx'
 import { Extensions } from './extensions.jsx'
 import './styles.css'
+
+const initialDark = (() => {
+  try {
+    return localStorage.getItem('theme') === 'dark'
+  } catch {
+    return false
+  }
+})()
+document.documentElement.dataset.theme = initialDark ? 'dark' : 'light'
 
 const icons = {
   user: UserRound,
@@ -109,38 +107,7 @@ Object.assign(hints, {
   localMd: './CLAUDE.local.md',
   managedMd: 'CLAUDE.md',
 })
-const nav = [
-  ['overview', LayoutDashboard, '概览'],
-  ['common', Star, '常用设置'],
-  ['all', LayoutGrid, '全部设置'],
-  ['model', Cpu],
-  ['permissions', ShieldCheck, '权限管理'],
-  ['sandbox', Boxes, '沙箱安全'],
-  ['env', SquareTerminal],
-  ['hooks', Webhook, 'Hooks 钩子'],
-  ['mcp', Plug, 'MCP 服务'],
-  ['plugins', Blocks],
-  ['memory', Brain],
-  ['extensions', FolderCog, '扩展文件'],
-  ['guide', BookOpen, '参考中心'],
-  ['interface', Monitor],
-]
-const extra = [
-  ['agents', Users],
-  ['git', GitBranch],
-  ['auth', KeyRound],
-  ['privacy', Database],
-  ['remote', Cloud],
-  ['updates', RefreshCw],
-  ['tools', Wrench],
-  ['enterprise', LockKeyhole],
-  ['global', Globe, '全局偏好'],
-  ['keybindings', Keyboard, '快捷键'],
-  ['instructions', FileText, '指令文件'],
-]
-const pages = Object.fromEntries(
-  [...nav, ...extra, ['servers', Plug, 'MCP 服务器']].map(([p, , t]) => [p, t || categories[p]]),
-)
+const pages = { ...pageTitles, servers: 'MCP 服务器' }
 const startPage = (scope) =>
   instructions.includes(scope)
     ? 'instructions'
@@ -163,21 +130,46 @@ const init = (disk, useStarter = false) => ({
   modified: false,
   origin: disk.revision,
 })
-function Side({ scope, page, go, show, search, setSearch, searchBox, menu, close, profiles }) {
-  const [more, toggle] = useState(false)
-  const hidden = extra.some(([p]) => p === page)
-  const row = ([p, I, t]) => (
-    <button
-      key={p}
-      className={
-        'navItem ' + ((page === p || (p === 'mcp' && page === 'servers')) && !search ? 'current' : '')
-      }
-      onClick={() => go(p)}
-    >
-      <I />
-      {t || categories[p]}
-    </button>
-  )
+function Side({ page, go, show, onSearch, menu, close, profiles, environment, dark, onTheme }) {
+  const row = (item) => {
+    const Icon = navIcons[item.id]
+    if (item.kind === 'action') {
+      if (item.id === 'docs')
+        return (
+          <a key={item.id} className="navItem" href={item.href} target="_blank" rel="noreferrer">
+            <Icon />
+            {item.title}
+            <div className="spacer" />
+            <ArrowUpRight />
+          </a>
+        )
+      return (
+        <button
+          key={item.id}
+          className="navItem"
+          aria-label={item.id === 'profiles' ? '方案管理' : undefined}
+          onClick={() => show({ type: item.id })}
+        >
+          <Icon />
+          {item.title}
+          {item.id === 'profiles' && profiles.length > 0 && <small>{profiles.length}</small>}
+        </button>
+      )
+    }
+    return (
+      <button
+        key={item.id}
+        className={
+          'navItem ' +
+          (page === item.id || (item.id === 'mcp' && page === 'servers') ? 'current' : '')
+        }
+        onClick={() => go(item.id)}
+      >
+        <Icon />
+        {item.title}
+      </button>
+    )
+  }
   return (
     <>
       {menu && <div className="shade" onClick={close} />}
@@ -190,58 +182,50 @@ function Side({ scope, page, go, show, search, setSearch, searchBox, menu, close
           </div>
           <IconBtn icon={X} label="收起导航" onClick={close} />
         </header>
-        <label className="search">
-          <Search size={15} />
-          <input
-            ref={searchBox}
-            type="text"
-            value={search}
-            placeholder="搜索配置项"
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') setSearch('')
-              if (e.key === 'Enter') close()
-            }}
-          />
-          {search ? <IconBtn icon={X} label="清空搜索" onClick={() => setSearch('')} /> : <kbd>/</kbd>}
-        </label>
+        <button type="button" className="quickFind" onClick={onSearch}>
+          <Search size={16} />
+          搜索设置
+          <kbd>Ctrl K</kbd>
+        </button>
         <nav>
-          {nav.slice(0, 2).map(row)}
-          <h4>配置分类</h4>
-          {nav.slice(2).map(row)}
-          <button className={'navItem ' + (hidden && !more ? 'current' : '')} onClick={() => toggle(!more)}>
-            <Ellipsis />
-            更多配置
-            <div className="spacer" />
-            {more ? <ChevronDown /> : <ChevronRight />}
-          </button>
-          {more && <div className="subNav">{extra.map(row)}</div>}
+          {navSections.map((section) => (
+            <section key={section.label}>
+              <h3>{section.label}</h3>
+              {section.items.map(row)}
+            </section>
+          ))}
         </nav>
-        <footer>
-          <button className="navItem" aria-label="方案管理" onClick={() => show({ type: 'profiles' })}>
-            <Layers3 />
-            方案管理{profiles.length > 0 && <small>{profiles.length}</small>}
-          </button>
-          <button className="navItem" onClick={() => show({ type: 'history' })}>
-            <History />
-            备份记录
-          </button>
-          <button className="navItem" onClick={() => show({ type: 'command' })}>
-            <Terminal />
-            启动参数
-          </button>
-          <a
-            className="navItem"
-            href="https://code.claude.com/docs/en/settings-reference"
-            target="_blank"
-            rel="noreferrer"
+        <div className="navBottom">
+          <button
+            type="button"
+            className={
+              'configSwitch' +
+              (environment.projectConflict
+                ? ' conflict'
+                : environment.configDir.exists
+                  ? ' online'
+                  : '')
+            }
+            aria-label="配置目录检测"
+            title={`${CONFIG_SOURCE_LABELS[environment.configSource] || '配置目录'} · ${
+              environment.configDir.exists ? '已检测到' : '尚未创建'
+            } · ${environment.configDir.path}`}
+            onClick={() => show({ type: 'location' })}
           >
-            <BookOpen />
-            官方文档
-            <div className="spacer" />
-            <ArrowUpRight />
-          </a>
-        </footer>
+            <i />
+            <span>{configDirLabel(environment)}</span>
+            <ChevronRight size={14} />
+          </button>
+          <button
+            type="button"
+            className="iconBtn"
+            onClick={onTheme}
+            title={dark ? '浅色模式' : '深色模式'}
+            aria-label={dark ? '浅色模式' : '深色模式'}
+          >
+            {dark ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+        </div>
       </aside>
     </>
   )
@@ -450,16 +434,25 @@ function App({ initial }) {
   const [expand, expandPreview] = useState(null)
   const [busy, setBusy] = useState(false)
   const [search, searchText] = useState('')
+  const [guideInitial, setGuideInitial] = useState()
   const [focus, setFocus] = useState('')
   const [menu, openMenu] = useState(false)
   const [toast, message] = useState('')
   const [usageDays, setUsageDays] = useState(365)
   const [usage, setUsage] = useState({ key: null, data: null, loading: false, error: '' })
+  const [dark, setDark] = useState(initialDark)
+  useEffect(() => {
+    const theme = dark ? 'dark' : 'light'
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('theme', theme)
+    } catch {}
+  }, [dark])
   const usageCache = useRef(null)
   if (!usageCache.current) usageCache.current = createUsageCache(getUsageStats)
   const usageSeq = useRef(0)
-  const searchBox = useRef(),
-    delay = useRef()
+  const guideSeq = useRef(0)
+  const delay = useRef()
   function loadUsage(days, force = false) {
     const key = days || 0
     const seq = ++usageSeq.current
@@ -495,6 +488,7 @@ function App({ initial }) {
     if (page === 'overview') loadUsage(usageDays)
   }, [page, usageDays])
   const disk = state.scopes[scope]
+  const environment = configEnvironment(state)
   const draft = drafts[scope] || init(disk)
   const { data, error } = parse(draft.raw)
   const issues = error ? [{ path: '', level: 'error', message: error }] : check(data, scope)
@@ -529,16 +523,51 @@ function App({ initial }) {
     updateDrafts((prev) => ({ ...prev, [scope]: { ...draft, raw, modified: true } }))
   }
   function setSearch(v) {
-    if (v.trim() && special) {
-      setScope(last)
-      setPage('common')
-    }
     searchText(v)
     setFocus('')
     if (!error) setMode('form')
     window.scrollTo(0, 0)
   }
+  function openDocs(href) {
+    if (!href) return
+    if (window.__TAURI_INTERNALS__)
+      openExternal(href).catch((err) => notify(err?.message || String(err)))
+    else window.open(href, '_blank', 'noopener,noreferrer')
+  }
+  function runSearchAction(action) {
+    if (action.type === 'page') {
+      go(action.page)
+      return
+    }
+    if (action.type === 'action') {
+      if (action.action === 'docs') openDocs(action.href)
+      else show({ type: action.action })
+      return
+    }
+    if (action.type === 'setting') {
+      const target = standard.includes(scope) ? scope : last
+      setScope(target)
+      if (standard.includes(target)) lastScope(target)
+      setPage('all')
+      setFocus('')
+      setSearch(action.key.split('.')[0])
+      setMode('form')
+      openMenu(false)
+      window.scrollTo(0, 0)
+      return
+    }
+    if (action.type === 'guide') {
+      guideSeq.current += 1
+      setGuideInitial({ tab: action.tab, q: action.q, seq: guideSeq.current })
+      setPage('guide')
+      setSearch('')
+      setFocus('')
+      openMenu(false)
+      window.scrollTo(0, 0)
+    }
+  }
   function navigate(s, p, k = '') {
+    setGuideInitial(undefined)
     setScope(s)
     if (standard.includes(s)) lastScope(s)
     setPage(p)
@@ -550,6 +579,7 @@ function App({ initial }) {
     if (k) setTimeout(() => document.getElementById('field-' + k)?.scrollIntoView({ block: 'center' }), 70)
   }
   function go(p) {
+    setGuideInitial(undefined)
     if (p === 'overview' || p === 'guide' || p === 'extensions') {
       setPage(p)
       searchText('')
@@ -744,8 +774,7 @@ function App({ initial }) {
       }
       if ((e.key === '/' && !input) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
         e.preventDefault()
-        if (window.innerWidth <= 920) openMenu(true)
-        searchBox.current?.focus()
+        show({ type: 'search' })
       } else if (e.key === 'Escape') {
         openMenu(false)
         if (!input) setSearch('')
@@ -802,7 +831,17 @@ function App({ initial }) {
   return (
     <>
       <Side
-        {...{ scope, page, go, show, search, setSearch, searchBox, menu, profiles: state.profiles }}
+        {...{
+          page,
+          go,
+          show,
+          onSearch: () => show({ type: 'search' }),
+          menu,
+          profiles: state.profiles,
+          environment,
+          dark,
+          onTheme: () => setDark((v) => !v),
+        }}
         close={() => openMenu(false)}
       />
       <div className="workspace">
@@ -829,7 +868,15 @@ function App({ initial }) {
         <main>
           {special ? (
             page === 'guide' ? (
-              <Guide notify={notify} />
+              <Guide
+                key={
+                  guideInitial
+                    ? `${guideInitial.tab}|${guideInitial.q}|${guideInitial.seq}`
+                    : 'default'
+                }
+                notify={notify}
+                initial={guideInitial}
+              />
             ) : page === 'extensions' ? (
               <Extensions notify={notify} mergeState={mergeAux} tick={extTick} />
             ) : (
@@ -953,7 +1000,9 @@ function App({ initial }) {
         </main>
       </div>
       {modal &&
-        (modal.type === 'command' ? (
+        (modal.type === 'search' ? (
+          <SearchDialog close={close} run={runSearchAction} />
+        ) : modal.type === 'command' ? (
           <Command
             {...{ notify, close, flags, setFlags }}
             path={standard.includes(scope) && disk.exists && !disk.readonly ? disk.path : ''}
@@ -978,6 +1027,7 @@ function App({ initial }) {
               check,
               notify,
               chooseProject: switchProject,
+              environment,
             }}
             changes={diff}
             reset={() => submit('state', undefined, (res) => refresh(scope, 'reset', res))}
