@@ -75,6 +75,7 @@ import { Preview, Tips, IconBtn, Issues } from './ui.jsx'
 import { Overview, UsagePage } from './usage.jsx'
 import { createUsageCache } from './usage.mjs'
 import { WindowControls } from './window.jsx'
+import { Guide } from './guide.jsx'
 import { Extensions } from './extensions.jsx'
 import './styles.css'
 
@@ -123,6 +124,7 @@ const nav = [
   ['plugins', Blocks],
   ['memory', Brain],
   ['extensions', FolderCog, '扩展文件'],
+  ['guide', BookOpen, '参考中心'],
   ['interface', Monitor],
 ]
 const extra = [
@@ -277,7 +279,8 @@ function Top({
     }
   }, [])
   if (special) {
-    const PageIcon = page === 'usage' ? ChartColumn : page === 'extensions' ? FolderCog : LayoutDashboard
+    const PageIcon =
+      page === 'usage' ? ChartColumn : page === 'guide' ? BookOpen : page === 'extensions' ? FolderCog : LayoutDashboard
     return (
       <header className="top" data-tauri-drag-region="">
         <button className="mobileMenu iconBtn" aria-label="打开导航" onClick={openMenu}>
@@ -288,16 +291,18 @@ function Top({
           {pages[page]}
         </span>
         <div className="spacer" data-tauri-drag-region="" />
-        <button
-          type="button"
-          className={'iconBtn' + (refreshing ? ' spinning' : '')}
-          aria-label={page === 'extensions' ? '重新读取扩展文件' : '重新扫描本地记录'}
-          title={page === 'extensions' ? '重新读取扩展文件' : '重新扫描本地记录'}
-          disabled={refreshing}
-          onClick={onRefresh}
-        >
-          <RefreshCw size={17} />
-        </button>
+        {page !== 'guide' && (
+          <button
+            type="button"
+            className={'iconBtn' + (refreshing ? ' spinning' : '')}
+            aria-label={page === 'extensions' ? '重新读取扩展文件' : '重新扫描本地记录'}
+            title={page === 'extensions' ? '重新读取扩展文件' : '重新扫描本地记录'}
+            disabled={refreshing}
+            onClick={onRefresh}
+          >
+            <RefreshCw size={17} />
+          </button>
+        )}
         <WindowControls />
       </header>
     )
@@ -438,7 +443,7 @@ function App({ initial }) {
     user: init(initial.scopes.user, !initial.scopes.user.exists && !initial.scopes.user.error),
   }))
   const [page, setPage] = useState('overview')
-  const special = ['overview', 'usage', 'extensions'].includes(page)
+  const special = ['overview', 'usage', 'guide', 'extensions'].includes(page)
   const [extTick, setExtTick] = useState(0)
   const [last, lastScope] = useState('user')
   const [mode, setMode] = useState(initial.scopes.user.raw != null ? 'json' : 'form')
@@ -548,7 +553,7 @@ function App({ initial }) {
     if (k) setTimeout(() => document.getElementById('field-' + k)?.scrollIntoView({ block: 'center' }), 70)
   }
   function go(p) {
-    if (p === 'overview' || p === 'usage' || p === 'extensions') {
+    if (p === 'overview' || p === 'usage' || p === 'guide' || p === 'extensions') {
       setPage(p)
       searchText('')
       setFocus('')
@@ -813,6 +818,7 @@ function App({ initial }) {
           special={special}
           refreshing={
             special &&
+            page !== 'guide' &&
             page !== 'extensions' &&
             usage.key === (page === 'overview' ? 365 : usageDays || 0) &&
             usage.loading
@@ -842,6 +848,8 @@ function App({ initial }) {
                 onDays={setUsageDays}
                 onRefresh={() => loadUsage(usageDays, true)}
               />
+            ) : page === 'guide' ? (
+              <Guide notify={notify} />
             ) : (
               <Extensions notify={notify} mergeState={mergeAux} tick={extTick} />
             )
