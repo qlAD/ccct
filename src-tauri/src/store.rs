@@ -793,6 +793,7 @@ impl<'a> Store<'a> {
             profiles,
             backups,
             warnings,
+            environment: self.loc.environment(),
         })
     }
 

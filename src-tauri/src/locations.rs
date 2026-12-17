@@ -1,4 +1,5 @@
 use crate::fsutil::{compact_json, hash_hex, normalize_path, path_string};
+use crate::models::{EnvironmentInfo, PathInfo};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -58,7 +59,21 @@ pub struct Locations {
     pub private_dir: PathBuf,
     pub policy_dir: PathBuf,
     pub user_dir: PathBuf,
+    pub config_source: &'static str,
     pub targets: HashMap<String, PathBuf>,
+}
+
+fn resolve_config(
+    home_override: Option<&Path>,
+    env_value: Option<String>,
+) -> (Option<PathBuf>, &'static str) {
+    if home_override.is_some() {
+        return (None, "home");
+    }
+    match env_value.filter(|v| !v.is_empty()) {
+        Some(v) => (Some(normalize_path(Path::new(&v))), "env"),
+        None => (None, "default"),
+    }
 }
 
 fn system_policy_dir() -> PathBuf {
@@ -78,14 +93,8 @@ impl Locations {
                 .map(|p| p.to_path_buf())
                 .unwrap_or_else(crate::fsutil::home_dir),
         );
-        let custom = if home_override.is_none() {
-            std::env::var("CLAUDE_CONFIG_DIR")
-                .ok()
-                .filter(|v| !v.is_empty())
-                .map(|v| normalize_path(Path::new(&v)))
-        } else {
-            None
-        };
+        let (custom, config_source) =
+            resolve_config(home_override, std::env::var("CLAUDE_CONFIG_DIR").ok());
         let user_dir = custom.clone().unwrap_or_else(|| root.join(".claude"));
         let global_file = if custom.is_some() {
             user_dir.join(".claude.json")
@@ -121,7 +130,25 @@ impl Locations {
             private_dir,
             policy_dir,
             user_dir,
+            config_source,
             targets,
+        }
+    }
+
+    pub fn environment(&self) -> EnvironmentInfo {
+        let info = |path: &Path| PathInfo {
+            path: path_string(path),
+            exists: std::fs::symlink_metadata(path)
+                .map(|m| m.is_dir() && !m.file_type().is_symlink())
+                .unwrap_or(false),
+        };
+        EnvironmentInfo {
+            config_dir: info(&self.user_dir),
+            config_source: self.config_source.to_string(),
+            project: info(&self.project),
+            project_conflict: self.project_conflicts_with_user(),
+            policy_dir: info(&self.policy_dir),
+            data_dir: info(&self.private_dir),
         }
     }
 
@@ -160,4 +187,49 @@ pub fn revision(path: &Path, scope: &str, project: &str, raw: Option<&str>) -> S
         }
     }
     hash_hex(&input)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn resolve_config_classifies_default_env_and_home() {
+        let (custom, source) = resolve_config(None, None);
+        assert_eq!(source, "default");
+        assert!(custom.is_none());
+        let (custom, source) = resolve_config(None, Some(String::new()));
+        assert_eq!(source, "default");
+        assert!(custom.is_none());
+        let (custom, source) = resolve_config(None, Some("/tmp/custom-claude/".into()));
+        assert_eq!(source, "env");
+        assert_eq!(custom.unwrap(), normalize_path(Path::new("/tmp/custom-claude/")));
+        let (custom, source) =
+            resolve_config(Some(Path::new("/tmp/home")), Some("/tmp/ignored".into()));
+        assert_eq!(source, "home");
+        assert!(custom.is_none());
+    }
+
+    #[test]
+    fn environment_reports_paths_existence_and_conflict() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home");
+        let project = dir.path().join("work");
+        fs::create_dir_all(&home).unwrap();
+        fs::create_dir_all(&project).unwrap();
+        let loc = Locations::new(&project, Some(&home));
+        let env = loc.environment();
+        assert_eq!(env.config_source, "home");
+        assert_eq!(PathBuf::from(&env.config_dir.path), home.join(".claude"));
+        assert!(!env.config_dir.exists);
+        assert_eq!(PathBuf::from(&env.project.path), project);
+        assert!(env.project.exists);
+        assert!(!env.project_conflict);
+        assert_eq!(PathBuf::from(&env.policy_dir.path), home.join("ClaudeCode"));
+        assert_eq!(PathBuf::from(&env.data_dir.path), home.join(".ccct"));
+        fs::create_dir(home.join(".claude")).unwrap();
+        assert!(loc.environment().config_dir.exists);
+        assert!(Locations::new(&home, Some(&home)).environment().project_conflict);
+    }
 }
