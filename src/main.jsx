@@ -6,7 +6,6 @@ import {
   Boxes,
   Braces,
   Brain,
-  ChartColumn,
   Check,
   ChevronDown,
   ChevronRight,
@@ -71,7 +70,7 @@ import {
 import { Form, fields, queryFields } from './fields.jsx'
 import { Command, Operations } from './secondary.jsx'
 import { Preview, Tips, IconBtn, Issues } from './ui.jsx'
-import { Overview, UsagePage } from './usage.jsx'
+import { UsagePage } from './usage.jsx'
 import { createUsageCache } from './usage.mjs'
 import { WindowControls } from './window.jsx'
 import './styles.css'
@@ -109,7 +108,6 @@ Object.assign(hints, {
 })
 const nav = [
   ['overview', LayoutDashboard, '概览'],
-  ['usage', ChartColumn, '用量统计'],
   ['common', Star, '常用设置'],
   ['all', LayoutGrid, '全部设置'],
   ['model', Cpu],
@@ -274,14 +272,13 @@ function Top({
     }
   }, [])
   if (special) {
-    const PageIcon = page === 'usage' ? ChartColumn : LayoutDashboard
     return (
       <header className="top" data-tauri-drag-region="">
         <button className="mobileMenu iconBtn" aria-label="打开导航" onClick={openMenu}>
           <Menu size={20} />
         </button>
         <span className="topContext" data-tauri-drag-region="">
-          <PageIcon size={16} />
+          <LayoutDashboard size={16} />
           {pages[page]}
         </span>
         <div className="spacer" data-tauri-drag-region="" />
@@ -435,7 +432,7 @@ function App({ initial }) {
     user: init(initial.scopes.user, !initial.scopes.user.exists && !initial.scopes.user.error),
   }))
   const [page, setPage] = useState('overview')
-  const special = ['overview', 'usage'].includes(page)
+  const special = page === 'overview'
   const [last, lastScope] = useState('user')
   const [mode, setMode] = useState(initial.scopes.user.raw != null ? 'json' : 'form')
   const [modal, showModal] = useState(null)
@@ -446,7 +443,7 @@ function App({ initial }) {
   const [focus, setFocus] = useState('')
   const [menu, openMenu] = useState(false)
   const [toast, message] = useState('')
-  const [usageDays, setUsageDays] = useState(30)
+  const [usageDays, setUsageDays] = useState(365)
   const [usage, setUsage] = useState({ key: null, data: null, loading: false, error: '' })
   const usageCache = useRef(null)
   if (!usageCache.current) usageCache.current = createUsageCache(getUsageStats)
@@ -485,8 +482,7 @@ function App({ initial }) {
       })
   }
   useEffect(() => {
-    if (page === 'overview') loadUsage(365)
-    else if (page === 'usage') loadUsage(usageDays)
+    if (page === 'overview') loadUsage(usageDays)
   }, [page, usageDays])
   const disk = state.scopes[scope]
   const draft = drafts[scope] || init(disk)
@@ -544,7 +540,7 @@ function App({ initial }) {
     if (k) setTimeout(() => document.getElementById('field-' + k)?.scrollIntoView({ block: 'center' }), 70)
   }
   function go(p) {
-    if (p === 'overview' || p === 'usage') {
+    if (p === 'overview') {
       setPage(p)
       searchText('')
       setFocus('')
@@ -782,31 +778,19 @@ function App({ initial }) {
           openMenu={() => openMenu(true)}
           apply={beginApply}
           special={special}
-          refreshing={
-            special && usage.key === (page === 'overview' ? 365 : usageDays || 0) && usage.loading
-          }
-          onRefresh={() => loadUsage(page === 'overview' ? 365 : usageDays, true)}
+          refreshing={special && usage.key === (usageDays || 0) && usage.loading}
+          onRefresh={() => loadUsage(usageDays, true)}
         />
         <main>
           {special ? (
-            page === 'overview' ? (
-              <Overview
-                data={usage.key === 365 ? usage.data : null}
-                loading={usage.key === 365 && usage.loading}
-                error={usage.key === 365 ? usage.error : ''}
-                onRefresh={() => loadUsage(365, true)}
-                onOpenDetail={() => go('usage')}
-              />
-            ) : (
-              <UsagePage
-                data={usage.key === (usageDays || 0) ? usage.data : null}
-                loading={usage.key === (usageDays || 0) && usage.loading}
-                error={usage.key === (usageDays || 0) ? usage.error : ''}
-                days={usageDays}
-                onDays={setUsageDays}
-                onRefresh={() => loadUsage(usageDays, true)}
-              />
-            )
+            <UsagePage
+              data={usage.key === (usageDays || 0) ? usage.data : null}
+              loading={usage.key === (usageDays || 0) && usage.loading}
+              error={usage.key === (usageDays || 0) ? usage.error : ''}
+              days={usageDays}
+              onDays={setUsageDays}
+              onRefresh={() => loadUsage(usageDays, true)}
+            />
           ) : (
             <>
           <div className="pageTitle">

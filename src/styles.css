@@ -1638,7 +1638,6 @@ body:has(dialog[open]) {
 }
 
 /* ------------------------------ usage stats ------------------------------ */
-.usageOverview,
 .usagePage {
   --tok-input: #257de0;
   --tok-output: #f47230;
@@ -1651,7 +1650,6 @@ body:has(dialog[open]) {
   gap: 20px;
   min-width: 0;
 }
-.usageOverview.refreshing .usageContent,
 .usagePage.refreshing .usageContent {
   opacity: 0.55;
   transition: opacity 0.15s;
@@ -2132,7 +2130,6 @@ body:has(dialog[open]) {
   .usageCardBody {
     padding: 15px 15px 17px;
   }
-  .usageOverview .cardTitle,
   .usagePage .cardTitle {
     padding-inline: 15px;
   }

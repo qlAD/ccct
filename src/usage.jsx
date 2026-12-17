@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Activity, ArrowRight, Flame, RefreshCw } from 'lucide-react'
+import { Activity, Flame, RefreshCw } from 'lucide-react'
 import {
   buildHeatmapWeeks,
   buildTrend,
@@ -482,65 +482,6 @@ function SessionsTable({ sessions, totalSessions }) {
   )
 }
 
-export function Overview({ data, loading, error, onRefresh = () => {}, onOpenDetail = () => {} }) {
-  const refreshing = loading && data
-  const heatmapHasUsage = (data?.heatmap?.days || []).some(
-    (d) => num(d.totalTokens) > 0 || num(d.requests) > 0,
-  )
-  return (
-    <div className={'usageOverview' + (refreshing ? ' refreshing' : '')}>
-      <div className="pageTitle">
-        <div className="headline">
-          <h1>概览</h1>
-          <div className="byline">本机 Claude Code 会话记录 · 最近 12 个月</div>
-        </div>
-        <button type="button" className="btn small" onClick={onOpenDetail}>
-          查看用量明细
-          <ArrowRight size={14} />
-        </button>
-      </div>
-      {!data && <StateBlock loading={loading} error={error} onRetry={onRefresh} />}
-      {data && (
-        <div className="usageContent">
-          <ErrorBanner error={error} onRetry={onRefresh} />
-          <MetricCards summary={data.summary} />
-          <section className="card usageHeatmapCard">
-            <div className="cardTitle">
-              <Flame size={18} />
-              <h2>Token 热力图</h2>
-              <span className="muted usagePeriod">
-                {data.heatmap?.start} 至 {data.heatmap?.end}
-              </span>
-              <div className="spacer" />
-              <button
-                type="button"
-                className="iconBtn"
-                aria-label="重新扫描本地记录"
-                title="重新扫描本地记录"
-                onClick={onRefresh}
-              >
-                <RefreshCw size={16} />
-              </button>
-            </div>
-            <div className="usageCardBody">
-              <Heatmap heatmap={data.heatmap} />
-              {num(data.summary?.requests) === 0 &&
-                (heatmapHasUsage ? (
-                  <EmptyState
-                    title="近 12 个月暂无用量记录"
-                    hint="热力图仍显示最近 371 天的记录；可前往用量统计查看其他时间范围。"
-                  />
-                ) : (
-                  <EmptyState />
-                ))}
-            </div>
-          </section>
-        </div>
-      )}
-    </div>
-  )
-}
-
 export function UsagePage({
   data,
   loading,
@@ -551,12 +492,13 @@ export function UsagePage({
 }) {
   const refreshing = loading && data
   const warnings = data?.warnings || []
+  const hasUsage = num(data?.summary?.requests) > 0
   return (
     <div className={'usagePage' + (refreshing ? ' refreshing' : '')}>
       <div className="pageTitle">
         <div className="headline">
-          <h1>用量统计</h1>
-          <div className="byline">按本机会话记录汇总 token、请求与缓存命中情况</div>
+          <h1>概览</h1>
+          <div className="byline">本机 Claude Code 会话记录 · 用量统计与 Token 热力图</div>
         </div>
         <button
           type="button"
@@ -587,13 +529,25 @@ export function UsagePage({
         <div className="usageContent">
           <ErrorBanner error={error} onRetry={onRefresh} />
           <MetricCards summary={data.summary} />
-          {num(data.summary?.requests) === 0 ? (
+          <section className="card usageHeatmapCard">
+            <div className="cardTitle">
+              <Flame size={18} />
+              <h2>Token 热力图</h2>
+              <span className="muted usagePeriod">
+                {data.heatmap?.start} 至 {data.heatmap?.end}
+              </span>
+            </div>
+            <div className="usageCardBody">
+              <Heatmap heatmap={data.heatmap} />
+            </div>
+          </section>
+          {!hasUsage ? (
             data.range?.days == null ? (
               <EmptyState />
             ) : (
               <EmptyState
                 title="该时间范围内暂无用量记录"
-                hint="可切换更长的时间范围，或点击刷新重新扫描本地会话记录。"
+                hint="可切换更长的时间范围，或点击刷新重新扫描本地会话记录；热力图仍显示最近 12 个月的记录。"
               />
             )
           ) : (

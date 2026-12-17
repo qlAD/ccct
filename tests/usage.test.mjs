@@ -133,7 +133,7 @@ const { outputFiles } = await build({
     },
   ],
 })
-const { Overview, UsagePage } = await import(
+const { UsagePage } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64')
 )
 
@@ -231,41 +231,17 @@ function emptySample() {
   })
 }
 
-test('Overview renders metrics, heatmap cells, detail entry and empty/loading/error states', () => {
-  const html = renderToStaticMarkup(createElement(Overview, { data: sample(), loading: false, error: '' }))
-  for (const text of ['概览', 'Token 热力图', '560', '请求数', '会话数', '缓存命中率', '查看用量明细']) {
-    assert.ok(html.includes(text), text)
-  }
-  assert.equal((html.match(/class="hmCell/g) || []).length, 371)
-  assert.match(html, /aria-label="2026-12-16：[^"]*20/)
-  const empty = renderToStaticMarkup(createElement(Overview, { data: emptySample(), loading: false, error: '' }))
-  assert.ok(empty.includes('尚未在本机找到 Claude Code 会话记录'))
-  assert.ok(empty.includes('~/.claude/projects'))
-  const rangeEmpty = emptySample()
-  rangeEmpty.heatmap.days = rangeEmpty.heatmap.days.map((d, i) =>
-    i === 0 ? { ...d, totalTokens: 20, requests: 2 } : d,
-  )
-  const scoped = renderToStaticMarkup(createElement(Overview, { data: rangeEmpty, loading: false, error: '' }))
-  assert.ok(scoped.includes('近 12 个月暂无用量记录'))
-  assert.ok(!scoped.includes('尚未在本机找到 Claude Code 会话记录'))
-  const loading = renderToStaticMarkup(createElement(Overview, { data: null, loading: true, error: '' }))
-  assert.ok(loading.includes('正在扫描本地会话记录'))
-  const error = renderToStaticMarkup(createElement(Overview, { data: null, loading: false, error: '读取失败' }))
-  assert.ok(error.includes('读取失败'))
-  assert.ok(error.includes('重试'))
-  const refreshError = renderToStaticMarkup(
-    createElement(Overview, { data: sample(), loading: false, error: '刷新失败', onRefresh() {} }),
-  )
-  assert.ok(refreshError.includes('刷新失败'))
-  assert.ok(refreshError.includes('重试'))
-})
-
-test('UsagePage renders range controls and breakdowns; only selected range is aria-pressed', () => {
+test('merged overview renders metrics, heatmap, range controls and breakdowns in one page', () => {
   const html = renderToStaticMarkup(
     createElement(UsagePage, { data: sample(), loading: false, error: '', days: 30, onDays() {}, onRefresh() {} }),
   )
   for (const text of [
-    '用量统计',
+    '概览',
+    'Token 热力图',
+    '560',
+    '请求数',
+    '会话数',
+    '缓存命中率',
     '近 7 天',
     '近 30 天',
     '近 90 天',
@@ -282,13 +258,20 @@ test('UsagePage renders range controls and breakdowns; only selected range is ar
   ]) {
     assert.ok(html.includes(text), text)
   }
+  assert.ok(!html.includes('查看用量明细'))
+  assert.equal((html.match(/class="hmCell/g) || []).length, 371)
+  assert.match(html, /aria-label="2026-12-16：[^"]*20/)
   assert.equal((html.match(/aria-pressed="true"/g) || []).length, 1)
   assert.match(html, /aria-pressed="true">近 30 天/)
+})
+
+test('merged overview shows range and machine empty states while keeping the heatmap', () => {
   const empty = renderToStaticMarkup(
     createElement(UsagePage, { data: emptySample(), loading: false, error: '', days: 30, onDays() {}, onRefresh() {} }),
   )
   assert.ok(empty.includes('该时间范围内暂无用量记录'))
   assert.ok(empty.includes('请求数'))
+  assert.equal((empty.match(/class="hmCell/g) || []).length, 371)
   const allTimeEmpty = emptySample()
   allTimeEmpty.range = { days: null, start: '2026-12-16', end: '2026-12-16' }
   const machineEmpty = renderToStaticMarkup(
@@ -296,8 +279,15 @@ test('UsagePage renders range controls and breakdowns; only selected range is ar
   )
   assert.ok(machineEmpty.includes('尚未在本机找到 Claude Code 会话记录'))
   assert.ok(machineEmpty.includes('~/.claude/projects'))
+})
+
+test('merged overview handles loading, error and refresh error states', () => {
+  const loading = renderToStaticMarkup(
+    createElement(UsagePage, { data: null, loading: true, error: '', days: 365, onDays() {}, onRefresh() {} }),
+  )
+  assert.ok(loading.includes('正在扫描本地会话记录'))
   const error = renderToStaticMarkup(
-    createElement(UsagePage, { data: null, loading: false, error: '读取失败', days: 30, onDays() {}, onRefresh() {} }),
+    createElement(UsagePage, { data: null, loading: false, error: '读取失败', days: 365, onDays() {}, onRefresh() {} }),
   )
   assert.ok(error.includes('读取失败'))
   assert.ok(error.includes('重试'))
