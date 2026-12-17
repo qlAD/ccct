@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题报告
+    url: https://github.com/qlAD/ccct/security/advisories/new
+    about: 请通过 GitHub 私密漏洞报告提交安全问题，不要在公开 issue 中包含敏感信息。
+  - name: 使用文档
+    url: https://github.com/qlAD/ccct/blob/main/README.md
+    about: 提交前请先阅读 README，了解作用域、安全边界与隔离试用方式。

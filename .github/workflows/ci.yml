@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Linux)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libxdo-dev \
+            libssl-dev \
+            build-essential \
+            xvfb
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Setup Chromium
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Check version consistency
+        run: npm run version:check
+
+      - name: Node tests
+        run: npm run test:unit
+
+      - name: Rust tests
+        run: npm run test:rust
+
+      - name: Build renderer and run UI flow tests
+        run: npm run test:ui
+        env:
+          CHROMIUM: ${{ steps.setup-chrome.outputs.chrome-path }}

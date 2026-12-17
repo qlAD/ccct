@@ -39,6 +39,7 @@ const header = (file, length = 4) => {
   }
 }
 const isElf = (file) => header(file).equals(Buffer.from([0x7f, 0x45, 0x4c, 0x46]))
+const isRpm = (file) => header(file).equals(Buffer.from([0xed, 0xab, 0xee, 0xdb]))
 const isMacho = (file) => {
   const bytes = header(file)
   const magic = bytes.readUInt32BE(0)
@@ -73,6 +74,28 @@ if (process.platform === 'linux') {
       version.status === 0 && version.stdout.trim() === pkg.version,
       version.stdout.trim(),
     )
+  }
+  const rpmDir = path.join(root, 'src-tauri/target/release/bundle/rpm')
+  const rpms = list(rpmDir, (name) => name.endsWith('.rpm'))
+  if (rpms.length) {
+    check('.rpm 安装包为 RPM 格式', isRpm(rpms[0]), rpms[0])
+    check(
+      '.rpm 文件名包含版本号',
+      path.basename(rpms[0]).includes(pkg.version),
+      path.basename(rpms[0]),
+    )
+  }
+  const appImageDir = path.join(root, 'src-tauri/target/release/bundle/appimage')
+  const appImages = list(appImageDir, (name) => name.endsWith('.AppImage'))
+  const updaterEnabled = process.env.UPDATER_ENABLED === 'true'
+  if (updaterEnabled) {
+    check('生成 AppImage（Linux 自动更新依赖 AppImage）', appImages.length > 0, appImageDir)
+  }
+  if (appImages.length) {
+    check('AppImage 为 ELF 可执行文件', isElf(appImages[0]), appImages[0])
+    if (updaterEnabled) {
+      check('AppImage 生成 .sig 更新签名', exists(appImages[0] + '.sig'), appImages[0] + '.sig')
+    }
   }
   if (!noGui && fs.existsSync(binary)) {
     const wrapper = process.env.DISPLAY ? null : 'xvfb-run'
@@ -176,6 +199,11 @@ if (process.platform === 'linux') {
   check('生成 macOS .dmg', dmgs.length > 0, dmgDir)
   const binary = path.join(base, 'bundle/macos/CCCT.app/Contents/MacOS/ccct')
   check('CCCT.app 可执行文件为 Mach-O', exists(binary) && isMacho(binary), binary)
+  if (process.env.UPDATER_ENABLED === 'true') {
+    const archive = path.join(base, 'bundle/macos/CCCT.app.tar.gz')
+    check('生成 macOS 更新归档 CCCT.app.tar.gz', exists(archive), archive)
+    check('macOS 更新归档生成 .sig 签名', exists(archive + '.sig'), archive + '.sig')
+  }
   if (!noGui) {
     console.log('ok - macOS 仅校验产物结构（桌面冒烟在 Linux Xvfb 执行）')
   }
@@ -188,6 +216,10 @@ if (process.platform === 'linux') {
   const installers = list(nsisDir, (name) => name.endsWith('.exe'))
   check('生成 .msi 安装包', msis.length > 0, msiDir)
   check('生成 NSIS 安装包', installers.length > 0, nsisDir)
+  if (process.env.UPDATER_ENABLED === 'true') {
+    const signatures = installers.filter((file) => exists(file + '.sig'))
+    check('NSIS 安装包生成 .sig 更新签名', signatures.length > 0, nsisDir + '/*.exe.sig')
+  }
   if (!noGui) {
     console.log('ok - Windows 仅校验产物结构（桌面冒烟在 Linux Xvfb 执行）')
   }
