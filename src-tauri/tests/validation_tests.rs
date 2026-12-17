@@ -203,6 +203,13 @@ fn env_allows_custom_strings_identifies_scope_exclusions_and_never_echoes_creden
     assert!(warn_paths(&draft, "local", &c).contains(&"env.CLAUDE_CONFIG_DIR".into()));
     assert!(!serde_json::to_string(&issues).unwrap().contains("never echo this"));
     assert!(warn_paths(&json!({"env": {"OTEL_LOG_USER_PROMPTS": "0"}}), "project", &c).is_empty());
+    let startup = warn_paths(
+        &json!({"env": {"CLAUDE_CODE_SESSION_ID": "x", "CLAUDECODE": "1"}}),
+        "user",
+        &c,
+    );
+    assert!(startup.contains(&"env.CLAUDE_CODE_SESSION_ID".into()));
+    assert!(startup.contains(&"env.CLAUDECODE".into()));
 }
 
 #[test]

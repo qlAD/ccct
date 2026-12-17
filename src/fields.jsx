@@ -18,6 +18,7 @@ import { entries, categories, envVars, schema, resolveSchema } from '../shared/c
 import { standard, mcpScopes, scopeTitles, pretty, owns, instructions, object } from './core.mjs'
 import { IconBtn, Modal, Code } from './ui.jsx'
 import ComplexEditor from './editors/ComplexEditor.jsx'
+import { ModelSettings, Plugins } from './editors/Builders.jsx'
 import { KeyEditor } from './secondary.jsx'
 
 export const common = [
@@ -341,7 +342,7 @@ function Row({ field, scope, data, setData, issues, search, navigate, autoOpen }
           {key === 'bindings' ? (
             <KeyEditor value={value} change={change} />
           ) : (
-            <ComplexEditor field={field} value={value} onChange={change} search={search} />
+            <ComplexEditor field={field} value={value} onChange={change} search={search} scope={scope} />
           )}
         </div>
       )}
@@ -445,7 +446,7 @@ function InstructionFiles({ data, setData }) {
   )
 }
 export function Form(props) {
-  const { page, scope, data, search, navigate, focus } = props
+  const { page, scope, data, search, navigate, focus, notify } = props
   const [filter, setFilter] = useState('')
   const [view, setView] = useState('scope')
   const q = search.toLowerCase().trim()
@@ -530,6 +531,9 @@ export function Form(props) {
     }
   } else {
     items = known.filter((f) => f.category === page)
+    if (page === 'plugins')
+      items = items.filter((f) => !['enabledPlugins', 'extraKnownMarketplaces'].includes(f.key))
+    if (page === 'model') items = items.filter((f) => f.key !== 'modelSettings')
   }
   if (items.length)
     groups.push([
@@ -612,6 +616,10 @@ export function Form(props) {
         </div>
       )}
       {page === 'memory' && !q && ['user', 'managed'].includes(scope) && <InstructionFiles {...props} />}
+      {page === 'plugins' && !q && (
+        <Plugins data={data} setData={props.setData} scope={scope} notify={notify} />
+      )}
+      {page === 'model' && !q && <ModelSettings data={data} setData={props.setData} />}
       {mcpScopes.includes(scope) && !q && (
         <div className="filterLine">
           {mcpScopes.map((s) => (
