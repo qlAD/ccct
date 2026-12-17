@@ -2171,6 +2171,136 @@ body:has(dialog[open]) {
   animation: usageSpin 0.8s linear infinite;
 }
 
+/* ------------------------------ extension files ------------------------------ */
+.extPage {
+  padding-bottom: 50px;
+}
+.extTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 14px;
+}
+.extTabs button,
+.extBase button {
+  border: 1px solid #e2e1db;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: #686962;
+  box-shadow: 0 1px 2px #3c2d1810;
+}
+.extTabs button:hover,
+.extBase button:hover {
+  background: var(--soft);
+  border-color: #c4c4bf;
+  color: var(--text);
+}
+.extTabs button[aria-pressed='true'],
+.extBase button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: #e9bca9;
+  color: var(--ink);
+  font-weight: 600;
+}
+.extToolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 6px;
+}
+.extBase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.extCard {
+  overflow: hidden;
+}
+.extBar,
+.extEditorHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #eeeee9;
+  flex-wrap: wrap;
+}
+.extEditorHead {
+  border-bottom: 0;
+}
+.extSelect {
+  flex: 1;
+  min-width: 180px;
+  font: 13px/1.5 var(--mono);
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+.extStatus {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.extFileHint {
+  margin: 12px 18px 0;
+}
+.extPath {
+  font: 12px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.extTextarea {
+  min-height: 44vh;
+  background: #fff;
+}
+.extIssues {
+  padding: 0 18px 14px;
+}
+.extError {
+  margin: 0 18px 16px;
+}
+.extState {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 26px 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.extCreate {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 24px 24px;
+}
+.extCreate h2 {
+  font-size: 16px;
+  margin: 0;
+}
+.extCreate label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 420px;
+}
+.extCreate input {
+  font: 14px/1.5 var(--mono);
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+.extActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+
 /* ------------------------------ all settings ------------------------------ */
 .summaryTools {
   display: flex;

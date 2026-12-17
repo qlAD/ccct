@@ -89,6 +89,7 @@ npm run build
 | MCP 与指令 | [MCP 服务](https://code.claude.com/docs/en/mcp)、[托管 MCP](https://code.claude.com/docs/en/managed-mcp)、[CLAUDE.md 指令与加载偏好](https://code.claude.com/docs/en/memory)。Markdown 按原文保存，不跟随文件引用 |
 | 快捷键 | [28 个上下文、142 个动作](https://code.claude.com/docs/en/keybindings)。支持按键序列和解除绑定，检查按键格式、保留键与重复映射 |
 | 启动参数 | [CLI 参数表](https://code.claude.com/docs/en/cli-reference#cli-flags) 的 83 个主选项，含旧选项提示。生成 PowerShell 或 Bash 命令，检查常见依赖和冲突。不会执行命令或保存终端参数 |
+| 扩展文件 | 侧栏「扩展文件」管理用户级与项目级的技能 `skills/<名称>/SKILL.md`、自定义命令 `commands/`、子代理 `agents/`、路径规则 `rules/`、动态工作流 `workflows/`、输出风格 `output-styles/`、终端主题 `themes/`（仅用户级），以及项目补充文件 `AGENTS.md`、`.claude/AGENTS.md`、`.worktreeinclude`。支持新建草稿、模板、`/命令` 文件头与 JSON 校验、文件列表与冲突检测，写入前同样自动备份 |
 | 专用构建器 | 「权限管理」提供默认权限模式说明、项目/本地作用域禁用、跳过权限确认二次确认、`disableBypassPermissionsMode` 联动、规则分类编辑与多类匹配提示、额外目录与读取限制；「插件与技能」提供插件启用开关、8 种市场来源表单与校验、兼容的 `additionalMarketplaces` 键，以及 `claude plugin <命令> <插件> --scope <范围>` 终端命令；「模型与响应」提供按模型设置思考强度，保留其他 `modelSettings` 字段。环境变量目录把仅启动环境可用或已弃用的变量标为「仅参考」，并在项目/本地范围提示受限变量与凭据风险 |
 
 ### 文件位置
@@ -101,14 +102,14 @@ npm run build
 | 用户、项目、目录和本地指令 | `~/.claude/CLAUDE.md`、`./CLAUDE.md`、`./.claude/CLAUDE.md`、`./CLAUDE.local.md` |
 | 托管策略、托管 MCP、托管指令 | 系统策略目录中的 `managed-settings.json`、`managed-settings.d/*.json`、`managed-mcp.json`、`CLAUDE.md`。支持查看、制作草稿和导出，由组织管理员部署 |
 
-共 15 个范围。项目路径严格取所选目录，不自动沿 Git 父目录查找或跳转主工作树。使用子目录或 worktree 时，请先按 [官方文件位置说明](https://code.claude.com/docs/en/settings) 选择正确目录。工具不会修改 Git 忽略规则，请避免提交个人配置和指令。
+共 15 个配置范围；扩展文件页面另按白名单管理上述目录中的扩展文件。项目路径严格取所选目录，不自动沿 Git 父目录查找或跳转主工作树。使用子目录或 worktree 时，请先按 [官方文件位置说明](https://code.claude.com/docs/en/settings) 选择正确目录。工具不会修改 Git 忽略规则，请避免提交个人配置和指令。
 
 ## 数据、安全与校验边界
 
 - **纯桌面 IPC**：页面只通过 Tauri 命令访问 Rust 后端；capabilities 仅开放 `core:default`、`dialog:default`、`opener:default`，CSP 限制脚本与连接来源。不监听本地端口，不上传配置、不调用模型、不执行导入的钩子或连接 MCP 服务；外部链接由 `open_external` 校验 `http/https/mailto` 后交给系统浏览器。
 - **SQLite 数据目录**：方案、备份与用量缓存（`usage_files`/`usage_events`，仅文件元数据与 token 数字，不含对话正文）保存在 `<home>/.ccct/ccct.db`（SQLite WAL，权限 `0600`），设备设置保存在 `<home>/.ccct/device-settings.json`（`lastProject`、`closeBehavior`）。首次启动若数据库为空，会自动迁移旧版 `~/.ccct/profiles/*.json` 与 `~/.ccct/backups/*.json`（校验旧 SHA-256 checksum，损坏条目跳过；原文件保留不删）。JSON 编辑器显示原始值；预览与导出可隐藏环境变量、请求头和常见凭据，无法识别任意命令、Markdown 或文本中的所有密钥。分享前请自行复核。
-- **校验体系**：共用同一份 `data/` 目录与 `src/reference.json`。前端用 JS 模块做即时字段提示，Rust 后端移植同一套规则，在写入前和 Markdown 方案保存时强制校验；错误阻止写入，警告仅提示。目录元数据、项目自带 JSON Schema、权限规则、Hooks、环境变量、托管 MCP、CIDR、OIDC、路径与版本号等均有覆盖。Hooks 表单按事件限制可用的处理类型与选项（`Setup` 仅命令、`SessionStart` 仅命令或 MCP 工具并提示启动时尚未连接、`if` 仅过滤类事件、`Interrupt` 不提供后台运行、填写 `args` 后隐藏 `shell`），`FileChanged` 的匹配条件按文件名列表校验且必填。
-- **文件安全与原子性**：拒绝直接读写符号链接形式的目录/目标文件与硬链接；严格 UTF-8 解码并保留 BOM 以便逐字节备份/恢复；Unix 下读取先以 `O_NOFOLLOW` 打开，再复核打开后的 inode/dev/nlink 与大小，防止检查后被替换（TOCTOU）；写入前记录 revision，若磁盘被外部修改则拒绝（冲突返回 409）并在替换前再次核对；更新已有文件使用同目录临时文件 + `fsync` + `rename`，新建文件使用硬链接（不支持时回退独占创建）避免覆盖并发创建的同名文件，新文件权限 `0600`，保留已有权限；一般文件/读取上限为 2 MiB，`.claude.json` 可读到 64 MiB。`.claude.json` 的部分更新保留不相关字段，并保持大整数/高精度小数原字面量不丢失。项目目录若为主目录或与用户配置目录（含 `CLAUDE_CONFIG_DIR`）重合，项目级作用域会标记为只读并给出原因，选择项目时也会拒绝这类目录。
+- **校验体系**：共用同一份 `data/` 目录与 `src/reference.json`。前端用 JS 模块做即时字段提示，Rust 后端移植同一套规则，在写入前和 Markdown 方案保存时强制校验；错误阻止写入，警告仅提示。目录元数据、项目自带 JSON Schema、权限规则、Hooks、环境变量、托管 MCP、CIDR、OIDC、路径与版本号等均有覆盖。Hooks 表单按事件限制可用的处理类型与选项（`Setup` 仅命令、`SessionStart` 仅命令或 MCP 工具并提示启动时尚未连接、`if` 仅过滤类事件、`Interrupt` 不提供后台运行、填写 `args` 后隐藏 `shell`），`FileChanged` 的匹配条件按文件名列表校验且必填。扩展文件按类型校验 YAML 文件头（子代理必填 `name`/`description`）、工作流 `meta` 声明与主题 JSON，名称拒绝路径分隔符、Windows 保留名和保留目录，并限制嵌套深度。
+- **文件安全与原子性**：拒绝直接读写符号链接形式的目录/目标文件与硬链接（扩展文件逐级检查父目录）；严格 UTF-8 解码并保留 BOM 以便逐字节备份/恢复；Unix 下读取先以 `O_NOFOLLOW` 打开，再复核打开后的 inode/dev/nlink 与大小，防止检查后被替换（TOCTOU）；写入前记录 revision，若磁盘被外部修改则拒绝（冲突返回 409）并在替换前再次核对；更新已有文件使用同目录临时文件 + `fsync` + `rename`，新建文件使用硬链接（不支持时回退独占创建）避免覆盖并发创建的同名文件，新文件权限 `0600`，保留已有权限；一般文件/读取上限为 2 MiB，`.claude.json` 可读到 64 MiB。`.claude.json` 的部分更新保留不相关字段，并保持大整数/高精度小数原字面量不丢失。项目目录若为主目录或与用户配置目录（含 `CLAUDE_CONFIG_DIR`）重合，项目级作用域会标记为只读并给出原因，选择项目时也会拒绝这类目录。
 - **全局视图与隐私**：`~/.claude.json` 的全局偏好、用户 MCP、本地 MCP 三个视图只读取/备份公开字段，账户、信任与其他项目数据不会返回给页面或写入备份；损坏的 `.claude.json` 只显示错误不暴露原文。全局偏好只允许文档列出的 12 个键。
 - **托管只读**：系统策略目录中的 `managed-settings.json`（含 `managed-settings.d/*.json` 按文件名合并）、`managed-mcp.json`、`CLAUDE.md` 只读，仅可保存草稿或导出；写入/恢复返回 403。模拟用户目录（`--home`）下策略目录为 `<home>/ClaudeCode`。
 - **备份与恢复**：每次应用、恢复、MCP/键位或指令写入前保存上一版本快照（含文件是否存在的状态）；恢复前还会校验 SHA-256，若备份被篡改则拒绝；恢复会先为当前状态再建备份，并支持删除新建文件、逐字节恢复 BOM/CRLF。备份不会自动清理，可手动清理 `<home>/.ccct/ccct.db` 中旧记录。

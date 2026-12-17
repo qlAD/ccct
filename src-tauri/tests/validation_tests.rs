@@ -1,6 +1,8 @@
 use ccct_lib::catalog::Catalog;
 use ccct_lib::models::Issue;
-use ccct_lib::validation::{validate, validate_instructions, validate_keys, validate_mcp, validate_scope};
+use ccct_lib::validation::{
+    validate, validate_extension, validate_instructions, validate_keys, validate_mcp, validate_scope,
+};
 use serde_json::{json, Value};
 
 fn errors(issues: &[Issue]) -> Vec<&Issue> {
@@ -336,4 +338,71 @@ fn instruction_validation_has_advisory_and_hard_rules() {
         let issues = validate_scope(&bad, "projectMd", &Catalog::load());
         assert!(issues.iter().any(|i| i.level == "error" && i.path == "content"), "{bad}");
     }
+}
+
+#[test]
+fn extension_file_validation_matches_js_rules() {
+    let errs = |kind: &str, content: &str| -> Vec<String> {
+        validate_extension(kind, content)
+            .into_iter()
+            .filter(|i| i.level == "error")
+            .map(|i| i.message)
+            .collect()
+    };
+    assert_eq!(errs("skills", "   \n"), vec!["文件内容为空"]);
+    assert_eq!(errs("skills", "# ok\0bad"), vec!["文件包含空字符，无法写入。"]);
+    assert_eq!(errs("agentsMd", &"x".repeat(2 * 1024 * 1024 + 1)), vec!["文件超过 2 MiB"]);
+    assert_eq!(errs("agents", "# no header"), vec!["子代理需要以 --- 开始的 YAML 文件头"]);
+    assert_eq!(errs("agents", "---\nname: a\n"), vec!["请以单独一行 --- 结束 YAML 文件头"]);
+    assert_eq!(
+        errs("agents", "---\n\tname: a\n---\nbody"),
+        vec!["YAML 文件头不能使用 Tab 缩进"]
+    );
+    assert_eq!(
+        errs("agents", "---\njust a sentence\n---\n"),
+        vec!["YAML 文件头应使用键值对"]
+    );
+    assert_eq!(
+        errs("agents", "---\nname: bad:name\ndescription: ok\n---\n"),
+        vec!["请填写 name，不能以 - 开头、包含冒号或超过 256 字符"]
+    );
+    assert!(errs(
+        "agents",
+        "---\nname: \"code-reviewer\"\ndescription: >\n  检查代码\n  # 注释\n---\n正文"
+    )
+    .is_empty());
+    assert_eq!(
+        errs("agents", "---\nname: ok\ndescription: \"  \"\n---\n"),
+        vec!["请在文件头填写 description，说明何时调用这个子代理"]
+    );
+    assert!(errs("skills", "# plain markdown").is_empty());
+    assert!(errs("commands", "---\ndescription: \"引号值\"\n---\n正文").is_empty());
+    assert!(errs("rules", "---\npaths:\n  - \"src/**\"\n---\n规则").is_empty());
+    assert!(errs("rules", "---\npaths: [a, b]\n---").is_empty());
+    assert_eq!(
+        errs("rules", "---\n- list item\n---\n"),
+        vec!["YAML 文件头应使用键值对"]
+    );
+    assert_eq!(
+        errs("outputStyles", "---\nname: x\ndescription: bad\n"),
+        vec!["请以单独一行 --- 结束 YAML 文件头"]
+    );
+    assert_eq!(
+        errs("workflows", "console.log(1)"),
+        vec!["请在开头声明 export const meta，包含 name 和 description"]
+    );
+    assert_eq!(errs("themes", "{bad"), vec!["JSON 格式错误"]);
+    assert_eq!(errs("themes", "[]"), vec!["JSON 顶层应为对象"]);
+    assert_eq!(errs("themes", "{\"base\":\"neon\"}"), vec!["请检查 base 基础主题名称"]);
+    assert_eq!(
+        errs("themes", "{\"overrides\":{\"claude\":1}}"),
+        vec!["overrides 需要颜色名称与颜色值的键值对"]
+    );
+    assert!(errs(
+        "themes",
+        "\u{feff}{\"name\":\"x\",\"base\":\"light\",\"overrides\":{\"claude\":\"#fff\"}}"
+    )
+    .is_empty());
+    assert!(errs("worktreeInclude", "fixtures/local/*.json\n").is_empty());
+    assert_eq!(errs("unknown", "# x"), vec!["未知扩展文件类型。"]);
 }
