@@ -88,7 +88,15 @@ if (process.platform === 'linux') {
       const report = path.join(temp, 'report.json')
       fs.mkdirSync(home)
       fs.mkdirSync(project)
-      const env = { ...process.env, CCCT_SMOKE_REPORT: report, WEBKIT_DISABLE_COMPOSITING_MODE: '1' }
+      // 隔离会话总线：无桌面会话的 CI 环境在启动时可能等待门户/无障碍总线激活超时（约 30 秒）。
+      const env = {
+        ...process.env,
+        CCCT_SMOKE_REPORT: report,
+        WEBKIT_DISABLE_COMPOSITING_MODE: '1',
+        WEBKIT_DISABLE_DMABUF_RENDERER: '1',
+        NO_AT_BRIDGE: '1',
+        DBUS_SESSION_BUS_ADDRESS: 'disabled:',
+      }
       delete env.CLAUDE_CONFIG_DIR
       const command = wrapper || binary
       const commandArgs = wrapper
