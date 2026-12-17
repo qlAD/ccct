@@ -179,9 +179,13 @@ fn write_new_file(path: &Path, bytes: &[u8], mode: u32) -> AppResult<()> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(mode);
     }
-    let mut file = opts
-        .open(path)
-        .map_err(|e| ApiError::new(500, format!("无法写入文件：{e}")))?;
+    let mut file = opts.open(path).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::AlreadyExists {
+            ApiError::new(409, "磁盘文件已被其他程序修改，请刷新后重试。")
+        } else {
+            ApiError::new(500, format!("无法写入文件：{e}"))
+        }
+    })?;
     let res = (|| -> std::io::Result<()> {
         file.write_all(bytes)?;
         file.sync_all()?;
@@ -233,6 +237,29 @@ pub fn replace_text(path: &Path, next: Option<&str>, expected: Option<&str>) -> 
     if let Err(e) = verify(path) {
         cleanup(&temp);
         return Err(e);
+    }
+    if expected.is_none() {
+        // Creating a new file: never rename over a file another program may have
+        // created during preparation. Link is atomic and fails on existing targets;
+        // filesystems without hard links fall back to an exclusive create.
+        match fs::hard_link(&temp, path) {
+            Ok(()) => {
+                cleanup(&temp);
+                return Ok(());
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                cleanup(&temp);
+                return Err(ApiError::new(409, "磁盘文件已被其他程序修改，请刷新后重试。"));
+            }
+            Err(_) => {
+                if let Err(e) = write_new_file(path, next.as_bytes(), mode) {
+                    cleanup(&temp);
+                    return Err(e);
+                }
+                cleanup(&temp);
+                return Ok(());
+            }
+        }
     }
     if let Err(e) = fs::rename(&temp, path) {
         cleanup(&temp);

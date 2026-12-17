@@ -673,11 +673,13 @@ fn migrate_legacy(conn: &rusqlite::Connection, loc: &Locations, catalog: &Catalo
                 id: id.to_string(),
                 scope: scope.clone(),
                 target_digest: digest.to_string(),
+                project_key: String::new(),
                 created_at: iso_from_ms(ms),
                 created_ms: ms,
                 existed: existed_name,
                 snapshot_json: compact_json(&saved),
                 checksum: expected_checksum,
+                path: String::new(),
             };
             let project_key = if scope == "localMcp" { project.clone() } else { String::new() };
             database::insert_backup(conn, &row, &project_key, "legacy")?;
@@ -741,6 +743,17 @@ impl<'a> Store<'a> {
                     scope: scope.clone(),
                     created_at: row.created_at,
                     existed: row.existed,
+                    path: None,
+                });
+            } else if row.scope.starts_with("ext:")
+                && (row.project_key.is_empty() || row.project_key == project)
+            {
+                out.push(BackupMeta {
+                    id: row.id,
+                    scope: row.scope.clone(),
+                    created_at: row.created_at,
+                    existed: row.existed,
+                    path: Some(row.path.clone()),
                 });
             }
         }
@@ -966,11 +979,13 @@ impl<'a> Store<'a> {
             id: backup_id.clone(),
             scope: scope.to_string(),
             target_digest: digest.clone(),
+            project_key: String::new(),
             created_at: iso_from_ms(ms),
             created_ms: ms,
             existed: previous.existed,
             snapshot_json: snapshot_json.clone(),
             checksum,
+            path: String::new(),
         };
         let project_key = if scope == "localMcp" { project.clone() } else { String::new() };
         database::insert_backup(self.conn, &row, &project_key, "native")?;

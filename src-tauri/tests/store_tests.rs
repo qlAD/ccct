@@ -1,5 +1,6 @@
 use ccct_lib::catalog::Catalog;
 use ccct_lib::database;
+use ccct_lib::extensions;
 use ccct_lib::error::ApiError;
 use ccct_lib::fsutil::{compact_json, hash_hex};
 use ccct_lib::locations::{target_id, Locations};
@@ -661,4 +662,162 @@ fn cli_arguments_parse_flags_and_equals_forms() {
     assert_eq!(parsed.project, Some(PathBuf::from("/tmp/p")));
     assert!(parsed.devtools);
     assert!(ccct_lib::parse_cli_args(&["--home".to_string()]).is_err());
+}
+
+fn as_value<T: serde::Serialize>(value: T) -> Value {
+    serde_json::to_value(value).unwrap()
+}
+
+#[test]
+fn extension_files_list_read_write_conflict_backup_and_restore() {
+    let env = Env::new();
+    let store = env.store();
+    assert!(extensions::list(&store, "user", "skills").unwrap().paths.is_empty());
+    assert_eq!(err_status(extensions::read(&store, "user", "../CLAUDE.md").map(as_value)), 403);
+    assert_eq!(err_status(extensions::read(&store, "project", ".claude/../x.md").map(as_value)), 403);
+    assert_eq!(err_status(extensions::read(&store, "user", "CLAUDE.md").map(as_value)), 403);
+    assert_eq!(err_status(extensions::write(&store, "user", "CLAUDE.md", "x", "hi").map(as_value)), 403);
+
+    let path = "skills/summarize-changes/SKILL.md";
+    let missing = extensions::read(&store, "user", path).unwrap();
+    assert!(!missing.exists);
+    let content = "---\ndescription: 整理改动\n---\n\n读取变更。\n";
+    let st = as_value(extensions::write(&store, "user", path, &missing.revision, content).unwrap());
+    let file = env.home.join(".claude/skills/summarize-changes/SKILL.md");
+    assert_eq!(fs::read_to_string(&file).unwrap(), content);
+    let list = extensions::list(&store, "user", "skills").unwrap();
+    assert_eq!(list.paths, vec![path.to_string()]);
+    let again = extensions::read(&store, "user", path).unwrap();
+    assert_eq!(again.content, content);
+    assert!(again.exists);
+    assert_eq!(st["backups"].as_array().unwrap().len(), 1);
+    assert_eq!(st["backups"][0]["scope"], "ext:user:skills");
+    assert_eq!(st["backups"][0]["path"], path);
+    assert_eq!(st["backups"][0]["existed"], false);
+    assert_eq!(err_status(extensions::write(&store, "user", path, &missing.revision, content).map(as_value)), 409);
+
+    let invalid = err_status(
+        extensions::write(
+            &store,
+            "user",
+            "agents/bad.md",
+            &extensions::read(&store, "user", "agents/bad.md").unwrap().revision,
+            "# no header",
+        )
+        .map(as_value),
+    );
+    assert_eq!(invalid, 422);
+    let reserved = err_status(
+        extensions::write(
+            &store,
+            "user",
+            "skills/synced/SKILL.md",
+            &extensions::read(&store, "user", "skills/synced/SKILL.md").unwrap().revision,
+            content,
+        )
+        .map(as_value),
+    );
+    assert_eq!(reserved, 400);
+
+    let update = "---\ndescription: 更新后\n---\n\n新内容。\n";
+    let st = as_value(extensions::write(&store, "user", path, &again.revision, update).unwrap());
+    assert_eq!(fs::read_to_string(&file).unwrap(), update);
+    let previous = st["backups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|b| b["scope"] == "ext:user:skills" && b["existed"] == true)
+        .unwrap()
+        .clone();
+    let current = extensions::read(&store, "user", path).unwrap();
+    as_value(extensions::restore(&store, "user", path, &current.revision, previous["id"].as_str().unwrap()).unwrap());
+    assert_eq!(fs::read_to_string(&file).unwrap(), content);
+
+    let absent = as_value(env.state())["backups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|b| b["scope"] == "ext:user:skills" && b["existed"] == false)
+        .unwrap()
+        .clone();
+    let current = extensions::read(&store, "user", path).unwrap();
+    as_value(extensions::restore(&store, "user", path, &current.revision, absent["id"].as_str().unwrap()).unwrap());
+    assert!(!file.exists());
+
+    // Project fixed files and collections.
+    let fixed = extensions::list(&store, "project", "projectExtra").unwrap();
+    assert_eq!(fixed.paths, vec!["AGENTS.md", ".claude/AGENTS.md", ".worktreeinclude"]);
+    let include = extensions::read(&store, "project", ".worktreeinclude").unwrap();
+    assert!(!include.exists);
+    extensions::write(&store, "project", ".worktreeinclude", &include.revision, "fixtures/local/*.json\n").unwrap();
+    assert_eq!(
+        fs::read_to_string(env.project.join(".worktreeinclude")).unwrap(),
+        "fixtures/local/*.json\n"
+    );
+    assert_eq!(err_status(extensions::list(&store, "project", "themes").map(as_value)), 400);
+    assert_eq!(err_status(extensions::list(&store, "user", "projectExtra").map(as_value)), 400);
+
+    let nested = ".claude/commands/team/review.md";
+    let missing = extensions::read(&store, "project", nested).unwrap();
+    extensions::write(&store, "project", nested, &missing.revision, "---\ndescription: x\n---\n做审查").unwrap();
+    let commands = extensions::list(&store, "project", "commands").unwrap();
+    assert_eq!(commands.paths, vec![nested.to_string()]);
+    let too_deep = ".claude/commands/a/b/c/d/e/f/g.md";
+    assert_eq!(err_status(extensions::read(&store, "project", too_deep).map(as_value)), 403);
+
+    // Extension backups stay scoped to their project; user backups are shared.
+    let other_project = env.root.join("other-extensions");
+    fs::create_dir_all(&other_project).unwrap();
+    let other_loc = Locations::new(&other_project, Some(&env.home));
+    let other_conn = database::open(&other_loc.private_dir).unwrap();
+    let other_store = Store::new(&other_conn, &other_loc, &env.catalog);
+    assert!(extensions::list(&other_store, "project", "commands").unwrap().paths.is_empty());
+    let other_state = env.state_for(&other_project);
+    let other_backups = other_state["backups"].as_array().unwrap();
+    assert!(!other_backups.iter().any(|b| b["scope"].as_str().unwrap().starts_with("ext:project")));
+    assert!(other_backups.iter().any(|b| b["scope"] == "ext:user:skills"));
+}
+
+#[cfg(unix)]
+#[test]
+fn extension_files_never_follow_symlinks_or_hard_links() {
+    use std::os::unix::fs::symlink;
+    let env = Env::new();
+    let store = env.store();
+    let outside = env.root.join("outside-extensions");
+    fs::create_dir_all(&outside).unwrap();
+    fs::create_dir_all(env.home.join(".claude")).unwrap();
+    symlink(&outside, env.home.join(".claude/skills")).unwrap();
+    assert_eq!(err_status(extensions::list(&store, "user", "skills").map(as_value)), 403);
+    assert_eq!(
+        err_status(extensions::read(&store, "user", "skills/demo/SKILL.md").map(as_value)),
+        403
+    );
+    let revision = revisions_for_missing(&env, "user", "skills/demo/SKILL.md");
+    assert_eq!(
+        err_status(
+            extensions::write(&store, "user", "skills/demo/SKILL.md", &revision, "---\ndescription: x\n---\n")
+                .map(as_value)
+        ),
+        403
+    );
+    assert!(fs::read_dir(&outside).unwrap().next().is_none());
+
+    fs::remove_file(env.home.join(".claude/skills")).unwrap();
+    fs::create_dir_all(env.home.join(".claude/skills/demo")).unwrap();
+    let outside_file = outside.join("SKILL.md");
+    fs::write(&outside_file, "---\ndescription: x\n---\n").unwrap();
+    fs::hard_link(&outside_file, env.home.join(".claude/skills/demo/SKILL.md")).unwrap();
+    assert_eq!(
+        err_status(extensions::read(&store, "user", "skills/demo/SKILL.md").map(as_value)),
+        403
+    );
+    assert!(extensions::list(&store, "user", "skills").unwrap().paths.is_empty());
+}
+
+fn revisions_for_missing(env: &Env, base: &str, path: &str) -> String {
+    let kind = extensions::classify(base, path).unwrap();
+    let root = if base == "user" { &env.loc.user_dir } else { &env.loc.project };
+    let full = root.join(path);
+    ccct_lib::locations::revision(&full, &format!("ext:{base}:{kind}"), &env.loc.project_str(), None)
 }
