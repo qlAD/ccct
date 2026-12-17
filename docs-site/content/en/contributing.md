@@ -89,7 +89,7 @@ Version numbers must match across `package.json`, `package-lock.json` (root pack
 
 ```bash
 npm run version:check                  # verify all files match
-npm run version:check -- --tag v2.1.1  # also verify against a release tag
+npm run version:check -- --tag v2.2.0  # also verify against a release tag
 npm run version:set -- 2.2.0           # update every version field
 ```
 

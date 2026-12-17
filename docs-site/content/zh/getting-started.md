@@ -19,7 +19,7 @@ npm run build          # 生产构建：Vite 打包 + Rust release + 安装包
 npm run build:renderer # 仅构建前端到 dist/
 ```
 
-- 生产构建产物位于 `src-tauri/target/release/bundle/`（例如 Linux 的 `deb/CCCT_2.1.1_amd64.deb`）。
+- 生产构建产物位于 `src-tauri/target/release/bundle/`（例如 Linux 的 `deb/CCCT_2.2.0_amd64.deb`）。
 - 开发二进制位于 `src-tauri/target/debug/ccct`。
 - `data/` 目录在 Rust 编译期通过 `include_str!` 嵌入，修改数据后必须重新编译 Rust。
 

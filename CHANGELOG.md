@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-17
+
+### Added
+
+- 只读命令行与 headless 模式：`--version`、`--help`、`--list-scopes`、`--check`、`--doctor`，支持 `--json` 与 `--home` / `--project` 隔离，不写入配置、数据库或设备设置 (#22)
+- 自动更新支持：托盘「检查更新…」、`tauri-plugin-updater`、更新清单 `latest.json` 生成与签名校验（需发布构建配置更新密钥）(#22)
+- 中英双语文档站 `docs-site/`：概览、快速开始、配置作用域、校验与安全、常见问题、贡献指南，以及架构图与数据流图；新增零依赖文档生成器与 GitHub Pages 工作流 (#22)
+- 目录数据与翻译贡献指南 `data/CONTRIBUTING.md` (#22)
+- 仓库治理文件：MIT `LICENSE`、英文 README、`CONTRIBUTING.md`、`SECURITY.md`、`SUPPORT.md`、`CODE_OF_CONDUCT.md` 与 issue / PR 模板 (#22)
+- 仓库自动化：CI（Node / Rust / 无头 Chromium UI 测试）、CodeQL、Dependabot 与发布前版本/变更日志/测试校验 (#22)
+- 发布分发增强：Linux ARM64、RPM 与 AppImage 构建，macOS / Windows 条件代码签名，`latest.json` 与 Homebrew / Scoop / WinGet / AUR 清单生成 (#22)
+
+### Changed
+
+- README、安全策略与文档站说明：除用户主动点击托盘「检查更新…」外应用不联网 (#22)
+- 发布工作流统一产物命名，附加 `SHA256SUMS` 并上传 `packaging-manifests` artifact (#22)
+
+### Fixed
+
+- 修正无头浏览器 UI 测试在较矮视口下的侧栏边距断言，并在清理临时目录前等待浏览器退出 (#22)
+
 ## [2.1.1] - 2026-12-17
 
 ### Fixed
@@ -43,7 +64,8 @@
 
 - 初始版本：将 Claude Code Configure Tool 迁移为 Tauri 2 桌面应用，支持 15 个配置作用域的查看、编辑、校验、应用、方案与备份
 
-[Unreleased]: https://github.com/qlAD/ccct/compare/v2.1.1...develop
+[Unreleased]: https://github.com/qlAD/ccct/compare/v2.2.0...develop
+[2.2.0]: https://github.com/qlAD/ccct/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/qlAD/ccct/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/qlAD/ccct/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/qlAD/ccct/releases/tag/v2.0.0

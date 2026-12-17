@@ -106,7 +106,7 @@ node scripts/check-release.mjs   # 设置 UPDATER_ENABLED=true 可同时校验 .
 本地生成（需要已下载对应发布产物到 `assets/`）：
 
 ```bash
-node scripts/package-manifests.mjs --tag v2.1.1 --assets assets --out packaging-out
+node scripts/package-manifests.mjs --tag v2.2.0 --assets assets --out packaging-out
 ```
 
 脚本需要 `CCCT-<tag>-macOS-universal.dmg`、`CCCT-<tag>-Windows-x64.msi`、`CCCT-<tag>-Windows-x64-portable.zip`、`CCCT-<tag>-Linux-x86_64.tar.gz` 与 `CCCT-<tag>-Linux-aarch64.tar.gz`；缺少任一文件会报错退出。提交清单前请确认对应版本已发布且 `SHA256SUMS` 一致。
