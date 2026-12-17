@@ -120,6 +120,46 @@ test('each supported hook handler exposes its own input for every event', (t) =>
   t.diagnostic(count + ' event and handler combinations')
 })
 
+test('hook form hides event-incompatible options and explains event rules', () => {
+  const html = (event, extra = {}) =>
+    render('hooks', {
+      [event]: [
+        {
+          hooks: [
+            { type: 'command', command: 'echo example', statusMessage: 'running', ...extra },
+          ],
+        },
+      ],
+    })
+  const fileChanged = render('hooks', {
+    FileChanged: [{ matcher: '.envrc|.env', hooks: [{ type: 'command', command: 'echo x' }] }],
+  })
+  assert.match(fileChanged, /监听文件名/)
+  assert.match(fileChanged, /文件名列表/)
+  assert.doesNotMatch(html('Notification'), /aria-label="hooks\.Notification\.0\.hooks\.0\.if"/)
+  const pre = html('PreToolUse')
+  assert.match(pre, /aria-label="hooks\.PreToolUse\.0\.hooks\.0\.if"/)
+  assert.match(pre, /placeholder="Edit\(\*\.ts\)"/)
+  assert.match(html('PreSkillShellCommand'), /placeholder="Bash\(git \*\)"/)
+  const interrupt = html('Interrupt')
+  assert.doesNotMatch(interrupt, /aria-label="hooks\.Interrupt\.0\.hooks\.0\.async"/)
+  assert.doesNotMatch(interrupt, /aria-label="hooks\.Interrupt\.0\.hooks\.0\.asyncRewake"/)
+  assert.match(html('Stop'), /aria-label="hooks\.Stop\.0\.hooks\.0\.async"/)
+  const session = render('hooks', {
+    SessionStart: [{ hooks: [{ type: 'mcp_tool', server: 'note', tool: 'list' }] }],
+  })
+  assert.match(session, /启动时 MCP 尚未连接/)
+  const withArgs = html('PreToolUse', { args: ['check.js'] })
+  assert.doesNotMatch(withArgs, /aria-label="hooks\.PreToolUse\.0\.hooks\.0\.shell"/)
+  assert.match(withArgs, /填写 args 后直接启动程序/)
+  assert.match(html('PreToolUse'), /aria-label="hooks\.PreToolUse\.0\.hooks\.0\.shell"/)
+  assert.match(html('Interrupt', { async: true }), /aria-label="hooks\.Interrupt\.0\.hooks\.0\.async"/)
+  assert.match(
+    html('Notification', { if: 'Bash(git *)' }),
+    /aria-label="hooks\.Notification\.0\.hooks\.0\.if"/,
+  )
+})
+
 test('MCP server editors expose the right fields for managed and local transports', () => {
   for (const managed of [false, true]) {
     const key = managed ? 'managedMcpServers' : 'mcpServers'

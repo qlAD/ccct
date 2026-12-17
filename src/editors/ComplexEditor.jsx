@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { ArrowDown, ArrowUp, Check, ChevronRight, Pencil, RotateCcw, X } from 'lucide-react'
-import { entries, schema } from '../../shared/catalog.mjs'
+import { entries, ifEvents, schema } from '../../shared/catalog.mjs'
 import { Add, IconButton, PermissionRule, Remove, Select, TextControl, secretName } from './Controls'
 import Environment from './Environment'
 import { eventTitles, examples, labels, matchers, modeLabels, supportsHandler } from './labels.mjs'
@@ -29,6 +29,8 @@ const isHandler = (path) => /^hooks\.[^.]+\.\d+\.hooks\.\d+$/.test(path)
 function titleFor(path) {
   const key = tail(path)
   if (key === 'timeout' && mcpEntry(path.slice(0, -8))) return '超时（毫秒）'
+  if (key === 'matcher' && /^hooks\.FileChanged\.\d+\.matcher$/.test(path))
+    return '监听文件名（用 | 分隔）'
   if (key === 'input' && path.startsWith('modelPricing.')) return '输入'
   const title = index.get(path)?.title
   return title && title !== path && title !== key ? title : own(labels, key) || key
@@ -109,11 +111,16 @@ function Scalar({ spec, path, value, onChange, listItem }) {
   const name = tail(path)
   const [root, event] = path.split('.')
   const matcher = root === 'hooks' && name === 'matcher' && own(matchers, event)
-  const placeholder = matcher
-    ? '例如 ' + matcher[0]
-    : own(examples, path) ||
-      own(examples, name) ||
-      (spec.default !== undefined ? String(spec.default) : '输入值')
+  const hookIf = root === 'hooks' && name === 'if'
+  const placeholder = hookIf
+    ? event === 'PreSkillShellCommand'
+      ? 'Bash(git *)'
+      : 'Edit(*.ts)'
+    : matcher
+      ? '例如 ' + matcher[0]
+      : own(examples, path) ||
+        own(examples, name) ||
+        (spec.default !== undefined ? String(spec.default) : '输入值')
   if ('const' in spec || spec.type === 'null') return <code>{String(spec.const ?? null)}</code>
   if (spec.enum || spec.type === 'boolean') {
     const options = spec.enum
@@ -201,6 +208,10 @@ function ObjectEditor({ spec, path, value, onChange, depth, search }) {
   const defined = Object.keys(properties)
   const extra = Object.keys(value || {}).filter((k) => !Object.hasOwn(properties, k))
   const permission = path === 'permissions'
+  const handler = isHandler(path)
+  const handlerEvent = handler ? path.split('.')[1] : ''
+  const hookGroup = /^hooks\.[^.]+\.\d+$/.test(path)
+  const groupEvent = hookGroup ? path.split('.')[1] : ''
   const frequent = permission
     ? ['defaultMode', 'allow', 'ask', 'deny', 'additionalDirectories']
     : mcpEntry(path)
@@ -209,9 +220,25 @@ function ObjectEditor({ spec, path, value, onChange, depth, search }) {
         ? ['command', 'url', 'prompt', 'server', 'tool', 'input', 'timeout']
         : []
   const visible = defined.filter((k) => {
-    if (k === 'matcher' && /^hooks\.[^.]+\.\d+$/.test(path) && !own(matchers, path.split('.')[1])) {
+    if (k === 'matcher' && hookGroup && !own(matchers, groupEvent)) {
       return value?.matcher !== undefined
     }
+    if (handler && k === 'if' && !ifEvents.has(handlerEvent) && value?.if === undefined) return false
+    if (
+      handler &&
+      handlerEvent === 'Interrupt' &&
+      ['async', 'asyncRewake'].includes(k) &&
+      value?.[k] === undefined
+    )
+      return false
+    if (
+      handler &&
+      k === 'shell' &&
+      Array.isArray(value?.args) &&
+      value.args.length > 0 &&
+      value?.shell === undefined
+    )
+      return false
     if (!('const' in properties[k])) return true
     if (mcpEntry(path) && k === 'type' && properties[k].const === 'stdio' && value?.type === undefined)
       return false
@@ -294,6 +321,15 @@ function ObjectEditor({ spec, path, value, onChange, depth, search }) {
   }
   return (
     <div className="cx-stack">
+      {handler && handlerEvent === 'SessionStart' && value?.type === 'mcp_tool' && (
+        <div className="cx-note">启动时 MCP 尚未连接，只有之后重新触发的会话开始事件可用。</div>
+      )}
+      {hookGroup && groupEvent === 'FileChanged' && (
+        <div className="cx-note">匹配条件填写要监听的文件名列表，用 | 分隔。</div>
+      )}
+      {handler && Array.isArray(value?.args) && value.args.length > 0 && (
+        <div className="cx-note">填写 args 后直接启动程序，请把命令栏改为程序名，shell 不会生效。</div>
+      )}
       {main.length > 0 && <div className="cx-fields">{main.map(field)}</div>}
       {more.length > 0 && (
         <Fold
