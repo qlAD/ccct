@@ -110,6 +110,12 @@ impl AppState {
         let resolved = valid_project_dir(dir)?;
         let mut guard = self.inner.lock().map_err(|_| ApiError::new(500, "内部状态锁失败。"))?;
         let locations = Locations::new(&resolved, guard.base.home.as_deref());
+        if locations.project_conflicts_with_user() {
+            return Err(ApiError::new(
+                400,
+                "项目目录不能是用户主目录或与用户配置目录重合，请选择独立项目目录。",
+            ));
+        }
         // Validate the target workspace paths before committing the switch.
         let store = Store::new(&guard.conn, &locations, &self.catalog);
         let _ = store.state()?;
