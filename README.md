@@ -25,7 +25,7 @@ npm run build          # 生产构建：Vite 打包 + Rust release + 安装包�
 npm run build:renderer # 仅构建前端到 dist/
 ```
 
-`npm run build` 的产物位于 `src-tauri/target/release/bundle/`（例如 `deb/CCCT_2.1.0_amd64.deb`）；开发构建二进制位于 `src-tauri/target/debug/ccct`。macOS / Windows 需在对应平台安装 Tauri 2 依赖后构建。
+`npm run build` 的产物位于 `src-tauri/target/release/bundle/`（例如 `deb/CCCT_2.1.1_amd64.deb`）；开发构建二进制位于 `src-tauri/target/debug/ccct`。macOS / Windows 需在对应平台安装 Tauri 2 依赖后构建。
 
 ### 启动参数与隔离试用
 
