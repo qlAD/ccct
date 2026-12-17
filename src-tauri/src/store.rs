@@ -6,8 +6,8 @@ use crate::fsutil::{
     pretty_json, read_text, replace_text, MIB,
 };
 use crate::locations::{
-    is_global_scope, is_instruction_scope, is_mcp_scope, is_readonly_scope, revision, target_id,
-    Locations, TARGETS,
+    is_global_scope, is_instruction_scope, is_mcp_scope, is_project_scope, is_readonly_scope,
+    revision, target_id, Locations, PROJECT_CONFLICT, TARGETS,
 };
 use crate::models::{BackupMeta, DeviceSettings, Profile, ScopeState, StateResponse};
 use crate::validation::{cached_regex, validate_scope};
@@ -761,9 +761,15 @@ impl<'a> Store<'a> {
             data: None,
         };
         let mut scopes = Map::new();
+        let conflict = self.loc.project_conflicts_with_user();
         for scope in TARGETS {
             let Some(path) = self.loc.target(scope) else { continue };
-            let st = read_scope(path, scope, &project, &allowed, &self.loc.policy_dir, &mut cache);
+            let mut st =
+                read_scope(path, scope, &project, &allowed, &self.loc.policy_dir, &mut cache);
+            if conflict && is_project_scope(scope) {
+                st.readonly = true;
+                st.error = Some(PROJECT_CONFLICT.to_string());
+            }
             scopes.insert(scope.to_string(), serde_json::to_value(&st).unwrap_or(Value::Null));
         }
         let profiles = self.load_profiles(&mut warnings)?;
@@ -863,6 +869,9 @@ impl<'a> Store<'a> {
         };
         if is_readonly_scope(scope) {
             return Err(ApiError::new(403, "托管策略仅供预览和导出。"));
+        }
+        if self.loc.project_conflicts_with_user() && is_project_scope(scope) {
+            return Err(ApiError::new(403, PROJECT_CONFLICT));
         }
         let project = self.project();
         let allowed = self.catalog.global_key_set();

@@ -207,7 +207,7 @@ export function validate(config, scope = 'user') {
 }
 
 const permissionSyntax = /^(?:[A-Za-z][\w.-]*|mcp__[\w.*-]+)(?:\((?!\s*\)$)[^\n\r]+\))?$/
-const ifEvents = new Set([
+export const ifEvents = new Set([
   'PreToolUse',
   'PostToolUse',
   'PostToolUseFailure',
@@ -291,9 +291,17 @@ function validateHooks(config, fail, warn) {
   for (const [event, groups] of pairs(config.hooks)) {
     list(groups).forEach((group, i) => {
       const path = 'hooks.' + event + '.' + i
-      if (group?.matcher && nonMatchingEvents.has(event)) {
+      const matcherValue = group?.matcher
+      if (event === 'FileChanged') {
+        if (typeof matcherValue !== 'string' || !matcherValue.trim())
+          fail(path + '.matcher', '文件变更事件需要指定要监听的文件名')
+      } else if (matcherValue && nonMatchingEvents.has(event)) {
         warn(path + '.matcher', '此事件不支持匹配条件，Claude Code 会忽略 matcher')
-      } else if (typeof group?.matcher === 'string' && group.matcher !== '*' && !patternOK(group.matcher)) {
+      } else if (
+        typeof matcherValue === 'string' &&
+        matcherValue !== '*' &&
+        !patternOK(matcherValue)
+      ) {
         fail(path + '.matcher', '无效的事件匹配表达式')
       }
       list(group?.hooks).forEach((hook, j) => {
@@ -307,11 +315,20 @@ function validateHooks(config, fail, warn) {
         ) {
           warn(at + '.type', '此事件不支持当前钩子类型，运行时将跳过')
         }
+        if (event === 'SessionStart' && hook?.type === 'mcp_tool') {
+          warn(at + '.type', '启动时 MCP 尚未连接，只有之后重新触发的会话开始事件可用')
+        }
         if (typeof hook?.if === 'string') {
           if (!permissionSyntax.test(hook.if)) fail(at + '.if', '钩子条件必须是一条工具权限规则')
           if (!ifEvents.has(event)) warn(at + '.if', '此事件不支持 if 条件，设置后钩子不会运行')
         }
         if (hook?.args && hook.shell) warn(at + '.shell', '指定 args 后，shell 不会生效')
+        if (event === 'Interrupt') {
+          for (const key of ['async', 'asyncRewake']) {
+            if (hook?.[key] !== undefined)
+              warn(at + '.' + key, 'Interrupt 事件不支持后台运行设置，将被忽略')
+          }
+        }
       })
     })
   }

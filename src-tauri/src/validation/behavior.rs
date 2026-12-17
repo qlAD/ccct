@@ -146,7 +146,21 @@ fn validate_hooks(config: &Value, fail: &mut Vec<Issue>, warn: &mut Vec<Issue>) 
         for (i, group) in list(groups).into_iter().enumerate() {
             let path = format!("hooks.{event}.{i}");
             let matcher = get(group, "matcher");
-            if matcher.map(js_truthy).unwrap_or(false) && NON_MATCHING_EVENTS.contains(&event.as_str()) {
+            if event == "FileChanged" {
+                let ok = matcher
+                    .and_then(|m| m.as_str())
+                    .map(|m| !m.trim().is_empty())
+                    .unwrap_or(false);
+                if !ok {
+                    push_error(
+                        fail,
+                        format!("{path}.matcher"),
+                        "文件变更事件需要指定要监听的文件名",
+                    );
+                }
+            } else if matcher.map(js_truthy).unwrap_or(false)
+                && NON_MATCHING_EVENTS.contains(&event.as_str())
+            {
                 push_warning(
                     warn,
                     format!("{path}.matcher"),
@@ -172,6 +186,13 @@ fn validate_hooks(config: &Value, fail: &mut Vec<Issue>, warn: &mut Vec<Issue>) 
                         "此事件不支持当前钩子类型，运行时将跳过",
                     );
                 }
+                if event == "SessionStart" && ty == Some("mcp_tool") {
+                    push_warning(
+                        warn,
+                        format!("{at}.type"),
+                        "启动时 MCP 尚未连接，只有之后重新触发的会话开始事件可用",
+                    );
+                }
                 if let Some(cond) = get_str(hook, "if") {
                     if !permission_syntax(cond) {
                         push_error(fail, format!("{at}.if"), "钩子条件必须是一条工具权限规则");
@@ -188,6 +209,17 @@ fn validate_hooks(config: &Value, fail: &mut Vec<Issue>, warn: &mut Vec<Issue>) 
                     && get(hook, "shell").map(js_truthy).unwrap_or(false)
                 {
                     push_warning(warn, format!("{at}.shell"), "指定 args 后，shell 不会生效");
+                }
+                if event == "Interrupt" {
+                    for key in ["async", "asyncRewake"] {
+                        if has(hook, key) {
+                            push_warning(
+                                warn,
+                                format!("{at}.{key}"),
+                                "Interrupt 事件不支持后台运行设置，将被忽略",
+                            );
+                        }
+                    }
                 }
             }
         }
