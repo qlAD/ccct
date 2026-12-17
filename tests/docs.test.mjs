@@ -73,11 +73,11 @@ test('docs site builds bilingual pages with working local links', () => {
     const validation = fs.readFileSync(path.join(out, 'validation.html'), 'utf8')
     assert.match(validation, /<img src="assets\/data-flow\.svg"/)
     const faq = fs.readFileSync(path.join(out, 'faq.html'), 'utf8')
-    for (const keyword of ['CLAUDE_CONFIG_DIR', '--home', 'WebKitGTK', 'Windows']) {
+    for (const keyword of ['CLAUDE_CONFIG_DIR', '--home', 'WebKitGTK', 'Windows', '检查更新', 'AppImage']) {
       assert.ok(faq.includes(keyword), `FAQ missing keyword ${keyword}`)
     }
     const faqEn = fs.readFileSync(path.join(out, 'en', 'faq.html'), 'utf8')
-    for (const keyword of ['CLAUDE_CONFIG_DIR', '--home', 'WSL', 'Windows']) {
+    for (const keyword of ['CLAUDE_CONFIG_DIR', '--home', 'WSL', 'Windows', 'Check for Updates', 'AppImage']) {
       assert.ok(faqEn.includes(keyword), `English FAQ missing keyword ${keyword}`)
     }
   } finally {

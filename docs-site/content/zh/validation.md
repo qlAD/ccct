@@ -64,6 +64,7 @@ CCCT 的核心目标是「改得对、改得安全、能回滚」。本页说明
 
 - 页面只通过 Tauri 命令访问 Rust 后端；`src-tauri/capabilities/default.json` 仅开放 `core:default`、`dialog:default`、`opener:default`。
 - CSP 禁止外部脚本与连接；不监听本地端口、不上传配置、不调用模型、不执行导入的钩子或连接 MCP 服务。
+- 自动更新仅在用户点击托盘「检查更新…」时主动触发，请求 GitHub Releases 上的 `latest.json`，且下载的更新包必须通过配置的签名公钥校验；未配置更新公钥的构建不会访问网络。
 - 外部链接由 `open_external` 校验 `http/https/mailto` 后交给系统浏览器。
 - 托管作用域（`managed-settings.json` 与 `managed-settings.d/*.json`、`managed-mcp.json`、托管 `CLAUDE.md`）只读，写入/恢复返回 `403`。
 

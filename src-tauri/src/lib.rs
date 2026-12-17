@@ -9,6 +9,7 @@ pub mod models;
 pub mod state;
 pub mod store;
 pub mod tray;
+pub mod update;
 pub mod usage;
 pub mod validation;
 
@@ -105,6 +106,7 @@ pub fn run() {
         )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(move |app| {
             let state = AppState::initialize(base, arg_project, catalog)
                 .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e.message))?;

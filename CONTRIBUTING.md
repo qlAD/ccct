@@ -82,7 +82,7 @@ npm test && npm run build   # data/ 被 Rust include_str! 编译期嵌入，必�
 - 样式色值统一取自 `:root` / `:root[data-theme='dark']` CSS 变量，不散落硬编码颜色。
 - 格式化使用 `npm run format`（Prettier）。
 - 新增或修改作用域需同步 Rust 的 `src-tauri/src/locations.rs::TARGETS` / `Locations::new`、前端 `src/core.mjs` 的 scope 列表与标题，以及 `src/main.jsx`。
-- 保持离线与最小权限边界：不要引入网络请求、本地监听端口、远程脚本或遥测；`src-tauri/capabilities/default.json` 与 CSP 仅保留必要权限；外部链接只允许 `http/https/mailto` 并经 `open_external` 校验。
+- 保持离线与最小权限边界：不要引入后台网络请求（自动更新仅在用户主动点击托盘「检查更新…」时访问更新清单并校验签名）、本地监听端口、远程脚本或遥测；`src-tauri/capabilities/default.json` 与 CSP 仅保留必要权限；外部链接只允许 `http/https/mailto` 并经 `open_external` 校验。
 - 写入路径必须维持防符号链接/硬链接、原子替换、revision 冲突检测与备份校验和机制。
 - 所有测试必须使用临时目录（`tempfile`）或 `--home` / `--project` 隔离，禁止读写真实用户配置目录。
 
@@ -97,7 +97,7 @@ npm run version:set -- 2.2.0           # 同步更新全部版本字段
 ```
 
 - 发布前在 `CHANGELOG.md` 添加对应版本的条目（标题格式 `## [x.y.z] - YYYY-MM-DD`）；发布工作流会据此生成 Release Notes，缺少条目时发布会失败。
-- 发布工作流在构建前会重新运行版本检查、变更日志检查与 `npm test`，并要求 tag 与版本号一致。
+- 发布工作流在构建前会重新运行版本检查、变更日志检查与 `npm test`，并要求 tag 与版本号一致；签名、自动更新与包管理器分发配置见 [packaging/README.md](packaging/README.md)。
 - CI 在 PR/push 到 `develop`、`main` 时运行版本检查、Node/Rust 测试与无头 Chromium UI 流程测试；CodeQL 与 Dependabot 配置位于 `.github/`。
 
 ## Pull Request

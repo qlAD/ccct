@@ -63,6 +63,7 @@ Project directory priority: `--project` > the project previously selected in the
 
 - The first time you close the main window, a dialog asks you to choose "Minimize to Tray" or "Quit Application"; the choice is remembered in `closeBehavior` and can be changed at any time from "Close Button Behavior…" in the tray menu.
 - After minimizing to the tray, click the tray icon (Windows/macOS) or choose "Show Main Window" in the tray menu; "Quit CCCT" exits at any time.
+- The tray menu also provides "Check for Updates…": available only in release builds configured with an updater public key and manifest endpoint, it contacts GitHub Releases and verifies the update signature only when the user explicitly clicks it; the app never polls for updates in the background.
 - On Linux the tray requires the `libayatana-appindicator3` runtime; if tray creation fails, no prompt is shown and closing the window quits as before.
 - The app runs as a single instance; launching it again focuses the existing window (including restoring from the tray). Window position and size are remembered by the OS.
 
@@ -83,7 +84,8 @@ The release workflow builds across platforms on `v*` tags or manual dispatch:
 
 | Platform | Artifacts |
 | --- | --- |
-| Linux x64 | `.deb`, `CCCT-<tag>-Linux-x86_64.tar.gz` |
-| macOS universal | `.dmg`, `CCCT-<tag>-macOS-universal.tar.gz` |
-| Windows x64 | `.msi`, NSIS `.exe`, `CCCT-<tag>-Windows-x64-portable.zip` |
-| All | `SHA256SUMS` |
+| Linux x86_64 | `.deb`, `.rpm`, `CCCT-<tag>-Linux-x86_64.tar.gz`, `CCCT-<tag>-Linux-x86_64.AppImage` (with `.sig` when updater signing is enabled) |
+| Linux aarch64 | `.deb`, `.rpm`, `CCCT-<tag>-Linux-aarch64.tar.gz`, `CCCT-<tag>-Linux-aarch64.AppImage` (with `.sig` when updater signing is enabled) |
+| macOS universal | `CCCT-<tag>-macOS-universal.dmg`, `CCCT-<tag>-macOS-universal.tar.gz`, `CCCT-<tag>-macOS-universal.app.tar.gz` (+ `.sig`) |
+| Windows x64 | `CCCT-<tag>-Windows-x64.msi`, `CCCT-<tag>-Windows-x64-setup.exe` (+ `.sig`), `CCCT-<tag>-Windows-x64-portable.zip` |
+| Other | `latest.json` (when update signatures exist), `SHA256SUMS`; signing and package manager distribution are described in `packaging/README.md` |

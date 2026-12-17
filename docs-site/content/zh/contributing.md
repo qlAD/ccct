@@ -30,7 +30,7 @@ npm run version:check  # 校验各版本号文件一致
 
 - 文案与判定结果保持一致；未知设置保留并仅警告；错误 `level: "error"` 以 422 阻止写入。
 - Node 测试位于 `tests/*.test.mjs`，Rust 测试位于 `src-tauri/tests/validation_tests.rs` 等。
-- 安全边界不要放宽：不引入网络请求、本地监听端口、远程脚本或遥测；测试必须使用临时目录与 `--home` / `--project` 隔离，禁止读写真实用户配置。
+- 安全边界不要放宽：不引入后台网络请求（自动更新仅在用户主动点击托盘「检查更新…」时访问更新清单并校验签名）、本地监听端口、远程脚本或遥测；测试必须使用临时目录与 `--home` / `--project` 隔离，禁止读写真实用户配置。
 
 ## 贡献配置目录与翻译
 
@@ -94,3 +94,5 @@ npm run version:set -- 2.2.0           # 同步更新全部版本字段
 ```
 
 发布前在 `CHANGELOG.md` 添加对应版本条目（标题 `## [x.y.z] - YYYY-MM-DD`）；发布工作流据此生成 Release Notes，并在版本不一致、缺少条目或测试失败时中止。
+
+发布构建矩阵、代码签名、自动更新签名密钥、`latest.json` 生成以及 Homebrew / Scoop / WinGet / AUR 清单见 [packaging/README.md](https://github.com/qlAD/ccct/blob/develop/packaging/README.md)。

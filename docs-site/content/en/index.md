@@ -13,7 +13,7 @@ Claude Code Configure Tool (CCCT) is a local-only desktop application for visual
 - **Extension file management**: skills, commands, subagents, rules, workflows, output styles, terminal themes, and project supplementary files.
 - **Offline Reference Center and CLI flag builder**: 227 documentation topics, 130 slash commands, 37 terminal commands, 83 CLI flags, 35 hook events, and 439 environment variables.
 - **Profiles, backups, and usage statistics**: profiles live in SQLite; usage statistics read only `message.usage` from `projects/**/*.jsonl`, never conversation content, and do not estimate costs.
-- **Security boundary**: no local ports, no network access, no model calls, and imported hooks or MCP servers are never executed; Tauri capabilities expose only `core`, `dialog`, and `opener`, and CSP blocks external scripts and connections.
+- **Security boundary**: no local ports, no model calls, and imported hooks or MCP servers are never executed; GitHub Releases is contacted only when the user explicitly clicks "Check for Updates…" in the tray menu, and update signatures are verified. Tauri capabilities expose only `core`, `dialog`, and `opener`, and CSP blocks external scripts and connections.
 
 ![Common settings and live preview](assets/preview.png)
 
@@ -27,7 +27,7 @@ Claude Code Configure Tool (CCCT) is a local-only desktop application for visual
 
 ## Design Principles
 
-- **Local-only**: the configuration catalog, validation rules, and UI ship with the app; no network access or listening ports at runtime.
+- **Local-only**: the configuration catalog, validation rules, and UI ship with the app; no listening ports at runtime and no network access except when the user explicitly clicks "Check for Updates…" in the tray menu.
 - **Never acts on your behalf**: CCCT manages configuration parameters and fixed-location files only; it does not install plugins, deploy organization policies, or execute imported hooks.
 - **Reviewable and reversible**: a snapshot of the previous version is saved before every write; restores verify the checksum and back up the current state first; external modifications cause writes to be rejected.
 - **Official documentation as the baseline**: catalog coverage follows the bundled offline snapshot, and whether a setting takes effect is determined by your local Claude Code.

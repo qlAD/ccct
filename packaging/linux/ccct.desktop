@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=CCCT
+Comment=Claude Code Configure Tool
+Exec=ccct
+Icon=ccct
+Terminal=false
+Categories=Development;
+StartupWMClass=ccct

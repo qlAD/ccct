@@ -60,7 +60,13 @@ Export can optionally hide environment variables, request headers, and common cr
 
 ## Does CCCT access the network, upload configuration, or execute hooks?
 
-No. CCCT opens no local ports, does not access the network, calls no models, and never executes imported hooks or connects to MCP servers. External links are validated for `http/https/mailto` by `open_external` before opening in the system browser.
+CCCT does not access the network except when the user explicitly clicks "Check for Updates…" in the tray menu, which fetches the update manifest from GitHub Releases and verifies the update signature. It opens no local ports, uploads no configuration, calls no models, and never executes imported hooks or connects to MCP servers. External links are validated for `http/https/mailto` by `open_external` before opening in the system browser.
+
+## How does auto-update work?
+
+- The tray menu's "Check for Updates…" becomes available only after a release build is configured with an updater public key and signing key; the app never polls for updates in the background.
+- Downloaded update packages must verify against the configured public key. On Linux only the AppImage supports in-app updates (`deb` / `rpm` users should update through their package manager); macOS universal and Windows NSIS installers support in-app updates.
+- Local or development builds without an update source show an "unconfigured" message when clicked and make no network requests. See `packaging/README.md` for signing keys and package manager distribution.
 
 ## How do I switch the project directory?
 

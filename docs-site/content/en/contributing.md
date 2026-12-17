@@ -30,7 +30,7 @@ The frontend and Rust each implement validation; update both sides and add tests
 
 - Keep messages and decisions consistent; preserve unknown settings with a warning only; errors (`level: "error"`) block writes with 422.
 - Node tests live in `tests/*.test.mjs`; Rust tests live in `src-tauri/tests/validation_tests.rs` and related files.
-- Do not relax the security boundary: no network requests, local listening ports, remote scripts, or telemetry; tests must use temporary directories and `--home` / `--project` isolation and never touch real user configuration.
+- Do not relax the security boundary: no background network requests (auto-update only contacts the update manifest when the user explicitly clicks "Check for Updates…" and verifies the signature), local listening ports, remote scripts, or telemetry; tests must use temporary directories and `--home` / `--project` isolation and never touch real user configuration.
 
 ## Contributing Catalog Data and Translations
 
@@ -94,3 +94,5 @@ npm run version:set -- 2.2.0           # update every version field
 ```
 
 Before a release, add the matching entry to `CHANGELOG.md` (heading `## [x.y.z] - YYYY-MM-DD`); the release workflow generates Release Notes from it and fails on version mismatch, missing entries, or failing tests.
+
+Release build matrices, code signing, updater signing keys, `latest.json` generation, and Homebrew / Scoop / WinGet / AUR manifests are documented in [packaging/README.md](https://github.com/qlAD/ccct/blob/develop/packaging/README.md).

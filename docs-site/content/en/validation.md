@@ -64,6 +64,7 @@ When changing rules, update both sides and add tests on both sides; see [Contrib
 
 - Pages reach the Rust backend only through Tauri commands; `src-tauri/capabilities/default.json` exposes only `core:default`, `dialog:default`, and `opener:default`.
 - CSP blocks external scripts and connections; no local port is opened, no configuration is uploaded, no model is called, and imported hooks or MCP servers are never executed.
+- Auto-update is triggered only when the user explicitly clicks "Check for Updates…" in the tray menu; it requests `latest.json` from GitHub Releases, and downloaded update packages must verify against the configured signing public key. Builds without a configured updater public key make no network requests.
 - External links are validated for `http/https/mailto` by `open_external` before being handed to the system browser.
 - Managed scopes (`managed-settings.json` and `managed-settings.d/*.json`, `managed-mcp.json`, managed `CLAUDE.md`) are read-only; writes/restores return `403`.
 

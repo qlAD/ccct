@@ -3,6 +3,8 @@ release/
 dist/
 src-tauri/target/
 src-tauri/gen/
+src-tauri/tauri.release.conf.json
 docs-site/dist/
+packaging-out/
 *.log
 .DS_Store

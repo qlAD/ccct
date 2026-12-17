@@ -63,6 +63,7 @@ npm run build:renderer # 仅构建前端到 dist/
 
 - 首次关闭主窗口时会询问「最小化到托盘」或「退出应用」，选择会被记住并写入 `closeBehavior`；可随时在托盘菜单「关闭按钮行为…」中更改。
 - 最小化到托盘后，点击托盘图标（Windows/macOS）或选择托盘菜单「显示主窗口」恢复；托盘菜单「退出 CCCT」随时结束进程。
+- 托盘菜单还提供「检查更新…」：仅在发布构建配置了更新公钥与更新清单后可用，需用户主动点击才会访问 GitHub Releases 并校验更新签名；应用不会后台轮询更新。
 - Linux 托盘依赖 `libayatana-appindicator3` 运行库；托盘创建失败时不弹出提示，关闭窗口仍按原行为退出。
 - 应用单实例运行，再次启动会聚焦已有窗口（包括从托盘恢复）；窗口位置与尺寸由系统自动记忆。
 
@@ -83,7 +84,8 @@ npm run build
 
 | 平台 | 产物 |
 | --- | --- |
-| Linux x64 | `.deb`、`CCCT-<tag>-Linux-x86_64.tar.gz` |
-| macOS universal | `.dmg`、`CCCT-<tag>-macOS-universal.tar.gz` |
-| Windows x64 | `.msi`、NSIS `.exe`、`CCCT-<tag>-Windows-x64-portable.zip` |
-| 全部 | `SHA256SUMS` |
+| Linux x86_64 | `.deb`、`.rpm`、`CCCT-<tag>-Linux-x86_64.tar.gz`、`CCCT-<tag>-Linux-x86_64.AppImage`（启用更新签名时附 `.sig`） |
+| Linux aarch64 | `.deb`、`.rpm`、`CCCT-<tag>-Linux-aarch64.tar.gz`、`CCCT-<tag>-Linux-aarch64.AppImage`（启用更新签名时附 `.sig`） |
+| macOS universal | `CCCT-<tag>-macOS-universal.dmg`、`CCCT-<tag>-macOS-universal.tar.gz`、`CCCT-<tag>-macOS-universal.app.tar.gz`（+ `.sig`） |
+| Windows x64 | `CCCT-<tag>-Windows-x64.msi`、`CCCT-<tag>-Windows-x64-setup.exe`（+ `.sig`）、`CCCT-<tag>-Windows-x64-portable.zip` |
+| 其他 | `latest.json`（存在更新签名时）、`SHA256SUMS`；签名与包管理器分发见 `packaging/README.md` |
