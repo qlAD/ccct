@@ -8,6 +8,7 @@ import {
   formatPercent,
   formatTokens,
   heatLevel,
+  paginate,
 } from '../src/usage.mjs'
 
 test('formatTokens / formatExact / formatPercent', () => {
@@ -107,6 +108,31 @@ test('buildTrend keeps short ranges daily and aggregates long ranges weekly', ()
     weekly.reduce((s, b) => s + b.requests, 0),
     30,
   )
+})
+
+test('paginate slices items into pages and clamps the requested page', () => {
+  const items = Array.from({ length: 45 }, (_, i) => i)
+  const first = paginate(items, 0, 20)
+  assert.deepEqual(first.items, items.slice(0, 20))
+  assert.equal(first.page, 0)
+  assert.equal(first.pages, 3)
+  assert.equal(first.total, 45)
+  assert.equal(first.start, 0)
+  assert.equal(first.end, 20)
+  const last = paginate(items, 2, 20)
+  assert.deepEqual(last.items, items.slice(40))
+  assert.equal(last.start, 40)
+  assert.equal(last.end, 45)
+  const clamped = paginate(items, 99, 20)
+  assert.equal(clamped.page, 2)
+  assert.deepEqual(clamped.items, items.slice(40))
+  assert.equal(paginate(items, -3, 20).page, 0)
+  const empty = paginate([], 5, 20)
+  assert.deepEqual(empty.items, [])
+  assert.equal(empty.page, 0)
+  assert.equal(empty.pages, 1)
+  assert.equal(empty.start, 0)
+  assert.equal(empty.end, 0)
 })
 
 import { fileURLToPath } from 'node:url'
@@ -263,6 +289,61 @@ test('merged overview renders metrics, heatmap, range controls and breakdowns in
   assert.match(html, /aria-label="2026-12-16：[^"]*20/)
   assert.equal((html.match(/aria-pressed="true"/g) || []).length, 1)
   assert.match(html, /aria-pressed="true">近 30 天/)
+})
+
+test('recent sessions show 20 rows per page with a pager for the rest', () => {
+  const sessions = Array.from({ length: 45 }, (_, i) => ({
+    sessionId: `sess${String(i).padStart(4, '0')}-4000-8000-000000000000`,
+    project: '/work/app',
+    firstAt: 1765900000000 + i,
+    lastAt: 1765903600000 + i,
+    requests: 1,
+    inputTokens: 10,
+    outputTokens: 5,
+    cacheCreationTokens: 1,
+    cacheReadTokens: 4,
+    totalTokens: 20,
+  }))
+  const html = renderToStaticMarkup(
+    createElement(UsagePage, {
+      data: sample({ sessions }),
+      loading: false,
+      error: '',
+      days: 30,
+      onDays() {},
+      onRefresh() {},
+    }),
+  )
+  const body = html.slice(html.indexOf('<h2>最近会话</h2>'))
+  const rows = body.match(/<tr><td class="usageSession"/g) || []
+  assert.equal(rows.length, 20)
+  assert.ok(body.includes('>sess0000<'))
+  assert.ok(body.includes('>sess0019<'))
+  assert.ok(!body.includes('>sess0020<'))
+  assert.ok(body.includes('最近会话分页'))
+  assert.ok(body.includes('第 1–20 条'))
+  assert.ok(body.includes('共 45 条'))
+  assert.ok(body.includes('aria-label="第 1 页"'))
+  assert.ok(body.includes('aria-label="第 3 页"'))
+  assert.match(body, /aria-label="上一页会话"[^>]*disabled/)
+  assert.match(body, /aria-label="下一页会话"(?![^>]*disabled)/)
+  assert.ok(body.includes('aria-current="page"'))
+  assert.ok(!body.includes('>sess0020<'))
+})
+
+test('recent sessions hide the pager when everything fits on one page', () => {
+  const html = renderToStaticMarkup(
+    createElement(UsagePage, {
+      data: sample(),
+      loading: false,
+      error: '',
+      days: 30,
+      onDays() {},
+      onRefresh() {},
+    }),
+  )
+  assert.ok(html.includes('最近会话'))
+  assert.ok(!html.includes('最近会话分页'))
 })
 
 test('merged overview shows range and machine empty states while keeping the heatmap', () => {

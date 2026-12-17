@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Activity, Flame, RefreshCw } from 'lucide-react'
+import { Activity, ChevronLeft, ChevronRight, Flame, RefreshCw } from 'lucide-react'
 import {
   buildHeatmapWeeks,
   buildTrend,
@@ -7,6 +7,7 @@ import {
   formatPercent,
   formatTokens,
   heatLevel,
+  paginate,
 } from './usage.mjs'
 
 const RANGES = [
@@ -425,8 +426,17 @@ function BreakdownTable({ title, rows, summary }) {
   )
 }
 
+const SESSION_PAGE_SIZE = 20
+
 function SessionsTable({ sessions, totalSessions }) {
   const list = sessions || []
+  const [page, setPage] = useState(0)
+  const [source, setSource] = useState(sessions)
+  if (source !== sessions) {
+    setSource(sessions)
+    setPage(0)
+  }
+  const view = paginate(list, page, SESSION_PAGE_SIZE)
   return (
     <section className="card sessionsCard">
       <div className="cardTitle">
@@ -440,42 +450,85 @@ function SessionsTable({ sessions, totalSessions }) {
         {list.length === 0 ? (
           <p className="muted">暂无会话记录</p>
         ) : (
-          <div className="usageTableScroll">
-            <table className="usageTable">
-              <thead>
-                <tr>
-                  <th>会话</th>
-                  <th>项目</th>
-                  <th>最近活跃</th>
-                  <th>请求</th>
-                  <th>总 Token</th>
-                  <th>输入</th>
-                  <th>输出</th>
-                  <th>缓存写入</th>
-                  <th>缓存读取</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((row) => (
-                  <tr key={row.sessionId}>
-                    <td className="usageSession" title={row.sessionId}>
-                      {String(row.sessionId || '').slice(0, 8)}
-                    </td>
-                    <td className="usageName" title={row.project}>
-                      {row.project}
-                    </td>
-                    <td>{formatTime(row.lastAt)}</td>
-                    <td>{formatExact(num(row.requests))}</td>
-                    <td>{formatExact(num(row.totalTokens))}</td>
-                    <td>{formatExact(num(row.inputTokens))}</td>
-                    <td>{formatExact(num(row.outputTokens))}</td>
-                    <td>{formatExact(num(row.cacheCreationTokens))}</td>
-                    <td>{formatExact(num(row.cacheReadTokens))}</td>
+          <>
+            <div className="usageTableScroll">
+              <table className="usageTable">
+                <thead>
+                  <tr>
+                    <th>会话</th>
+                    <th>项目</th>
+                    <th>最近活跃</th>
+                    <th>请求</th>
+                    <th>总 Token</th>
+                    <th>输入</th>
+                    <th>输出</th>
+                    <th>缓存写入</th>
+                    <th>缓存读取</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {view.items.map((row) => (
+                    <tr key={row.sessionId}>
+                      <td className="usageSession" title={row.sessionId}>
+                        {String(row.sessionId || '').slice(0, 8)}
+                      </td>
+                      <td className="usageName" title={row.project}>
+                        {row.project}
+                      </td>
+                      <td>{formatTime(row.lastAt)}</td>
+                      <td>{formatExact(num(row.requests))}</td>
+                      <td>{formatExact(num(row.totalTokens))}</td>
+                      <td>{formatExact(num(row.inputTokens))}</td>
+                      <td>{formatExact(num(row.outputTokens))}</td>
+                      <td>{formatExact(num(row.cacheCreationTokens))}</td>
+                      <td>{formatExact(num(row.cacheReadTokens))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {view.pages > 1 && (
+              <nav className="usagePager" aria-label="最近会话分页">
+                <span className="usagePagerInfo">
+                  第 {view.start + 1}–{view.end} 条 · 共 {view.total} 条
+                </span>
+                <div className="usagePagerControls">
+                  <button
+                    type="button"
+                    className="iconBtn"
+                    aria-label="上一页会话"
+                    title="上一页"
+                    disabled={view.page <= 0}
+                    onClick={() => setPage(view.page - 1)}
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  {Array.from({ length: view.pages }, (_, index) => index).map((index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      className={`usagePageNum${index === view.page ? ' active' : ''}`}
+                      aria-label={`第 ${index + 1} 页`}
+                      aria-current={index === view.page ? 'page' : undefined}
+                      onClick={() => setPage(index)}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="iconBtn"
+                    aria-label="下一页会话"
+                    title="下一页"
+                    disabled={view.page + 1 >= view.pages}
+                    onClick={() => setPage(view.page + 1)}
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </nav>
+            )}
+          </>
         )}
       </div>
     </section>
