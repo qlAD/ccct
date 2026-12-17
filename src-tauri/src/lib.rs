@@ -16,7 +16,7 @@ use state::{AppState, BaseOptions};
 use std::path::PathBuf;
 use tauri::Manager;
 
-pub const VERSION: &str = "2.0.0";
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Debug, Default, Clone)]
 pub struct CliArgs {
