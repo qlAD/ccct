@@ -9,6 +9,10 @@ import {
   schema,
   coverage,
   categories,
+  isHostOnlyEnv,
+  isNonProjectEnv,
+  isReadOnlyEnv,
+  envIgnoredInProject,
 } from '../shared/catalog.mjs'
 
 const errors = (value, scope) => validate(value, scope).filter((x) => x.level === 'error')
@@ -133,7 +137,16 @@ test('hook rules validate event, group and handler structures', () => {
   assert.deepEqual(Object.keys(schema.properties.hooks.properties).length, 35)
   for (const event of Object.keys(schema.properties.hooks.properties)) {
     assert.deepEqual(
-      errors({ hooks: { [event]: [{ hooks: [{ type: 'command', command: 'echo example' }] }] } }),
+      errors({
+        hooks: {
+          [event]: [
+            {
+              ...(event === 'FileChanged' ? { matcher: '.envrc' } : {}),
+              hooks: [{ type: 'command', command: 'echo example' }],
+            },
+          ],
+        },
+      }),
       [],
     )
   }
@@ -153,6 +166,38 @@ test('hook rules validate event, group and handler structures', () => {
   assert.ok(
     warnings({ hooks: { Setup: [{ hooks: [{ type: 'agent', prompt: 'test' }] }] } }).includes(
       'hooks.Setup.0.hooks.0.type',
+    ),
+  )
+})
+
+test('hook events constrain matcher, handler kinds and event-specific options', () => {
+  const group = (event, handler, extra = {}) => ({ hooks: { [event]: [{ ...extra, hooks: [handler] }] } })
+  const command = { type: 'command', command: 'echo example' }
+  assert.deepEqual(paths(group('FileChanged', command)), ['hooks.FileChanged.0.matcher'])
+  assert.deepEqual(paths(group('FileChanged', command, { matcher: '   ' })), [
+    'hooks.FileChanged.0.matcher',
+  ])
+  assert.deepEqual(errors(group('FileChanged', command, { matcher: '*.json' })), [])
+  const session = group('SessionStart', { type: 'mcp_tool', server: 'note', tool: 'list' })
+  assert.deepEqual(errors(session), [])
+  assert.ok(warnings(session).includes('hooks.SessionStart.0.hooks.0.type'))
+  const interrupt = group('Interrupt', { ...command, async: true, asyncRewake: true })
+  assert.ok(warnings(interrupt).includes('hooks.Interrupt.0.hooks.0.async'))
+  assert.ok(warnings(interrupt).includes('hooks.Interrupt.0.hooks.0.asyncRewake'))
+  assert.ok(
+    warnings(group('PermissionRequest', { type: 'agent', prompt: 'x' })).includes(
+      'hooks.PermissionRequest.0.hooks.0.type',
+    ),
+  )
+  assert.deepEqual(errors(group('PermissionRequest', { type: 'prompt', prompt: 'x' })), [])
+  assert.ok(
+    warnings(group('Notification', { ...command, if: 'Bash(git *)' })).includes(
+      'hooks.Notification.0.hooks.0.if',
+    ),
+  )
+  assert.ok(
+    warnings(group('Interrupt', { ...command, args: ['x'], shell: 'bash' })).includes(
+      'hooks.Interrupt.0.hooks.0.shell',
     ),
   )
 })
@@ -197,5 +242,59 @@ test('managed MCP, policy helper and OIDC restrictions', () => {
       'managed',
     ),
     [0, 1, 3].map((n) => 'gatewayInternalNetworks.' + n),
+  )
+})
+
+test('startup-only environment variables are flagged and marked reference-only', () => {
+  assert.equal(isHostOnlyEnv('CLAUDE_CODE_SESSION_ID'), true)
+  assert.equal(isHostOnlyEnv('CLAUDECODE'), true)
+  assert.equal(isHostOnlyEnv('CLAUDE_PID'), true)
+  assert.equal(isHostOnlyEnv('ANTHROPIC_API_KEY'), false)
+  assert.equal(isReadOnlyEnv('CLAUDE_CODE_SESSION_ID'), true)
+  assert.equal(isReadOnlyEnv('ANTHROPIC_API_KEY'), false)
+  assert.equal(isNonProjectEnv('CLAUDE_CONFIG_DIR'), true)
+  assert.equal(envIgnoredInProject('OTEL_LOGS_EXPORTER', 'none'), true)
+  assert.equal(envIgnoredInProject('OTEL_LOGS_EXPORTER', 'console'), false)
+  const notes = warnings({ env: { CLAUDE_CODE_SESSION_ID: 'x', CLAUDECODE: '1' } })
+  assert.ok(notes.includes('env.CLAUDE_CODE_SESSION_ID'))
+  assert.ok(notes.includes('env.CLAUDECODE'))
+})
+
+test('plugin marketplaces accept documented sources and reject malformed ones', () => {
+  const market = (source) => ({ extraKnownMarketplaces: { team: { source } } })
+  for (const source of [
+    { source: 'github', repo: 'owner/repo' },
+    { source: 'url', url: 'https://example.org/marketplace.json' },
+    { source: 'file', path: './marketplace.json' },
+    { source: 'directory', path: './plugin' },
+    { source: 'npm', package: '@scope/plugin' },
+    { source: 'git', url: 'https://example.org/plugins.git' },
+    {
+      source: 'settings',
+      name: 'team',
+      plugins: [{ name: 'example', source: { source: 'github', repo: 'owner/repo' } }],
+    },
+  ]) {
+    assert.deepEqual(errors(market(source)), [], JSON.stringify(source))
+  }
+  assert.ok(paths(market({ source: 'git', url: 'https://example.org/plugins' })).length)
+  assert.ok(paths(market({ source: 'unknown' })).length)
+  assert.deepEqual(errors({ enabledPlugins: { 'review@official': true, other: false } }), [])
+  assert.ok(paths({ enabledPlugins: { 'review@official': 'yes' } }).length)
+})
+
+test('per-model thinking effort validates each documented field', () => {
+  assert.deepEqual(
+    paths({
+      modelSettings: {
+        model: { effortLevel: 'high', maxEffortLevel: 'max', autoCompactWindow: 'auto' },
+        other: { autoCompactWindow: 100000 },
+      },
+    }),
+    [],
+  )
+  assert.deepEqual(
+    paths({ modelSettings: { model: { maxEffortLevel: 'huge', autoCompactWindow: 99999 } } }).sort(),
+    ['modelSettings.model.autoCompactWindow', 'modelSettings.model.maxEffortLevel'],
   )
 })

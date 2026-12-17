@@ -175,6 +175,10 @@ const commands = {
   restore: 'restore_backup',
   profiles: 'save_profile',
   'delete-profile': 'delete_profile',
+  'extensions-list': 'list_extension_files',
+  'extensions-read': 'read_extension_file',
+  'extensions-write': 'write_extension_file',
+  'extensions-restore': 'restore_extension_backup',
 }
 
 export function formatInvokeError(raw) {

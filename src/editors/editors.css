@@ -384,3 +384,47 @@
     min-height: 30px;
   }
 }
+
+/* --------------------------- dedicated builders --------------------------- */
+.buildPage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.buildBody {
+  padding: 4px 0 18px;
+}
+.cx-select.cx-short {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 190px;
+}
+.cx-note.cx-bad {
+  color: #bc403a;
+}
+.cx-note.cx-warn {
+  color: #995e25;
+}
+.cx-tag {
+  flex: none;
+  font-size: 11px;
+  line-height: 1.5;
+  border-radius: 5px;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+}
+.cx-tag-deny {
+  background: #fbece8;
+  color: #a53c36;
+  border-color: #f0d4cd;
+}
+.cx-tag-ask {
+  background: #fff6e6;
+  color: #8a5a16;
+  border-color: #f0e0c0;
+}
+.cx-tag-allow {
+  background: #eef7ef;
+  color: #2e6b3a;
+  border-color: #cfe4d3;
+}

@@ -1,4 +1,5 @@
 pub mod behavior;
+pub mod extensions;
 pub mod keybindings;
 pub mod mcp;
 pub mod instructions;
@@ -11,6 +12,7 @@ use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, OnceLock};
 
+pub use extensions::validate_extension;
 pub use instructions::{instruction_scopes, validate_instructions};
 pub use keybindings::validate_keys;
 pub use mcp::validate_mcp;
