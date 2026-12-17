@@ -131,6 +131,7 @@ npm run test:ui        # build frontend and run UI flow tests in headless Chromi
 npm run check:release  # verify current-platform release artifacts and run Linux Xvfb desktop smoke (--no-gui skips desktop launch)
 npm run build:renderer # build frontend
 npm run build:icons    # regenerate the 4 icon sizes under src-tauri/icons
+npm run version:check  # verify version numbers are consistent across files
 ```
 
 - **Node tests**: catalog integrity, doc examples, frontend immediate validation rules, merge preview, CLI flag builder, complex form rendering, custom window control rendering, usage statistics formatting/heatmap grid/trend aggregation/range cache invalidation and merged Overview statistics page rendering (`tests/catalog.test.mjs`, `tests/core.test.mjs`, `tests/editors.test.mjs`, `tests/usage.test.mjs`, `tests/window.test.mjs`).

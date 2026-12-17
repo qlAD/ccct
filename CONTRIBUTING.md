@@ -86,6 +86,20 @@ npm test && npm run build   # data/ 被 Rust include_str! 编译期嵌入，必�
 - 写入路径必须维持防符号链接/硬链接、原子替换、revision 冲突检测与备份校验和机制。
 - 所有测试必须使用临时目录（`tempfile`）或 `--home` / `--project` 隔离，禁止读写真实用户配置目录。
 
+## 版本号与发布
+
+版本号在以下文件中必须保持一致：`package.json`、`package-lock.json`（根包）、`src-tauri/Cargo.toml`、`src-tauri/Cargo.lock`（`ccct` 包）、`src-tauri/tauri.conf.json`。
+
+```bash
+npm run version:check                  # 校验以上文件版本一致
+npm run version:check -- --tag v2.1.1  # 同时校验与发布 tag 一致
+npm run version:set -- 2.2.0           # 同步更新全部版本字段
+```
+
+- 发布前在 `CHANGELOG.md` 添加对应版本的条目（标题格式 `## [x.y.z] - YYYY-MM-DD`）；发布工作流会据此生成 Release Notes，缺少条目时发布会失败。
+- 发布工作流在构建前会重新运行版本检查、变更日志检查与 `npm test`，并要求 tag 与版本号一致。
+- CI 在 PR/push 到 `develop`、`main` 时运行版本检查、Node/Rust 测试与无头 Chromium UI 流程测试；CodeQL 与 Dependabot 配置位于 `.github/`。
+
 ## Pull Request
 
 - 显式指定目标分支：`gh pr create --base develop`（`release/*` 与 `hotfix/*` 按流程指向 `main`）。

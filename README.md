@@ -131,6 +131,7 @@ npm run test:ui        # 构建前端并在无头 Chromium 中运行 UI 流程�
 npm run check:release  # 校验当前平台发布产物并运行 Linux Xvfb 桌面冒烟（--no-gui 跳过桌面启动）
 npm run build:renderer # 构建前端
 npm run build:icons    # 生成 src-tauri/icons 下 4 种尺寸图标
+npm run version:check  # 校验各版本号文件是否一致
 ```
 
 - **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染、自绘窗口控件渲染、用量统计格式化/热力图网格/趋势聚合/范围缓存失效与合并后的概览统计页渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`、`tests/usage.test.mjs`、`tests/window.test.mjs`）。

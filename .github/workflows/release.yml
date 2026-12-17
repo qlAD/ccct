@@ -12,11 +12,65 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
+  verify:
+    name: Verify release
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libxdo-dev \
+            libssl-dev \
+            build-essential \
+            xvfb
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Check tag and version consistency
+        run: node scripts/version.mjs check --tag "${{ github.event.inputs.tag || github.ref_name }}"
+
+      - name: Check changelog entry
+        run: node scripts/release-notes.mjs "${{ github.event.inputs.tag || github.ref_name }}" > /dev/null
+
+      - name: Run tests
+        run: npm test
+
   build:
     name: Build (${{ matrix.os }})
+    needs: verify
     strategy:
       fail-fast: false
       matrix:
@@ -32,7 +86,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -128,7 +182,14 @@ jobs:
     name: Publish release assets
     needs: build
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
@@ -141,6 +202,9 @@ jobs:
           sha256sum * > SHA256SUMS
           ls -lh
 
+      - name: Generate release notes from CHANGELOG
+        run: node scripts/release-notes.mjs "${{ github.event.inputs.tag || github.ref_name }}" release-notes.md
+
       - name: Upload assets to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -148,6 +212,8 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "$REPO" --title "$TAG" --generate-notes
+            gh release create "$TAG" --repo "$REPO" --title "$TAG" --notes-file release-notes.md
+          else
+            gh release edit "$TAG" --repo "$REPO" --title "$TAG" --notes-file release-notes.md
           fi
           gh release upload "$TAG" assets/* --repo "$REPO" --clobber
