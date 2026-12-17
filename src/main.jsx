@@ -33,7 +33,7 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { validate } from '../shared/catalog.mjs'
-import { navSections, pageTitles } from './navigation.mjs'
+import { navSections, navTop, pageTitles } from './navigation.mjs'
 import { navIcons } from './navIcons.jsx'
 import { validateMcp } from '../server/mcp.mjs'
 import { validateInstructions } from '../server/instructions.mjs'
@@ -188,6 +188,7 @@ function Side({ page, go, show, onSearch, menu, close, profiles, environment, da
           <kbd>Ctrl K</kbd>
         </button>
         <nav>
+          {navTop.length > 0 && <div className="navTop">{navTop.map(row)}</div>}
           {navSections.map((section) => (
             <section key={section.label}>
               <h3>{section.label}</h3>

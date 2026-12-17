@@ -1,6 +1,6 @@
 import { entries, envVars } from '../shared/catalog.mjs'
 import { guideData } from './guide.mjs'
-import { navSections } from './navigation.mjs'
+import { navItems } from './navigation.mjs'
 
 export const SEARCH_LIMIT = 80
 
@@ -14,28 +14,26 @@ const GUIDE_SOURCES = [
 
 export function buildSearchIndex() {
   const index = []
-  for (const section of navSections) {
-    for (const item of section.items) {
-      if (item.kind === 'page') {
-        index.push({
-          type: '功能',
-          label: item.title,
-          detail: '',
-          description: item.description || '',
-          action: { type: 'page', page: item.id },
-        })
-      } else {
-        index.push({
-          type: '操作',
-          label: item.title,
-          detail: '',
-          description: item.description || '',
-          action:
-            item.id === 'docs'
-              ? { type: 'action', action: 'docs', href: item.href }
-              : { type: 'action', action: item.id },
-        })
-      }
+  for (const item of navItems) {
+    if (item.kind === 'page') {
+      index.push({
+        type: '功能',
+        label: item.title,
+        detail: '',
+        description: item.description || '',
+        action: { type: 'page', page: item.id },
+      })
+    } else {
+      index.push({
+        type: '操作',
+        label: item.title,
+        detail: '',
+        description: item.description || '',
+        action:
+          item.id === 'docs'
+            ? { type: 'action', action: 'docs', href: item.href }
+            : { type: 'action', action: item.id },
+      })
     }
   }
   for (const entry of entries) {

@@ -485,6 +485,9 @@ aside nav {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
+.navTop {
+  padding-top: 12px;
+}
 aside h3 {
   font-size: 11.5px;
   letter-spacing: 0.4px;

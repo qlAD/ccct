@@ -1,8 +1,11 @@
+export const navTop = [
+  { id: 'overview', title: '概览', kind: 'page', description: '查看本机 Token 热力图与用量统计' },
+]
+
 export const navSections = [
   {
     label: '基础配置',
     items: [
-      { id: 'overview', title: '概览', kind: 'page', description: '查看本机 Token 热力图与用量统计' },
       { id: 'common', title: '常用设置', kind: 'page', description: '快速调整模型、语言、思考与上下文等高频选项' },
       { id: 'model', title: '模型与响应', kind: 'page', description: '配置默认模型、推理强度与模型列表' },
       { id: 'permissions', title: '权限管理', kind: 'page', description: '设置工具权限规则与默认权限模式' },
@@ -61,7 +64,7 @@ export const navSections = [
   },
 ]
 
-export const navItems = navSections.flatMap((section) => section.items)
+export const navItems = [...navTop, ...navSections.flatMap((section) => section.items)]
 
 export const pageTitles = Object.fromEntries(
   navItems.filter((item) => item.kind === 'page').map((item) => [item.id, item.title]),

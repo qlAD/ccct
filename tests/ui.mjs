@@ -729,6 +729,9 @@ try {
       '#fcfbf9',
     )
     assert.equal(await evaluate(`document.querySelectorAll('aside nav .navItem').length`), 29)
+    assert.equal(await evaluate(`document.querySelector('aside nav').firstElementChild?.className`), 'navTop')
+    assert.equal(await evaluate(`document.querySelectorAll('aside nav .navTop .navItem').length`), 1)
+    assert.equal(await evaluate(`document.querySelector('aside nav .navTop .navItem')?.textContent`), '概览')
     const headingMargin = await evaluate(`(() => {
       const top = getComputedStyle(document.querySelector('aside nav h3')).marginTop
       const expected = matchMedia('(min-height: 950px)').matches ? '24px' : matchMedia('(max-height: 865px)').matches ? '16px' : '21px'

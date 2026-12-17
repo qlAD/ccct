@@ -1,14 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { navItems, navSections, pageTitles } from '../src/navigation.mjs'
+import { navItems, navSections, navTop, pageTitles } from '../src/navigation.mjs'
 
 test('sidebar keeps the five agreed sections with all 29 entries', () => {
+  assert.deepEqual(navTop.map((i) => i.id), ['overview'])
+  assert.equal(navTop[0].title, '概览')
+  assert.equal(navItems[0].id, 'overview')
   assert.deepEqual(
     navSections.map((s) => s.label),
     ['基础配置', '能力扩展', '个性化', '账户与系统', '工具与参考'],
   )
   const expected = {
-    基础配置: ['overview', 'common', 'model', 'permissions', 'sandbox', 'env'],
+    基础配置: ['common', 'model', 'permissions', 'sandbox', 'env'],
     能力扩展: ['mcp', 'hooks', 'plugins', 'agents', 'extensions'],
     个性化: ['memory', 'interface', 'keybindings', 'instructions', 'global', 'git'],
     账户与系统: ['auth', 'privacy', 'remote', 'updates', 'tools', 'enterprise'],
