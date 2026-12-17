@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Check, ChevronRight, Pencil, RotateCcw, X } from 'l
 import { entries, ifEvents, schema } from '../../shared/catalog.mjs'
 import { Add, IconButton, PermissionRule, Remove, Select, TextControl, secretName } from './Controls'
 import Environment from './Environment'
+import { Permissions } from './Builders'
 import { eventTitles, examples, labels, matchers, modeLabels, supportsHandler } from './labels.mjs'
 import {
   changeVariant,
@@ -36,19 +37,19 @@ function titleFor(path) {
   return title && title !== path && title !== key ? title : own(labels, key) || key
 }
 
-export default function ComplexEditor({ field, value, onChange, search = '' }) {
+export default function ComplexEditor({ field, value, onChange, search = '', scope }) {
   const path = field.key
   const spec = mcpRoot(path)
     ? mcpSchema(path === 'managedMcpServers')
     : field.schema || own(schema.properties, path) || {}
   return (
     <div className="cx-editor" key={path}>
-      <NodeEditor {...{ spec, path, value, onChange, search }} />
+      <NodeEditor {...{ spec, path, value, onChange, search, scope }} />
     </div>
   )
 }
 
-function NodeEditor({ spec, path, value, onChange, search, depth = 0, listItem = false }) {
+function NodeEditor({ spec, path, value, onChange, search, depth = 0, listItem = false, scope }) {
   const source = resolve(spec)
   const choices = variants(source).filter(
     (choice) =>
@@ -60,7 +61,7 @@ function NodeEditor({ spec, path, value, onChange, search, depth = 0, listItem =
   const node = choices[active] || source
   const type = node.type || (node.properties ? 'object' : kind(value))
   const label = mcpEntry(path) ? '传输协议' : isHandler(path) ? '处理类型' : '值类型'
-  const common = { spec: node, path, value, onChange, depth: depth + 1, search }
+  const common = { spec: node, path, value, onChange, depth: depth + 1, search, scope }
 
   if (depth > 30) return <span className="cx-note">嵌套层级较深，请使用 JSON 编辑器修改。</span>
   if (value !== undefined && type !== kind(value) && !(type === 'integer' && typeof value === 'number')) {
@@ -75,6 +76,7 @@ function NodeEditor({ spec, path, value, onChange, search, depth = 0, listItem =
   }
   let body
   if (path === 'env') body = <Environment {...common} />
+  else if (path === 'permissions') body = <Permissions {...common} />
   else if (path === 'hooks') body = <HookEvents {...common} />
   else if (type === 'object') body = <ObjectEditor {...common} />
   else if (type === 'array') body = <ListEditor {...common} />
@@ -203,7 +205,7 @@ function Fold({ title, startOpen, children }) {
   )
 }
 
-function ObjectEditor({ spec, path, value, onChange, depth, search }) {
+function ObjectEditor({ spec, path, value, onChange, depth, search, scope }) {
   const properties = spec.properties || {}
   const defined = Object.keys(properties)
   const extra = Object.keys(value || {}).filter((k) => !Object.hasOwn(properties, k))
@@ -280,6 +282,7 @@ function ObjectEditor({ spec, path, value, onChange, depth, search }) {
           onChange={(next) => set(key, next)}
           depth={depth}
           search={search}
+          scope={scope}
         />
       )
     const reset = current !== undefined && !required && (
@@ -353,6 +356,7 @@ function ObjectEditor({ spec, path, value, onChange, depth, search }) {
           depth={depth}
           allowAdd={dynamic}
           search={search}
+          scope={scope}
         />
       )}
       {permission && (
@@ -362,7 +366,7 @@ function ObjectEditor({ spec, path, value, onChange, depth, search }) {
   )
 }
 
-function ListEditor({ spec, path, value, onChange, depth, search }) {
+function ListEditor({ spec, path, value, onChange, depth, search, scope }) {
   const items = value || []
   const itemSpec = resolve(spec.items)
   const listOfObjects = ['object', 'array'].includes(itemSpec.type) || !!variants(itemSpec).length
@@ -408,6 +412,7 @@ function ListEditor({ spec, path, value, onChange, depth, search }) {
             depth={depth}
             listItem
             search={search}
+            scope={scope}
             onChange={(next) =>
               onChange(items.map((v, n) => (i === n ? (next === undefined ? '' : next) : v)))
             }
@@ -449,7 +454,7 @@ function ListEditor({ spec, path, value, onChange, depth, search }) {
   )
 }
 
-function HookEvents({ spec, value = {}, onChange, depth, search }) {
+function HookEvents({ spec, value = {}, onChange, depth, search, scope }) {
   const [event, setEvent] = useState()
   const events = Object.keys(spec.properties || {})
   const names = events.filter((key) => !Object.hasOwn(value, key))
@@ -471,6 +476,7 @@ function HookEvents({ spec, value = {}, onChange, depth, search }) {
             spec={own(spec.properties, key) || {}}
             value={value[key]}
             depth={depth}
+            scope={scope}
             onChange={(next) => onChange(updateKey(value, key, next))}
           />
         </div>
@@ -498,7 +504,7 @@ function HookEvents({ spec, value = {}, onChange, depth, search }) {
   )
 }
 
-function MapEditor({ spec, path, value, keys, onChange, depth, allowAdd, search }) {
+function MapEditor({ spec, path, value, keys, onChange, depth, allowAdd, search, scope }) {
   const [draft, setDraft] = useState('')
   const [renaming, setRenaming] = useState()
   const [nextName, setNextName] = useState('')
@@ -535,6 +541,7 @@ function MapEditor({ spec, path, value, keys, onChange, depth, allowAdd, search 
             value={value[key]}
             depth={depth}
             search={search}
+            scope={scope}
             onChange={(next) => onChange(updateKey(value, key, next))}
           />
         )

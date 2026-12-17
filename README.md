@@ -89,6 +89,7 @@ npm run build
 | MCP 与指令 | [MCP 服务](https://code.claude.com/docs/en/mcp)、[托管 MCP](https://code.claude.com/docs/en/managed-mcp)、[CLAUDE.md 指令与加载偏好](https://code.claude.com/docs/en/memory)。Markdown 按原文保存，不跟随文件引用 |
 | 快捷键 | [28 个上下文、142 个动作](https://code.claude.com/docs/en/keybindings)。支持按键序列和解除绑定，检查按键格式、保留键与重复映射 |
 | 启动参数 | [CLI 参数表](https://code.claude.com/docs/en/cli-reference#cli-flags) 的 83 个主选项，含旧选项提示。生成 PowerShell 或 Bash 命令，检查常见依赖和冲突。不会执行命令或保存终端参数 |
+| 专用构建器 | 「权限管理」提供默认权限模式说明、项目/本地作用域禁用、跳过权限确认二次确认、`disableBypassPermissionsMode` 联动、规则分类编辑与多类匹配提示、额外目录与读取限制；「插件与技能」提供插件启用开关、8 种市场来源表单与校验、兼容的 `additionalMarketplaces` 键，以及 `claude plugin <命令> <插件> --scope <范围>` 终端命令；「模型与响应」提供按模型设置思考强度，保留其他 `modelSettings` 字段。环境变量目录把仅启动环境可用或已弃用的变量标为「仅参考」，并在项目/本地范围提示受限变量与凭据风险 |
 
 ### 文件位置
 

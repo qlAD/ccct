@@ -9,6 +9,10 @@ import {
   schema,
   coverage,
   categories,
+  isHostOnlyEnv,
+  isNonProjectEnv,
+  isReadOnlyEnv,
+  envIgnoredInProject,
 } from '../shared/catalog.mjs'
 
 const errors = (value, scope) => validate(value, scope).filter((x) => x.level === 'error')
@@ -238,5 +242,59 @@ test('managed MCP, policy helper and OIDC restrictions', () => {
       'managed',
     ),
     [0, 1, 3].map((n) => 'gatewayInternalNetworks.' + n),
+  )
+})
+
+test('startup-only environment variables are flagged and marked reference-only', () => {
+  assert.equal(isHostOnlyEnv('CLAUDE_CODE_SESSION_ID'), true)
+  assert.equal(isHostOnlyEnv('CLAUDECODE'), true)
+  assert.equal(isHostOnlyEnv('CLAUDE_PID'), true)
+  assert.equal(isHostOnlyEnv('ANTHROPIC_API_KEY'), false)
+  assert.equal(isReadOnlyEnv('CLAUDE_CODE_SESSION_ID'), true)
+  assert.equal(isReadOnlyEnv('ANTHROPIC_API_KEY'), false)
+  assert.equal(isNonProjectEnv('CLAUDE_CONFIG_DIR'), true)
+  assert.equal(envIgnoredInProject('OTEL_LOGS_EXPORTER', 'none'), true)
+  assert.equal(envIgnoredInProject('OTEL_LOGS_EXPORTER', 'console'), false)
+  const notes = warnings({ env: { CLAUDE_CODE_SESSION_ID: 'x', CLAUDECODE: '1' } })
+  assert.ok(notes.includes('env.CLAUDE_CODE_SESSION_ID'))
+  assert.ok(notes.includes('env.CLAUDECODE'))
+})
+
+test('plugin marketplaces accept documented sources and reject malformed ones', () => {
+  const market = (source) => ({ extraKnownMarketplaces: { team: { source } } })
+  for (const source of [
+    { source: 'github', repo: 'owner/repo' },
+    { source: 'url', url: 'https://example.org/marketplace.json' },
+    { source: 'file', path: './marketplace.json' },
+    { source: 'directory', path: './plugin' },
+    { source: 'npm', package: '@scope/plugin' },
+    { source: 'git', url: 'https://example.org/plugins.git' },
+    {
+      source: 'settings',
+      name: 'team',
+      plugins: [{ name: 'example', source: { source: 'github', repo: 'owner/repo' } }],
+    },
+  ]) {
+    assert.deepEqual(errors(market(source)), [], JSON.stringify(source))
+  }
+  assert.ok(paths(market({ source: 'git', url: 'https://example.org/plugins' })).length)
+  assert.ok(paths(market({ source: 'unknown' })).length)
+  assert.deepEqual(errors({ enabledPlugins: { 'review@official': true, other: false } }), [])
+  assert.ok(paths({ enabledPlugins: { 'review@official': 'yes' } }).length)
+})
+
+test('per-model thinking effort validates each documented field', () => {
+  assert.deepEqual(
+    paths({
+      modelSettings: {
+        model: { effortLevel: 'high', maxEffortLevel: 'max', autoCompactWindow: 'auto' },
+        other: { autoCompactWindow: 100000 },
+      },
+    }),
+    [],
+  )
+  assert.deepEqual(
+    paths({ modelSettings: { model: { maxEffortLevel: 'huge', autoCompactWindow: 99999 } } }).sort(),
+    ['modelSettings.model.autoCompactWindow', 'modelSettings.model.maxEffortLevel'],
   )
 })
