@@ -70,7 +70,7 @@ npm run build
 
 ## 用量统计
 
-应用打开后默认进入「概览」首屏，展示最近 12 个月的总 Token、请求数、会话数、缓存命中率，以及按日着色的 Token 热力图；热力图悬停或聚焦可查看当日 token 拆分与请求数，也可展开每日数值表。侧栏「概览」与「用量统计」两项均可随时切换，「用量统计」支持近 7 天 / 30 天 / 90 天 / 12 个月 / 全部时间，展示 token 构成、按日（长周期按周）趋势，以及按模型、项目、最近会话的明细（会话列表最多显示最近 100 条）。
+应用打开后默认进入「概览」页，概览与用量统计已合并在同一页：顶部支持近 7 天 / 30 天 / 90 天 / 12 个月 / 全部时间（默认近 12 个月），展示所选范围的总 Token、请求数、会话数、缓存命中率、按日着色的 Token 热力图（固定显示最近 12 个月，悬停或聚焦可查看当日 token 拆分与请求数，也可展开每日数值表），以及 token 构成、按日（长周期按周）趋势和按模型、项目、最近会话的明细（会话列表最多显示最近 100 条）。
 
 - **数据来源**：只读取用户配置目录下的 `projects/**/*.jsonl` 会话日志（`--home` 模式为 `<home>/.claude/projects`；否则尊重 `CLAUDE_CONFIG_DIR`，默认 `~/.claude/projects`），提取 `assistant` 记录的 `message.usage`（输入、输出、缓存写入、缓存读取 token）与时间、模型、会话、项目路径。
 - **去重与缓存**：同一响应按内容块重复写入的行按 `message.id`（其次 `requestId`、`uuid`）去重，一次响应只计一次请求；解析结果只缓存元数据与 token 数字到 `~/.ccct/ccct.db`（schema v2 的 `usage_files` / `usage_events` 表），并按文件大小、mtime、前缀哈希与读取偏移做增量扫描。
@@ -120,7 +120,7 @@ npm run build
 ## 开发与测试
 
 ```bash
-npm run test:unit      # Node 前端规则测试：catalog / core / editors / usage / window（29 项）
+npm run test:unit      # Node 前端规则测试：catalog / core / editors / usage / window（30 项）
 npm run test:rust      # Rust 集成测试（cargo test）：校验 11 项 + 存储/迁移 19 项 + 托盘策略 12 项 + 用量统计 16 项（含 3 项单元测试）
 npm test               # 先前端测试再 Rust 测试
 npm run test:ui        # 构建前端并在无头 Chromium 中运行 UI 流程测试（可用 CHROMIUM 指定浏览器）
@@ -129,7 +129,7 @@ npm run build:renderer # 构建前端
 npm run build:icons    # 生成 src-tauri/icons 下 4 种尺寸图标
 ```
 
-- **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染、自绘窗口控件渲染、用量统计格式化/热力图网格/趋势聚合/范围缓存失效与概览及统计页渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`、`tests/usage.test.mjs`、`tests/window.test.mjs`）。
+- **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染、自绘窗口控件渲染、用量统计格式化/热力图网格/趋势聚合/范围缓存失效与合并后的概览统计页渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`、`tests/usage.test.mjs`、`tests/window.test.mjs`）。
 - **Rust 测试**（`src-tauri/tests/`，使用临时目录隔离）：Schema 与行为校验（权限、Hooks、环境变量、托管 MCP、CIDR、OIDC、键位、MCP、指令）、15 作用域读取、原子写入与 stale revision、BOM/CRLF 精确恢复、`.claude.json` 三视图与隐私、无损数字、托管策略合并与只读、符号链接拒绝、方案 CRUD、备份 checksum 篡改、跨项目备份隔离、旧 JSON 迁移、设备设置与项目切换、托盘关闭/点击/菜单策略，以及用量日志解析、去重、增量扫描、磁盘对账、schema v1→v2 迁移与范围聚合（`usage_tests.rs`）。
 - **UI 流程测试**（`tests/ui.mjs`）：用 Node 内置 `fetch`/`WebSocket` 通过 Chrome DevTools Protocol 驱动无头 Chromium，无需额外 npm 依赖；静态服务构建后的 `dist/`，注入模拟的 Tauri IPC（`__TAURI_INTERNALS__`，状态保存在 localStorage 以模拟重载持久化），覆盖首屏用量概览与 `frontend_ready`、常用设置修改与直接应用、重载持久化、JSON 编辑器拒绝无效内容并修正应用、导入替换与合并确认、方案保存与管理、项目作用域切换与确认应用、备份记录列表、外部链接拦截，并断言页面无脚本错误或未处理 Promise。可设置 `CHROMIUM` 指向浏览器可执行文件、`SHOTS` 目录保存截图。
 - **发布产物校验**（`scripts/check-release.mjs`）：检查当前平台的可执行文件与安装包结构（Linux ELF 与 `.deb` 内容/版本、macOS Mach-O 与 `.dmg`、Windows PE 与 MSI/NSIS），Linux 下还会在 Xvfb 中启动编译后的 Tauri 二进制（`--home`/`--project` 指向临时目录，设置 `CCCT_SMOKE_REPORT`），确认首屏通过 IPC 加载 15 个作用域并生成 SQLite 与 `device-settings.json`；发布工作流在构建后自动执行。

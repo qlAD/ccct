@@ -6,7 +6,6 @@ import {
   Boxes,
   Braces,
   Brain,
-  ChartColumn,
   Check,
   ChevronDown,
   ChevronRight,
@@ -72,7 +71,7 @@ import {
 import { Form, fields, queryFields } from './fields.jsx'
 import { Command, Operations } from './secondary.jsx'
 import { Preview, Tips, IconBtn, Issues } from './ui.jsx'
-import { Overview, UsagePage } from './usage.jsx'
+import { UsagePage } from './usage.jsx'
 import { createUsageCache } from './usage.mjs'
 import { WindowControls } from './window.jsx'
 import { Guide } from './guide.jsx'
@@ -112,7 +111,6 @@ Object.assign(hints, {
 })
 const nav = [
   ['overview', LayoutDashboard, '概览'],
-  ['usage', ChartColumn, '用量统计'],
   ['common', Star, '常用设置'],
   ['all', LayoutGrid, '全部设置'],
   ['model', Cpu],
@@ -280,7 +278,7 @@ function Top({
   }, [])
   if (special) {
     const PageIcon =
-      page === 'usage' ? ChartColumn : page === 'guide' ? BookOpen : page === 'extensions' ? FolderCog : LayoutDashboard
+      page === 'guide' ? BookOpen : page === 'extensions' ? FolderCog : LayoutDashboard
     return (
       <header className="top" data-tauri-drag-region="">
         <button className="mobileMenu iconBtn" aria-label="打开导航" onClick={openMenu}>
@@ -443,7 +441,7 @@ function App({ initial }) {
     user: init(initial.scopes.user, !initial.scopes.user.exists && !initial.scopes.user.error),
   }))
   const [page, setPage] = useState('overview')
-  const special = ['overview', 'usage', 'guide', 'extensions'].includes(page)
+  const special = ['overview', 'guide', 'extensions'].includes(page)
   const [extTick, setExtTick] = useState(0)
   const [last, lastScope] = useState('user')
   const [mode, setMode] = useState(initial.scopes.user.raw != null ? 'json' : 'form')
@@ -455,7 +453,7 @@ function App({ initial }) {
   const [focus, setFocus] = useState('')
   const [menu, openMenu] = useState(false)
   const [toast, message] = useState('')
-  const [usageDays, setUsageDays] = useState(30)
+  const [usageDays, setUsageDays] = useState(365)
   const [usage, setUsage] = useState({ key: null, data: null, loading: false, error: '' })
   const usageCache = useRef(null)
   if (!usageCache.current) usageCache.current = createUsageCache(getUsageStats)
@@ -494,8 +492,7 @@ function App({ initial }) {
       })
   }
   useEffect(() => {
-    if (page === 'overview') loadUsage(365)
-    else if (page === 'usage') loadUsage(usageDays)
+    if (page === 'overview') loadUsage(usageDays)
   }, [page, usageDays])
   const disk = state.scopes[scope]
   const draft = drafts[scope] || init(disk)
@@ -553,7 +550,7 @@ function App({ initial }) {
     if (k) setTimeout(() => document.getElementById('field-' + k)?.scrollIntoView({ block: 'center' }), 70)
   }
   function go(p) {
-    if (p === 'overview' || p === 'usage' || p === 'guide' || p === 'extensions') {
+    if (p === 'overview' || p === 'guide' || p === 'extensions') {
       setPage(p)
       searchText('')
       setFocus('')
@@ -820,26 +817,22 @@ function App({ initial }) {
             special &&
             page !== 'guide' &&
             page !== 'extensions' &&
-            usage.key === (page === 'overview' ? 365 : usageDays || 0) &&
+            usage.key === (usageDays || 0) &&
             usage.loading
           }
           onRefresh={() =>
             page === 'extensions'
               ? setExtTick((n) => n + 1)
-              : loadUsage(page === 'overview' ? 365 : usageDays, true)
+              : loadUsage(usageDays, true)
           }
         />
         <main>
           {special ? (
-            page === 'overview' ? (
-              <Overview
-                data={usage.key === 365 ? usage.data : null}
-                loading={usage.key === 365 && usage.loading}
-                error={usage.key === 365 ? usage.error : ''}
-                onRefresh={() => loadUsage(365, true)}
-                onOpenDetail={() => go('usage')}
-              />
-            ) : page === 'usage' ? (
+            page === 'guide' ? (
+              <Guide notify={notify} />
+            ) : page === 'extensions' ? (
+              <Extensions notify={notify} mergeState={mergeAux} tick={extTick} />
+            ) : (
               <UsagePage
                 data={usage.key === (usageDays || 0) ? usage.data : null}
                 loading={usage.key === (usageDays || 0) && usage.loading}
@@ -848,10 +841,6 @@ function App({ initial }) {
                 onDays={setUsageDays}
                 onRefresh={() => loadUsage(usageDays, true)}
               />
-            ) : page === 'guide' ? (
-              <Guide notify={notify} />
-            ) : (
-              <Extensions notify={notify} mergeState={mergeAux} tick={extTick} />
             )
           ) : (
             <>
