@@ -15,8 +15,16 @@ pub mod validation;
 use state::{AppState, BaseOptions};
 use std::path::PathBuf;
 use tauri::Manager;
+use tauri_plugin_window_state::StateFlags;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// 窗口状态恢复项：保留尺寸、位置、最大化、可见性与全屏，但不恢复 decorations。
+/// 标题栏与窗框由 `tauri.conf.json` 固定为自绘无边框；若恢复旧版状态文件中保存的
+/// `decorated: true`，Windows 会重新显示系统标题栏，与自绘控件形成两个 window frame。
+pub fn window_state_flags() -> StateFlags {
+    StateFlags::all().difference(StateFlags::DECORATIONS)
+}
 
 #[derive(Debug, Default, Clone)]
 pub struct CliArgs {
@@ -90,7 +98,11 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(window_state_flags())
+                .build(),
+        )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(move |app| {
@@ -140,4 +152,25 @@ pub fn run() {
             let _ = (app_handle, event);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::window_state_flags;
+    use tauri_plugin_window_state::StateFlags;
+
+    #[test]
+    fn window_state_does_not_restore_decorations() {
+        let flags = window_state_flags();
+        assert!(!flags.contains(StateFlags::DECORATIONS));
+        for flag in [
+            StateFlags::SIZE,
+            StateFlags::POSITION,
+            StateFlags::MAXIMIZED,
+            StateFlags::VISIBLE,
+            StateFlags::FULLSCREEN,
+        ] {
+            assert!(flags.contains(flag), "{flag:?}");
+        }
+    }
 }
