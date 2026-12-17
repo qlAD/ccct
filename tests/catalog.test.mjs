@@ -133,7 +133,16 @@ test('hook rules validate event, group and handler structures', () => {
   assert.deepEqual(Object.keys(schema.properties.hooks.properties).length, 35)
   for (const event of Object.keys(schema.properties.hooks.properties)) {
     assert.deepEqual(
-      errors({ hooks: { [event]: [{ hooks: [{ type: 'command', command: 'echo example' }] }] } }),
+      errors({
+        hooks: {
+          [event]: [
+            {
+              ...(event === 'FileChanged' ? { matcher: '.envrc' } : {}),
+              hooks: [{ type: 'command', command: 'echo example' }],
+            },
+          ],
+        },
+      }),
       [],
     )
   }
@@ -153,6 +162,38 @@ test('hook rules validate event, group and handler structures', () => {
   assert.ok(
     warnings({ hooks: { Setup: [{ hooks: [{ type: 'agent', prompt: 'test' }] }] } }).includes(
       'hooks.Setup.0.hooks.0.type',
+    ),
+  )
+})
+
+test('hook events constrain matcher, handler kinds and event-specific options', () => {
+  const group = (event, handler, extra = {}) => ({ hooks: { [event]: [{ ...extra, hooks: [handler] }] } })
+  const command = { type: 'command', command: 'echo example' }
+  assert.deepEqual(paths(group('FileChanged', command)), ['hooks.FileChanged.0.matcher'])
+  assert.deepEqual(paths(group('FileChanged', command, { matcher: '   ' })), [
+    'hooks.FileChanged.0.matcher',
+  ])
+  assert.deepEqual(errors(group('FileChanged', command, { matcher: '*.json' })), [])
+  const session = group('SessionStart', { type: 'mcp_tool', server: 'note', tool: 'list' })
+  assert.deepEqual(errors(session), [])
+  assert.ok(warnings(session).includes('hooks.SessionStart.0.hooks.0.type'))
+  const interrupt = group('Interrupt', { ...command, async: true, asyncRewake: true })
+  assert.ok(warnings(interrupt).includes('hooks.Interrupt.0.hooks.0.async'))
+  assert.ok(warnings(interrupt).includes('hooks.Interrupt.0.hooks.0.asyncRewake'))
+  assert.ok(
+    warnings(group('PermissionRequest', { type: 'agent', prompt: 'x' })).includes(
+      'hooks.PermissionRequest.0.hooks.0.type',
+    ),
+  )
+  assert.deepEqual(errors(group('PermissionRequest', { type: 'prompt', prompt: 'x' })), [])
+  assert.ok(
+    warnings(group('Notification', { ...command, if: 'Bash(git *)' })).includes(
+      'hooks.Notification.0.hooks.0.if',
+    ),
+  )
+  assert.ok(
+    warnings(group('Interrupt', { ...command, args: ['x'], shell: 'bash' })).includes(
+      'hooks.Interrupt.0.hooks.0.shell',
     ),
   )
 })
