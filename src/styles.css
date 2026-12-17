@@ -2167,3 +2167,470 @@ body:has(dialog[open]) {
 .iconBtn.spinning svg {
   animation: usageSpin 0.8s linear infinite;
 }
+
+
+/* ------------------------------ reference guide ------------------------------ */
+.guidePage {
+  padding-bottom: 50px;
+}
+.guideTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 14px;
+}
+.guideTabs button,
+.guideTopics button {
+  border: 1px solid #e2e1db;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: #686962;
+  box-shadow: 0 1px 2px #3c2d1810;
+}
+.guideTabs button:hover,
+.guideTopics button:hover {
+  background: var(--soft);
+  border-color: #c4c4bf;
+  color: var(--text);
+}
+.guideTabs button[aria-pressed='true'],
+.guideTopics button[aria-expanded='true'] {
+  background: var(--tint);
+  border-color: #e9bca9;
+  color: var(--ink);
+  font-weight: 600;
+}
+.guideLessons,
+.guideBuilderCard {
+  margin-bottom: 14px;
+  padding: 16px 18px;
+}
+.guideLessonHead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.guideLessonHead > svg {
+  color: var(--accent);
+}
+.guideLessonHead h2 {
+  font-size: 15px;
+  margin: 0;
+}
+.guideDocLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.guideDocLink:hover {
+  color: var(--ink);
+}
+.guideTopics,
+.guidePresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guideTopics button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.guideSteps {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.guideSteps li {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.guideNumber {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+.guideBuilder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.guideText {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 0;
+}
+.guideFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.guideFields label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.guideFields select,
+.guideFields input,
+.guideGroup {
+  font: 13px/1.5 var(--mono);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+.guideWide {
+  grid-column: 1 / -1;
+}
+.guidePreview {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #fafaf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.guidePreviewText {
+  flex: 1;
+  min-width: 0;
+}
+.guidePreviewText code,
+.guideError {
+  font: 12.5px/1.7 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.guideError {
+  color: var(--bad);
+}
+.guideCard {
+  overflow: hidden;
+}
+.guideToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px 10px;
+}
+.guideSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 220px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 10px;
+  background: #fff;
+}
+.guideSearch input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 9px 0;
+  background: transparent;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.guideMeta {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.guideTip {
+  margin: 0;
+  padding: 0 18px 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-bottom: 1px solid #eeeee9;
+}
+.guideList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.guideItem {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 18px;
+  border-bottom: 1px solid #efefeb;
+}
+.guideItem:last-child {
+  border-bottom: 0;
+}
+.guideItemMain {
+  flex: 1;
+  min-width: 0;
+}
+.guideTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.guideTitle a {
+  color: var(--ink);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+.guideTitle a:hover {
+  color: var(--accent);
+}
+.guideTitle code {
+  font-size: 12px;
+  color: #5c5c55;
+  overflow-wrap: anywhere;
+}
+.guideBadge {
+  font-size: 11.5px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.guideDesc {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.guideExample {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  background: #f8f8f5;
+  border: 1px solid #ecece7;
+  border-radius: 8px;
+  padding: 5px 8px 5px 10px;
+  font-size: 12px;
+}
+.guideExample span {
+  color: var(--muted);
+  flex: none;
+}
+.guideExample code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+}
+.guideAlert {
+  color: var(--bad);
+  font-size: 12.5px;
+  margin: 6px 0 0;
+}
+.guideMore {
+  padding: 14px 18px;
+  display: flex;
+  justify-content: center;
+}
+.guideEmpty {
+  padding: 30px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ------------------------------ extension files ------------------------------ */
+.extPage {
+  padding-bottom: 50px;
+}
+.extTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 14px;
+}
+.extTabs button,
+.extBase button {
+  border: 1px solid #e2e1db;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: #686962;
+  box-shadow: 0 1px 2px #3c2d1810;
+}
+.extTabs button:hover,
+.extBase button:hover {
+  background: var(--soft);
+  border-color: #c4c4bf;
+  color: var(--text);
+}
+.extTabs button[aria-pressed='true'],
+.extBase button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: #e9bca9;
+  color: var(--ink);
+  font-weight: 600;
+}
+.extToolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 6px;
+}
+.extBase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.extCard {
+  overflow: hidden;
+}
+.extBar,
+.extEditorHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #eeeee9;
+  flex-wrap: wrap;
+}
+.extEditorHead {
+  border-bottom: 0;
+}
+.extSelect {
+  flex: 1;
+  min-width: 180px;
+  font: 13px/1.5 var(--mono);
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+.extStatus {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.extFileHint {
+  margin: 12px 18px 0;
+}
+.extPath {
+  font: 12px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.extTextarea {
+  min-height: 44vh;
+  background: #fff;
+}
+.extIssues {
+  padding: 0 18px 14px;
+}
+.extError {
+  margin: 0 18px 16px;
+}
+.extState {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 26px 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.extCreate {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 24px 24px;
+}
+.extCreate h2 {
+  font-size: 16px;
+  margin: 0;
+}
+.extCreate label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 420px;
+}
+.extCreate input {
+  font: 14px/1.5 var(--mono);
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+.extActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------ all settings ------------------------------ */
+.summaryTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-width: 0;
+}
+.valueSummary {
+  font-size: 12.5px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.valueSummary.is-set {
+  color: var(--ink);
+  background: var(--soft);
+}
+.readOnlyTag {
+  font-size: 11px;
+  color: #806146;
+  border: 1px solid #eedfcf;
+  background: #fff8ef;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.fieldInfo p.scopeNote {
+  color: #995e25;
+  font-size: 12px;
+}
+.summaryEdit {
+  padding-top: 0;
+}

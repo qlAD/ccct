@@ -453,27 +453,32 @@ export function Operations({
       return (
         <Modal title="备份记录" subtitle="每次应用或恢复前，自动保存目标文件的上一版本。" close={close}>
           {!backups.length && <p className="empty">暂无备份记录</p>}
-          {backups.map((b) => (
-            <div key={b.id} className="listRow">
-              <History size={17} />
-              <div className="record">
-                <b>
-                  {scopeTitles[b.scope]} · {time(b.createdAt)}
-                </b>
-                <p>{b.existed ? '写入前的配置' : '创建文件前的状态'}</p>
+          {backups.map((b) => {
+            const extension = b.scope.startsWith('ext:')
+            return (
+              <div key={b.id} className="listRow">
+                <History size={17} />
+                <div className="record">
+                  <b>
+                    {extension ? '扩展文件 · ' + (b.path || '') : scopeTitles[b.scope]} ·{' '}
+                    {time(b.createdAt)}
+                  </b>
+                  <p>{b.existed ? (extension ? '写入前的内容' : '写入前的配置') : '创建文件前的状态'}</p>
+                </div>
+                <button className="btn small" onClick={() => show({ type: 'restore', record: b })}>
+                  恢复
+                </button>
               </div>
-              <button className="btn small" onClick={() => show({ type: 'restore', record: b })}>
-                恢复
-              </button>
-            </div>
-          ))}
+            )
+          })}
         </Modal>
       )
-    case 'restore':
+    case 'restore': {
+      const extension = record.scope?.startsWith('ext:')
       return (
         <Modal
           title="恢复备份"
-          subtitle={scopes[record.scope].path}
+          subtitle={extension ? record.path : scopes[record.scope].path}
           close={close}
           actions={
             <>
@@ -485,11 +490,20 @@ export function Operations({
           }
         >
           <p>
-            将{scopeTitles[record.scope]}恢复至 {time(record.createdAt)} 写入前的状态。对应草稿也会被替换。
+            {extension ? (
+              <>
+                将扩展文件 <code>{record.path}</code> 恢复至 {time(record.createdAt)} 写入前的状态。
+              </>
+            ) : (
+              <>
+                将{scopeTitles[record.scope]}恢复至 {time(record.createdAt)} 写入前的状态。对应草稿也会被替换。
+              </>
+            )}
           </p>
           {!record.existed && <p className="bad">备份时文件尚未创建，恢复将移除新增的配置或文件。</p>}
         </Modal>
       )
+    }
     case 'reset':
       return (
         <Modal

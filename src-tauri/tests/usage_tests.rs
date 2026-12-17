@@ -45,7 +45,11 @@ fn schema_v2_migration_preserves_v1_data_and_is_idempotent() {
     }
     let conn = database::open(&loc.private_dir).unwrap();
     let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
-    assert_eq!(version, 2);
+    assert_eq!(version, 3);
+    let has_path: i64 = conn
+        .query_row("SELECT COUNT(*) FROM pragma_table_info('backups') WHERE name = 'path'", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(has_path, 1);
     let profiles = database::query_profiles(&conn).unwrap();
     assert_eq!(profiles.len(), 1);
     assert_eq!(profiles[0].name, "旧方案");
@@ -66,7 +70,7 @@ fn schema_v2_migration_preserves_v1_data_and_is_idempotent() {
     let fres = Locations::new(&project, Some(&fresh_home));
     let fresh = database::open(&fres.private_dir).unwrap();
     let fresh_version: i64 = fresh.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
-    assert_eq!(fresh_version, 2);
+    assert_eq!(fresh_version, 3);
     let catalog = Catalog::load();
     Store::new(&fresh, &fres, &catalog).initialize().unwrap();
 }

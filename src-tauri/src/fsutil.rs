@@ -164,6 +164,54 @@ pub fn read_text(path: &Path, max: u64) -> AppResult<Option<String>> {
             format!("文件超过 {} MiB，已停止读取。", max / MIB),
         ));
     }
+    #[cfg(unix)]
+    let bytes = {
+        use std::io::Read;
+        use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+        // Open without following links, then verify the opened descriptor still
+        // matches the metadata we checked so a concurrent swap is rejected.
+        let file = match OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+            .open(path)
+        {
+            Ok(file) => file,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(e) if e.raw_os_error() == Some(libc::ELOOP) => {
+                return Err(ApiError::new(403, "目标不是普通文件或为链接，已停止访问。"));
+            }
+            Err(e) => return Err(ApiError::new(400, format!("无法读取文件：{e}"))),
+        };
+        let opened = file
+            .metadata()
+            .map_err(|e| ApiError::new(400, format!("无法读取文件：{e}")))?;
+        if !opened.is_file()
+            || is_hard_linked(&opened)
+            || opened.dev() != info.dev()
+            || opened.ino() != info.ino()
+        {
+            return Err(ApiError::new(403, "目标不是普通文件或为链接，已停止访问。"));
+        }
+        if opened.len() > max {
+            return Err(ApiError::new(
+                413,
+                format!("文件超过 {} MiB，已停止读取。", max / MIB),
+            ));
+        }
+        let mut bytes = Vec::with_capacity(opened.len() as usize);
+        let mut handle = file.take(max + 1);
+        handle
+            .read_to_end(&mut bytes)
+            .map_err(|e| ApiError::new(400, format!("无法读取文件：{e}")))?;
+        if bytes.len() as u64 > max {
+            return Err(ApiError::new(
+                413,
+                format!("文件超过 {} MiB，已停止读取。", max / MIB),
+            ));
+        }
+        bytes
+    };
+    #[cfg(not(unix))]
     let bytes = fs::read(path).map_err(|e| ApiError::new(400, format!("无法读取文件：{e}")))?;
     match String::from_utf8(bytes) {
         Ok(s) => Ok(Some(s)),
@@ -179,9 +227,13 @@ fn write_new_file(path: &Path, bytes: &[u8], mode: u32) -> AppResult<()> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(mode);
     }
-    let mut file = opts
-        .open(path)
-        .map_err(|e| ApiError::new(500, format!("无法写入文件：{e}")))?;
+    let mut file = opts.open(path).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::AlreadyExists {
+            ApiError::new(409, "磁盘文件已被其他程序修改，请刷新后重试。")
+        } else {
+            ApiError::new(500, format!("无法写入文件：{e}"))
+        }
+    })?;
     let res = (|| -> std::io::Result<()> {
         file.write_all(bytes)?;
         file.sync_all()?;
@@ -233,6 +285,29 @@ pub fn replace_text(path: &Path, next: Option<&str>, expected: Option<&str>) -> 
     if let Err(e) = verify(path) {
         cleanup(&temp);
         return Err(e);
+    }
+    if expected.is_none() {
+        // Creating a new file: never rename over a file another program may have
+        // created during preparation. Link is atomic and fails on existing targets;
+        // filesystems without hard links fall back to an exclusive create.
+        match fs::hard_link(&temp, path) {
+            Ok(()) => {
+                cleanup(&temp);
+                return Ok(());
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                cleanup(&temp);
+                return Err(ApiError::new(409, "磁盘文件已被其他程序修改，请刷新后重试。"));
+            }
+            Err(_) => {
+                if let Err(e) = write_new_file(path, next.as_bytes(), mode) {
+                    cleanup(&temp);
+                    return Err(e);
+                }
+                cleanup(&temp);
+                return Ok(());
+            }
+        }
     }
     if let Err(e) = fs::rename(&temp, path) {
         cleanup(&temp);

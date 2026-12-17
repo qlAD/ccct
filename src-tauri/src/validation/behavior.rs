@@ -146,7 +146,21 @@ fn validate_hooks(config: &Value, fail: &mut Vec<Issue>, warn: &mut Vec<Issue>) 
         for (i, group) in list(groups).into_iter().enumerate() {
             let path = format!("hooks.{event}.{i}");
             let matcher = get(group, "matcher");
-            if matcher.map(js_truthy).unwrap_or(false) && NON_MATCHING_EVENTS.contains(&event.as_str()) {
+            if event == "FileChanged" {
+                let ok = matcher
+                    .and_then(|m| m.as_str())
+                    .map(|m| !m.trim().is_empty())
+                    .unwrap_or(false);
+                if !ok {
+                    push_error(
+                        fail,
+                        format!("{path}.matcher"),
+                        "文件变更事件需要指定要监听的文件名",
+                    );
+                }
+            } else if matcher.map(js_truthy).unwrap_or(false)
+                && NON_MATCHING_EVENTS.contains(&event.as_str())
+            {
                 push_warning(
                     warn,
                     format!("{path}.matcher"),
@@ -172,6 +186,13 @@ fn validate_hooks(config: &Value, fail: &mut Vec<Issue>, warn: &mut Vec<Issue>) 
                         "此事件不支持当前钩子类型，运行时将跳过",
                     );
                 }
+                if event == "SessionStart" && ty == Some("mcp_tool") {
+                    push_warning(
+                        warn,
+                        format!("{at}.type"),
+                        "启动时 MCP 尚未连接，只有之后重新触发的会话开始事件可用",
+                    );
+                }
                 if let Some(cond) = get_str(hook, "if") {
                     if !permission_syntax(cond) {
                         push_error(fail, format!("{at}.if"), "钩子条件必须是一条工具权限规则");
@@ -188,6 +209,17 @@ fn validate_hooks(config: &Value, fail: &mut Vec<Issue>, warn: &mut Vec<Issue>) 
                     && get(hook, "shell").map(js_truthy).unwrap_or(false)
                 {
                     push_warning(warn, format!("{at}.shell"), "指定 args 后，shell 不会生效");
+                }
+                if event == "Interrupt" {
+                    for key in ["async", "asyncRewake"] {
+                        if has(hook, key) {
+                            push_warning(
+                                warn,
+                                format!("{at}.{key}"),
+                                "Interrupt 事件不支持后台运行设置，将被忽略",
+                            );
+                        }
+                    }
                 }
             }
         }
@@ -212,7 +244,7 @@ fn validate_environment(env: &Value, project: bool, warn: &mut Vec<Issue>, catal
         if catalog.is_deprecated_env(&key) {
             push_warning(warn, at.clone(), "此环境变量已弃用或移除");
         }
-        if js_regex(r"^CLAUDE_CODE_(REMOTE|ACCOUNT_UUID|MESSAGING_(SOCKET|TOKEN)|PROJECT_DIR_NAME|RESTRICTED|ATTRIBUTION_PROJECT|DISABLE_(POWERSHELL_CMD_RM_DENY|DANGEROUS_RM_TIMEOUT|SUBSTITUTION_RM_PROMPT|INLINE_SHELL_RM_PROMPT|MOUNTED_DRIVE_RM_PROMPT|ULTRAREVIEW_TRUST_CHECK|UNCHECKED_ACTIONS_ERROR)|STRICT_INLINE_SHELL_RM_PROMPT|EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS|WARN_(DISK|MEMORY)_FREE_GIB)$", &key) {
+        if js_regex(r"^(?:CLAUDE_CODE_(?:REMOTE|ACCOUNT_UUID|MESSAGING_(?:SOCKET|TOKEN)|PROJECT_DIR_NAME|RESTRICTED|ATTRIBUTION_PROJECT|AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS|BRIDGE_SESSION_ID|CHILD_SESSION|CONNECT_TIMEOUT_MS|ENABLE_AUTO_MODE|ENABLE_OPUS_4_7_FAST_MODE|MAX_SUBAGENTS_PER_SESSION|OPUS_4_6_FAST_MODE_OVERRIDE|REMOTE_SESSION_ID|SESSION_ID|DISABLE_(?:POWERSHELL_CMD_RM_DENY|DANGEROUS_RM_TIMEOUT|SUBSTITUTION_RM_PROMPT|INLINE_SHELL_RM_PROMPT|MOUNTED_DRIVE_RM_PROMPT|ULTRAREVIEW_TRUST_CHECK|UNCHECKED_ACTIONS_ERROR)|STRICT_INLINE_SHELL_RM_PROMPT|EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS|WARN_(?:DISK|MEMORY)_FREE_GIB)|CLAUDECODE|CLAUDE_EFFORT|CLAUDE_JOB_DIR|CLAUDE_PID|CLAUDE_SUBAGENT_BG_SHELL_MAX_MS|TASK_MAX_OUTPUT_LENGTH)$", &key) {
             push_warning(warn, at.clone(), "此变量由启动环境提供，写在设置文件中会被忽略");
         } else if project
             && js_regex(
