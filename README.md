@@ -132,6 +132,7 @@ npm run check:release  # 校验当前平台发布产物并运行 Linux Xvfb 桌�
 npm run build:renderer # 构建前端
 npm run build:icons    # 生成 src-tauri/icons 下 4 种尺寸图标
 npm run version:check  # 校验各版本号文件是否一致
+npm run docs:build     # 构建双语文档站到 docs-site/dist
 ```
 
 - **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染、自绘窗口控件渲染、用量统计格式化/热力图网格/趋势聚合/范围缓存失效与合并后的概览统计页渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`、`tests/usage.test.mjs`、`tests/window.test.mjs`）。
@@ -164,6 +165,7 @@ src-tauri/              Tauri 2 + Rust 后端
   src/                  commands, store, database, validation, locations, fsutil, state, models, error
   tests/                validation_tests.rs、store_tests.rs
 docs/                   preview.png、设计与计划文档
+docs-site/              双语文档站源码与资源（用户手册、FAQ、架构图、数据流图）；输出到 docs-site/dist
 ```
 
 ## 更新目录快照
@@ -179,7 +181,7 @@ npm run test:rust      # 重新编译 Rust 以嵌入新数据
 npm run build
 ```
 
-`scripts/catalog.mjs` 解析官方文档并输出 `data/*.json`；`scripts/reference.mjs` 生成快捷键与 CLI 参数参考。生成器在索引、字段说明或翻译缺失时报告错误，文档变化后需要同步更新 `scripts/catalog.zh.txt`、`scripts/catalog.env.zh.txt` 与测试基线。
+`scripts/catalog.mjs` 解析官方文档并输出 `data/*.json`；`scripts/reference.mjs` 生成快捷键与 CLI 参数参考。生成器在索引、字段说明或翻译缺失时报告错误，文档变化后需要同步更新 `scripts/catalog.zh.txt`、`scripts/catalog.env.zh.txt` 与测试基线。详细贡献流程与翻译格式见 [data/CONTRIBUTING.md](data/CONTRIBUTING.md)。
 
 ## 许可
 

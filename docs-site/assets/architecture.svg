@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680" role="img" aria-label="CCCT 架构图：React 前端通过 Tauri IPC 调用 Rust 后端，读写 15 个配置作用域与 SQLite 数据库">
+  <style>
+    .bg { fill: #fbfbf9; }
+    .panel { fill: #ffffff; stroke: #e5e4de; stroke-width: 1.5; }
+    .frontend { fill: #fbece5; stroke: #e9bca9; stroke-width: 1.5; }
+    .node { fill: #ffffff; stroke: #d9d7d0; stroke-width: 1.3; }
+    .badge { fill: #fff8ef; stroke: #eedfcf; stroke-width: 1.3; }
+    .title { font: 700 16px 'Segoe UI', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #252521; }
+    .label { font: 500 13px 'Segoe UI', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #53514b; }
+    .small { font: 12px 'Segoe UI', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #74746e; }
+    .mono { font: 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #53514b; }
+    .arrow { stroke: #c25a3b; stroke-width: 1.8; fill: none; }
+    .arrow-head { fill: #c25a3b; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1c1b19; }
+      .panel { fill: #272623; stroke: #403d39; }
+      .frontend { fill: #4b3128; stroke: #7a4433; }
+      .node { fill: #2c2b28; stroke: #4a4742; }
+      .badge { fill: #3b2f21; stroke: #5f4a35; }
+      .title { fill: #f1ede8; }
+      .label { fill: #d0cbc3; }
+      .small { fill: #aaa59e; }
+      .mono { fill: #d0cbc3; }
+      .arrow { stroke: #f58562; }
+      .arrow-head { fill: #f58562; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow-head" d="M 0 0 L 10 5 L 0 10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="680"/>
+  <rect class="panel" x="16" y="16" width="928" height="648" rx="18"/>
+  <text class="title" x="40" y="48">本机 / Local machine — 无网络请求 · 无监听端口</text>
+
+  <rect class="frontend" x="40" y="82" width="270" height="196" rx="12"/>
+  <text class="title" x="58" y="112">React 19 前端（src/）</text>
+  <text class="label" x="58" y="142">fields.jsx · editors/ · secondary.jsx</text>
+  <text class="small" x="58" y="166">表单 / JSON 编辑 · 预览 · 差异 · 校验提示</text>
+  <text class="label" x="58" y="198">shared/catalog.mjs · server/*.mjs</text>
+  <text class="small" x="58" y="222">显式校验规则（即时提示）</text>
+  <text class="small" x="58" y="246">src/keybindings.mjs · src/reference.json</text>
+
+  <line class="arrow" x1="310" y1="176" x2="386" y2="176" marker-end="url(#arrow)"/>
+  <text class="small" x="350" y="162" text-anchor="middle">IPC</text>
+  <text class="small" x="350" y="198" text-anchor="middle">invoke()</text>
+
+  <rect class="panel" x="390" y="82" width="530" height="300" rx="12"/>
+  <text class="title" x="410" y="112">Rust 后端（src-tauri/src/）</text>
+
+  <rect class="node" x="410" y="124" width="490" height="52" rx="8"/>
+  <text class="label" x="426" y="146">commands.rs</text>
+  <text class="mono" x="426" y="164">get_state · apply_change · restore_backup · save_profile · choose_project</text>
+
+  <rect class="node" x="410" y="206" width="235" height="54" rx="8"/>
+  <text class="label" x="426" y="228">store.rs</text>
+  <text class="small" x="426" y="247">15 作用域 · revision · 快照</text>
+
+  <rect class="node" x="665" y="206" width="235" height="54" rx="8"/>
+  <text class="label" x="681" y="228">validation/</text>
+  <text class="small" x="681" y="247">schema · behavior · MCP · hooks</text>
+
+  <rect class="node" x="410" y="286" width="235" height="54" rx="8"/>
+  <text class="label" x="426" y="308">fsutil.rs</text>
+  <text class="small" x="426" y="327">防符号链接 · 原子写 · BOM/CRLF</text>
+
+  <rect class="node" x="665" y="286" width="235" height="54" rx="8"/>
+  <text class="label" x="681" y="308">database.rs</text>
+  <text class="small" x="681" y="327">SQLite WAL 0600 · 备份 · 用量缓存</text>
+
+  <line class="arrow" x1="527" y1="176" x2="527" y2="202" marker-end="url(#arrow)"/>
+  <line class="arrow" x1="782" y1="176" x2="782" y2="202" marker-end="url(#arrow)"/>
+  <line class="arrow" x1="527" y1="260" x2="527" y2="282" marker-end="url(#arrow)"/>
+  <path class="arrow" d="M 600 260 V 272 H 782 V 282" marker-end="url(#arrow)"/>
+
+  <path class="arrow" d="M 390 313 H 236 V 416" marker-end="url(#arrow)"/>
+  <text class="small" x="246" y="405">读写 15 个作用域</text>
+
+  <path class="arrow" d="M 782 340 V 416" marker-end="url(#arrow)"/>
+
+  <rect class="panel" x="36" y="420" width="400" height="152" rx="12"/>
+  <text class="title" x="54" y="450">15 个配置作用域</text>
+  <text class="mono" x="54" y="478">~/.claude/settings.json · .claude/settings[.local].json</text>
+  <text class="mono" x="54" y="500">~/.claude.json（全局偏好 / 用户 MCP / 本地 MCP）</text>
+  <text class="mono" x="54" y="522">.mcp.json · ~/.claude/keybindings.json</text>
+  <text class="mono" x="54" y="544">CLAUDE.md ×4 · managed-settings*.json（只读）</text>
+
+  <rect class="panel" x="552" y="420" width="368" height="152" rx="12"/>
+  <text class="title" x="570" y="450">SQLite · &lt;home&gt;/.ccct/ccct.db</text>
+  <text class="small" x="570" y="478">profiles · backups（SHA-256 快照）</text>
+  <text class="mono" x="570" y="500">usage_files / usage_events</text>
+  <text class="small" x="570" y="522">仅元数据与 token 数字，不含对话正文</text>
+  <text class="mono" x="570" y="544">device-settings.json（设备设置）</text>
+
+  <rect class="badge" x="36" y="596" width="888" height="48" rx="10"/>
+  <text class="label" x="54" y="626">data/ + src/reference.json 构建期嵌入（Vite 打包 / Rust include_str!）：262 设置 · 439 环境变量 · 35 Hooks · 83 CLI 参数</text>
+</svg>

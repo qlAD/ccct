@@ -74,7 +74,7 @@ node scripts/reference.mjs  # 生成 src/reference.json
 npm test && npm run build   # data/ 被 Rust include_str! 编译期嵌入，必须重新编译 Rust
 ```
 
-文档变化后需要同步更新 `scripts/catalog.zh.txt`、`scripts/catalog.env.zh.txt` 与测试基线。
+文档变化后需要同步更新 `scripts/catalog.zh.txt`、`scripts/catalog.env.zh.txt`、`scripts/guide.zh.json` 与测试基线；详细流程与翻译文件格式见 [data/CONTRIBUTING.md](data/CONTRIBUTING.md)。
 
 ## 代码风格与约定
 

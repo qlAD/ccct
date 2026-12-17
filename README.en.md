@@ -132,6 +132,7 @@ npm run check:release  # verify current-platform release artifacts and run Linux
 npm run build:renderer # build frontend
 npm run build:icons    # regenerate the 4 icon sizes under src-tauri/icons
 npm run version:check  # verify version numbers are consistent across files
+npm run docs:build     # build the bilingual docs site into docs-site/dist
 ```
 
 - **Node tests**: catalog integrity, doc examples, frontend immediate validation rules, merge preview, CLI flag builder, complex form rendering, custom window control rendering, usage statistics formatting/heatmap grid/trend aggregation/range cache invalidation and merged Overview statistics page rendering (`tests/catalog.test.mjs`, `tests/core.test.mjs`, `tests/editors.test.mjs`, `tests/usage.test.mjs`, `tests/window.test.mjs`).
@@ -164,6 +165,7 @@ src-tauri/              Tauri 2 + Rust backend
   src/                  commands, store, database, validation, locations, fsutil, state, models, error
   tests/                validation_tests.rs, store_tests.rs
 docs/                   preview.png, design and plan docs
+docs-site/              bilingual docs site sources and assets (user manual, FAQ, diagrams); output in docs-site/dist
 ```
 
 ## Updating the Catalog Snapshot
@@ -179,7 +181,7 @@ npm run test:rust      # recompile Rust to embed the new data
 npm run build
 ```
 
-`scripts/catalog.mjs` parses the official docs and outputs `data/*.json`; `scripts/reference.mjs` generates keybinding and CLI flag references. The generator reports errors when index entries, field descriptions, or translations are missing; after doc changes, update `scripts/catalog.zh.txt`, `scripts/catalog.env.zh.txt`, and the test baselines.
+`scripts/catalog.mjs` parses the official docs and outputs `data/*.json`; `scripts/reference.mjs` generates keybinding and CLI flag references. The generator reports errors when index entries, field descriptions, or translations are missing; after doc changes, update `scripts/catalog.zh.txt`, `scripts/catalog.env.zh.txt`, and the test baselines. See [data/CONTRIBUTING.md](data/CONTRIBUTING.md) for the full contribution workflow and translation formats.
 
 ## License
 
