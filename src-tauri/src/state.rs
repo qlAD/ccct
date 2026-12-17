@@ -60,6 +60,18 @@ fn pick_initial_project(arg_project: Option<PathBuf>, device: &DeviceSettings, h
     Err(ApiError::new(400, "指定项目目录不存在。"))
 }
 
+/// Resolve the effective project directory without creating or updating any
+/// files (unlike [`AppState::initialize`], which creates the database and
+/// writes `device-settings.json`).
+pub fn resolve_project_dir(arg_project: Option<PathBuf>, home: Option<&Path>) -> AppResult<PathBuf> {
+    let provisional = Locations::new(
+        &home.map(|p| p.to_path_buf()).unwrap_or_else(home_dir),
+        home,
+    );
+    let device = read_device_settings(&provisional.private_dir);
+    pick_initial_project(arg_project, &device, home)
+}
+
 impl AppState {
     pub fn initialize(base: BaseOptions, arg_project: Option<PathBuf>, catalog: Catalog) -> AppResult<Self> {
         let provisional = Locations::new(

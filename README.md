@@ -50,6 +50,23 @@ npm run build:renderer # 仅构建前端到 dist/
 
 应用常驻系统托盘：首次关闭主窗口时会弹出对话框，让你选择「最小化到托盘」或「退出应用」，选择会被记住并写入 `<home>/.ccct/device-settings.json` 的 `closeBehavior`，之后按该方式处理关闭；可随时在托盘菜单的「关闭按钮行为…」中更改。最小化到托盘后，点击托盘图标（Windows/macOS）或托盘菜单的「显示主窗口」可恢复窗口，托盘菜单的「退出 CCCT」随时结束进程。托盘菜单的「检查更新…」仅在发布构建配置了更新公钥与更新清单后可用，且必须由用户主动点击才会访问 GitHub Releases 并校验更新签名。Linux 托盘依赖 `libayatana-appindicator3` 运行库；若托盘创建失败，不弹出提示，关闭窗口仍按原行为退出。应用单实例运行，再次启动会聚焦已有窗口（包括从托盘恢复）；窗口位置与尺寸由系统自动记忆。
 
+### 命令行模式（headless / CI）
+
+除桌面窗口外，`ccct` 还提供只读的无界面命令，适合 SSH、CI 与排错；这些命令不会写入配置、数据库或设备设置：
+
+```bash
+ccct --version                  # 显示版本
+ccct --help                     # 查看全部选项
+ccct --list-scopes [--json]     # 列出 15 个作用域、路径、读写与存在状态
+ccct --check [--json]           # 只读校验当前配置；有错误退出码 1，仅警告为 0
+ccct --doctor [--json]          # 检查项目/配置/策略/数据目录、数据库与作用域读取状态；异常退出码 1
+ccct --check --project /path/to/repo --home /tmp/ccct-home --json
+```
+
+- `--list-scopes`、`--check`、`--doctor` 支持 `--home` / `--project` 隔离与 `--json` 机器可读输出（JSON 错误包含 `ok: false` 与 `error`）。
+- `--check` 复用与界面相同的校验规则；`--doctor` 在项目目录与用户配置目录重合或作用域读取失败时退出码为 1。
+- 命令行模式不会启动 GUI；不带这些选项时仍按桌面应用启动。`--version`、`--help` 不需要解析项目目录。
+
 ### 无 root / 缺少 WebKitGTK 开发包时的本地构建
 
 若当前机器没有安装 WebKitGTK/GTK 开发包且没有 root 权限，可将发行版 `.deb` 解压到本地 sysroot，再通过脚本设置 `PKG_CONFIG_LIBDIR`、`LIBRARY_PATH`、`C_INCLUDE_PATH` 等变量：
@@ -162,7 +179,7 @@ scripts/                catalog.mjs、reference.mjs、guide.mjs、build-docs.mjs
 tests/                  Node 前端规则、文档与发布脚本测试，以及 tests/ui.mjs 无头浏览器 UI 流程测试
 src-tauri/              Tauri 2 + Rust 后端
   Cargo.toml / build.rs / tauri.conf.json / capabilities/default.json / icons/
-  src/                  commands, store, database, validation, locations, fsutil, state, models, error, tray, update, usage
+  src/                  commands, cli, store, database, validation, locations, fsutil, state, models, error, tray, update, usage
   tests/                validation_tests.rs、store_tests.rs、tray_tests.rs、usage_tests.rs
 docs/                   preview.png、设计与计划文档
 docs-site/              双语文档站源码与资源（用户手册、FAQ、架构图、数据流图）；输出到 docs-site/dist

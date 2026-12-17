@@ -41,6 +41,16 @@ pub fn open(private_dir: &Path) -> AppResult<Connection> {
     Ok(conn)
 }
 
+/// In-memory database with the current schema, used by read-only CLI commands
+/// so they never create or modify the user's `ccct.db`.
+pub fn open_in_memory() -> AppResult<Connection> {
+    let conn = Connection::open_in_memory()?;
+    conn.execute_batch("PRAGMA foreign_keys = ON;")
+        .map_err(|e| ApiError::new(500, format!("无法初始化内存数据库：{e}")))?;
+    migrate(&conn)?;
+    Ok(conn)
+}
+
 fn migrate(conn: &Connection) -> AppResult<()> {
     let current: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     if current < 1 {

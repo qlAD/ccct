@@ -42,6 +42,24 @@ npm run build:renderer # 仅构建前端到 dist/
 
 项目目录选择优先级：`--project` > 上次在界面中选择的项目（`<home>/.ccct/device-settings.json` 的 `lastProject`，仍存在时）> 非根目录且非主目录的当前工作目录 > 用户主目录。运行中可点击顶栏文件路径打开「配置文件位置」弹窗，再点击「切换项目目录…」，或按 `Ctrl/⌘+Shift+O` 选择新的项目根目录；切换后状态与草稿会重新载入。
 
+## 命令行模式（Headless）
+
+`ccct` 提供只读的无界面命令，适合 SSH、CI 与排错；不会写入配置、数据库或设备设置，也不会启动 GUI：
+
+```bash
+ccct --version                  # 显示版本
+ccct --help                     # 查看全部选项
+ccct --list-scopes [--json]     # 列出 15 个作用域、路径、读写与存在状态
+ccct --check [--json]           # 只读校验当前配置；有错误退出码 1，仅警告为 0
+ccct --doctor [--json]          # 检查目录、数据库与作用域读取状态；异常退出码 1
+ccct --check --project /path/to/repo --home /tmp/ccct-home --json
+```
+
+- `--list-scopes`、`--check`、`--doctor` 支持 `--home` / `--project` 隔离与 `--json` 输出；JSON 错误包含 `ok: false` 与 `error`。
+- `--check` 复用与界面相同的校验规则：错误会阻止写入并返回退出码 1，警告不影响退出码。
+- `--doctor` 在项目目录与用户配置目录重合、或任一作用域读取失败时返回退出码 1。
+- 参数错误（未知选项、重复命令、缺少目录参数）返回退出码 2 并输出到 stderr。
+
 ## 第一次修改
 
 1. 顶栏选择作用域，点击路径可核对文件绝对位置。没有用户级配置时，页面会预填一份包含 Sonnet、高推理强度、中文回复等 7 个选项的「入门方案」；它只是示例草稿，打开工具不会创建配置文件。

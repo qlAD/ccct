@@ -42,6 +42,24 @@ Try the app without touching real user or project configuration:
 
 Project directory priority: `--project` > the project previously selected in the UI (`lastProject` in `<home>/.ccct/device-settings.json`, if it still exists) > the current working directory if it is neither a root directory nor the home directory > the user's home directory. While running, click the file path in the title bar to open "Config File Locations" and click "Switch Project Directory…", or press `Ctrl/⌘+Shift+O`; state and drafts reload after switching.
 
+## Command-Line Mode (Headless)
+
+`ccct` provides read-only headless commands for SSH, CI, and troubleshooting. They never write configuration, databases, or device settings and never launch the GUI:
+
+```bash
+ccct --version                  # show version
+ccct --help                     # show all options
+ccct --list-scopes [--json]     # list the 15 scopes with paths, read/write, and existence
+ccct --check [--json]           # read-only config validation; exit 1 on errors, 0 on warnings only
+ccct --doctor [--json]          # check dirs, database, and scope reading; exit 1 on problems
+ccct --check --project /path/to/repo --home /tmp/ccct-home --json
+```
+
+- `--list-scopes`, `--check`, and `--doctor` support `--home` / `--project` isolation and `--json` output; JSON errors include `ok: false` and `error`.
+- `--check` reuses the same validation rules as the UI: errors block writes and return exit code 1, while warnings do not affect the exit code.
+- `--doctor` returns exit code 1 when the project directory conflicts with the user config directory or any scope fails to read.
+- Argument errors (unknown option, multiple commands, missing directory value) return exit code 2 on stderr.
+
 ## Your First Change
 
 1. Choose a scope in the title bar; click the path to verify the absolute file location. When no user configuration exists, the page pre-fills a "Starter Profile" draft with 7 options including Sonnet, high reasoning effort, and Chinese responses — it is only an example draft, and opening the app creates no config files.

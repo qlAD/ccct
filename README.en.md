@@ -50,6 +50,23 @@ Project directory selection priority: `--project` > the project previously selec
 
 The app stays in the system tray: the first time you close the main window, a dialog asks you to choose "Minimize to Tray" or "Quit Application"; the choice is remembered in `closeBehavior` inside `<home>/.ccct/device-settings.json` and applied on subsequent closes. You can change it at any time from "Close Button Behavior…" in the tray menu. After minimizing to the tray, click the tray icon (Windows/macOS) or choose "Show Main Window" in the tray menu to restore the window; "Quit CCCT" in the tray menu exits at any time. The tray menu's "Check for Updates…" item is available only in release builds configured with an updater public key and manifest endpoint, and contacts GitHub Releases and verifies the update signature only when the user explicitly clicks it. On Linux the tray requires the `libayatana-appindicator3` runtime; if tray creation fails, no prompt is shown and closing the window quits as before. The app runs as a single instance; launching it again focuses the existing window (including restoring from the tray). Window position and size are remembered automatically by the OS.
 
+### Command-Line Mode (headless / CI)
+
+Besides the desktop window, `ccct` provides read-only headless commands for SSH, CI, and troubleshooting. They never write configuration, databases, or device settings:
+
+```bash
+ccct --version                  # show version
+ccct --help                     # show all options
+ccct --list-scopes [--json]     # list the 15 scopes with paths, read/write, and existence
+ccct --check [--json]           # read-only config validation; exit 1 on errors, 0 on warnings only
+ccct --doctor [--json]          # check project/config/policy/data dirs, database, and scope reading; exit 1 on problems
+ccct --check --project /path/to/repo --home /tmp/ccct-home --json
+```
+
+- `--list-scopes`, `--check`, and `--doctor` support `--home` / `--project` isolation and `--json` machine-readable output (JSON errors include `ok: false` and `error`).
+- `--check` reuses the exact validation rules used by the UI; `--doctor` exits 1 when the project directory conflicts with the user config directory or a scope fails to read.
+- CLI mode never launches the GUI; without these flags the app starts as a desktop application. `--version` and `--help` do not resolve a project directory.
+
 ### Local Builds Without root or WebKitGTK Development Packages
 
 If the machine lacks WebKitGTK/GTK development packages and has no root access, extract the distro `.deb` into a local sysroot and set `PKG_CONFIG_LIBDIR`, `LIBRARY_PATH`, `C_INCLUDE_PATH` and related variables via the script:
@@ -162,7 +179,7 @@ scripts/                catalog.mjs, reference.mjs, guide.mjs, build-docs.mjs, c
 tests/                  Node frontend rule, docs, and release script tests, plus tests/ui.mjs headless browser UI flow tests
 src-tauri/              Tauri 2 + Rust backend
   Cargo.toml / build.rs / tauri.conf.json / capabilities/default.json / icons/
-  src/                  commands, store, database, validation, locations, fsutil, state, models, error, tray, update, usage
+  src/                  commands, cli, store, database, validation, locations, fsutil, state, models, error, tray, update, usage
   tests/                validation_tests.rs, store_tests.rs, tray_tests.rs, usage_tests.rs
 docs/                   preview.png, design and plan docs
 docs-site/              bilingual docs site sources and assets (user manual, FAQ, diagrams); output in docs-site/dist
