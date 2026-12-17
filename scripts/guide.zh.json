@@ -1,0 +1,1205 @@
+{
+  "docs": {
+    "overview": {
+      "group": "快速上手",
+      "title": "Claude Code 概览"
+    },
+    "quickstart": {
+      "group": "快速上手",
+      "title": "快速入门"
+    },
+    "setup": {
+      "group": "快速上手",
+      "title": "安装和高级设置"
+    },
+    "troubleshoot-install": {
+      "group": "快速上手",
+      "title": "安装和登录排错"
+    },
+    "troubleshooting": {
+      "group": "快速上手",
+      "title": "常见问题排查"
+    },
+    "errors": {
+      "group": "快速上手",
+      "title": "错误代码与处理"
+    },
+    "best-practices": {
+      "group": "快速上手",
+      "title": "使用建议与最佳实践"
+    },
+    "how-claude-code-works": {
+      "group": "快速上手",
+      "title": "工作原理"
+    },
+    "common-workflows": {
+      "group": "快速上手",
+      "title": "常用工作流程"
+    },
+    "features-overview": {
+      "group": "快速上手",
+      "title": "功能扩展指南"
+    },
+    "feature-availability": {
+      "group": "快速上手",
+      "title": "功能可用性"
+    },
+    "prompt-library": {
+      "group": "快速上手",
+      "title": "提示词示例库"
+    },
+    "glossary": {
+      "group": "快速上手",
+      "title": "术语表"
+    },
+    "changelog": {
+      "group": "快速上手",
+      "title": "版本更新记录"
+    },
+    "agent-teams": {
+      "group": "基础功能",
+      "title": "智能体团队协作"
+    },
+    "agent-view": {
+      "group": "基础功能",
+      "title": "管理多个智能体"
+    },
+    "agents": {
+      "group": "基础功能",
+      "title": "并行运行智能体"
+    },
+    "artifacts": {
+      "group": "基础功能",
+      "title": "分享会话生成的作品"
+    },
+    "claude-directory": {
+      "group": "基础功能",
+      "title": "认识 .claude 目录"
+    },
+    "claude-projects": {
+      "group": "基础功能",
+      "title": "用 Projects 统筹项目任务"
+    },
+    "context-window": {
+      "group": "基础功能",
+      "title": "上下文窗口"
+    },
+    "cross-session-messaging": {
+      "group": "基础功能",
+      "title": "跨会话消息"
+    },
+    "goal": {
+      "group": "基础功能",
+      "title": "持续推进目标"
+    },
+    "large-codebases": {
+      "group": "基础功能",
+      "title": "大型代码库和单体仓库"
+    },
+    "memory": {
+      "group": "基础功能",
+      "title": "项目记忆与 CLAUDE.md"
+    },
+    "prompt-caching": {
+      "group": "基础功能",
+      "title": "提示词缓存"
+    },
+    "sessions": {
+      "group": "基础功能",
+      "title": "会话管理"
+    },
+    "share-sessions": {
+      "group": "基础功能",
+      "title": "共享云端和远程会话"
+    },
+    "sub-agents": {
+      "group": "基础功能",
+      "title": "创建自定义子智能体"
+    },
+    "worktrees": {
+      "group": "基础功能",
+      "title": "通过 Git 工作树并行开发"
+    },
+    "checkpointing": {
+      "group": "基础功能",
+      "title": "检查点与回退"
+    },
+    "interactive-mode": {
+      "group": "基础功能",
+      "title": "交互模式"
+    },
+    "chrome": {
+      "group": "工具与集成",
+      "title": "连接 Chrome 浏览器"
+    },
+    "claude-code-on-the-web": {
+      "group": "工具与集成",
+      "title": "在云端使用 Claude Code"
+    },
+    "claude-tag": {
+      "group": "工具与集成",
+      "title": "将 Claude Tag 接入 Slack"
+    },
+    "computer-use": {
+      "group": "工具与集成",
+      "title": "从命令行操作电脑"
+    },
+    "deep-links": {
+      "group": "工具与集成",
+      "title": "使用深层链接启动会话"
+    },
+    "desktop": {
+      "group": "工具与集成",
+      "title": "桌面端应用"
+    },
+    "desktop-ios-simulator": {
+      "group": "工具与集成",
+      "title": "使用 iOS 模拟器测试应用"
+    },
+    "desktop-linux": {
+      "group": "工具与集成",
+      "title": "Linux 桌面版（测试中）"
+    },
+    "desktop-quickstart": {
+      "group": "工具与集成",
+      "title": "桌面端快速上手"
+    },
+    "desktop-wsl": {
+      "group": "工具与集成",
+      "title": "在 WSL 中使用桌面端"
+    },
+    "jetbrains": {
+      "group": "工具与集成",
+      "title": "JetBrains 开发环境"
+    },
+    "mcp": {
+      "group": "工具与集成",
+      "title": "通过 MCP 连接外部工具"
+    },
+    "mcp-quickstart": {
+      "group": "工具与集成",
+      "title": "MCP 服务器连接入门"
+    },
+    "mobile": {
+      "group": "工具与集成",
+      "title": "移动端"
+    },
+    "platforms": {
+      "group": "工具与集成",
+      "title": "支持的平台与集成"
+    },
+    "remote-control": {
+      "group": "工具与集成",
+      "title": "从其他设备控制本机会话"
+    },
+    "vs-code": {
+      "group": "工具与集成",
+      "title": "在 VS Code 中使用"
+    },
+    "vs-code-guide": {
+      "group": "工具与集成",
+      "title": "VS Code 扩展指南"
+    },
+    "vs-code-settings": {
+      "group": "工具与集成",
+      "title": "VS Code 设置与快捷键"
+    },
+    "vs-code-troubleshooting": {
+      "group": "工具与集成",
+      "title": "VS Code 扩展排错"
+    },
+    "web-quickstart": {
+      "group": "工具与集成",
+      "title": "网页端快速上手"
+    },
+    "devcontainer": {
+      "group": "工具与集成",
+      "title": "开发容器"
+    },
+    "tools-reference": {
+      "group": "工具与集成",
+      "title": "内置工具参考"
+    },
+    "channels": {
+      "group": "自动化",
+      "title": "将事件推送到会话"
+    },
+    "channels-reference": {
+      "group": "自动化",
+      "title": "消息渠道参考"
+    },
+    "desktop-scheduled-tasks": {
+      "group": "自动化",
+      "title": "桌面端定时任务"
+    },
+    "github-actions": {
+      "group": "自动化",
+      "title": "GitHub Actions 自动化"
+    },
+    "github-actions-cloud-providers": {
+      "group": "自动化",
+      "title": "在 GitHub Actions 中使用云服务商"
+    },
+    "github-enterprise-server": {
+      "group": "自动化",
+      "title": "集成 GitHub 企业服务器"
+    },
+    "gitlab-ci-cd": {
+      "group": "自动化",
+      "title": "GitLab 持续集成和交付"
+    },
+    "headless": {
+      "group": "自动化",
+      "title": "在程序中调用 Claude Code"
+    },
+    "hooks-guide": {
+      "group": "自动化",
+      "title": "使用钩子实现自动化"
+    },
+    "routines": {
+      "group": "自动化",
+      "title": "云端定时任务"
+    },
+    "scheduled-tasks": {
+      "group": "自动化",
+      "title": "会话内循环运行提示词"
+    },
+    "workflows": {
+      "group": "自动化",
+      "title": "动态工作流编排子智能体"
+    },
+    "hooks": {
+      "group": "自动化",
+      "title": "钩子事件与配置参考"
+    },
+    "code-mode": {
+      "group": "自动化",
+      "title": "通过代码编排工具调用"
+    },
+    "approvals": {
+      "group": "代码审查",
+      "title": "自动审批拉取请求"
+    },
+    "approvals-classifiers": {
+      "group": "代码审查",
+      "title": "审批分类器"
+    },
+    "approvals-github-rules": {
+      "group": "代码审查",
+      "title": "审批与 GitHub 规则"
+    },
+    "approvals-policy": {
+      "group": "代码审查",
+      "title": "审批策略文件参考"
+    },
+    "approvals-pull-requests": {
+      "group": "代码审查",
+      "title": "在拉取请求中使用审批"
+    },
+    "approvals-setup": {
+      "group": "代码审查",
+      "title": "设置 Claude Approvals"
+    },
+    "approvals-troubleshooting": {
+      "group": "代码审查",
+      "title": "审批问题排查"
+    },
+    "claude-security": {
+      "group": "代码审查",
+      "title": "代码库安全扫描"
+    },
+    "claude-ship": {
+      "group": "代码审查",
+      "title": "拉取请求自动化工具"
+    },
+    "code-review": {
+      "group": "代码审查",
+      "title": "代码审查概览"
+    },
+    "code-review-costs": {
+      "group": "代码审查",
+      "title": "审查成本与用量"
+    },
+    "code-review-customize": {
+      "group": "代码审查",
+      "title": "自定义审查规则"
+    },
+    "code-review-local": {
+      "group": "代码审查",
+      "title": "使用 /code-review 在本地审查"
+    },
+    "code-review-pull-requests": {
+      "group": "代码审查",
+      "title": "请求和查看拉取请求审查"
+    },
+    "code-review-setup": {
+      "group": "代码审查",
+      "title": "设置代码审查"
+    },
+    "code-review-troubleshooting": {
+      "group": "代码审查",
+      "title": "代码审查排错"
+    },
+    "eval-builder": {
+      "group": "代码审查",
+      "title": "测试与调整代码审查"
+    },
+    "pr-steward": {
+      "group": "代码审查",
+      "title": "自动跟进拉取请求"
+    },
+    "pr-steward-pull-requests": {
+      "group": "代码审查",
+      "title": "用 PR Steward 跟进反馈"
+    },
+    "pr-steward-security": {
+      "group": "代码审查",
+      "title": "PR Steward 访问范围"
+    },
+    "pr-steward-setup": {
+      "group": "代码审查",
+      "title": "设置 PR Steward"
+    },
+    "pr-steward-troubleshooting": {
+      "group": "代码审查",
+      "title": "PR Steward 排错"
+    },
+    "security-guidance": {
+      "group": "代码审查",
+      "title": "在编程中发现安全问题"
+    },
+    "ship-command": {
+      "group": "代码审查",
+      "title": "使用 /ship 和 /steward 准备拉取请求"
+    },
+    "ship-command-troubleshooting": {
+      "group": "代码审查",
+      "title": "/ship 和 /steward 排错"
+    },
+    "ultrareview": {
+      "group": "代码审查",
+      "title": "深度代码审查"
+    },
+    "skills": {
+      "group": "扩展与插件",
+      "title": "创建和使用技能"
+    },
+    "plugin-evals": {
+      "group": "扩展与插件",
+      "title": "插件评估测试"
+    },
+    "plugins/overview": {
+      "group": "扩展与插件",
+      "title": "插件概览"
+    },
+    "plugins/anthropic-marketplaces": {
+      "group": "扩展与插件",
+      "title": "Anthropic 官方插件市场"
+    },
+    "plugins/cli-hints": {
+      "group": "扩展与插件",
+      "title": "在命令行工具中推荐插件"
+    },
+    "plugins/cli-reference": {
+      "group": "扩展与插件",
+      "title": "插件命令参考"
+    },
+    "plugins/code-intelligence": {
+      "group": "扩展与插件",
+      "title": "代码智能插件"
+    },
+    "plugins/components": {
+      "group": "扩展与插件",
+      "title": "添加插件组件"
+    },
+    "plugins/create": {
+      "group": "扩展与插件",
+      "title": "创建插件"
+    },
+    "plugins/create-marketplace": {
+      "group": "扩展与插件",
+      "title": "创建插件市场"
+    },
+    "plugins/dependencies": {
+      "group": "扩展与插件",
+      "title": "插件依赖管理"
+    },
+    "plugins/host-marketplace": {
+      "group": "扩展与插件",
+      "title": "托管和维护插件市场"
+    },
+    "plugins/install": {
+      "group": "扩展与插件",
+      "title": "安装和管理插件"
+    },
+    "plugins/loading": {
+      "group": "扩展与插件",
+      "title": "插件加载机制"
+    },
+    "plugins/manifest-reference": {
+      "group": "扩展与插件",
+      "title": "插件清单参考"
+    },
+    "plugins/marketplace-reference": {
+      "group": "扩展与插件",
+      "title": "插件市场参考"
+    },
+    "plugins/measure": {
+      "group": "扩展与插件",
+      "title": "插件成本与用量"
+    },
+    "plugins/mods/admin": {
+      "group": "扩展与插件",
+      "title": "为组织管理 Mod"
+    },
+    "plugins/mods/api": {
+      "group": "扩展与插件",
+      "title": "使用 Mod 接口"
+    },
+    "plugins/mods/create": {
+      "group": "扩展与插件",
+      "title": "创建 Mod"
+    },
+    "plugins/mods/events": {
+      "group": "扩展与插件",
+      "title": "通过 Mod 响应事件"
+    },
+    "plugins/mods/gallery": {
+      "group": "扩展与插件",
+      "title": "Mod 界面示例"
+    },
+    "plugins/mods/interface": {
+      "group": "扩展与插件",
+      "title": "用 Mod 定制界面"
+    },
+    "plugins/mods/overview": {
+      "group": "扩展与插件",
+      "title": "Mod 概览"
+    },
+    "plugins/mods/reference": {
+      "group": "扩展与插件",
+      "title": "Mod 开发参考"
+    },
+    "plugins/mods/test": {
+      "group": "扩展与插件",
+      "title": "测试 Mod"
+    },
+    "plugins/mods/troubleshoot": {
+      "group": "扩展与插件",
+      "title": "Mod 排错"
+    },
+    "plugins/org": {
+      "group": "扩展与插件",
+      "title": "组织插件管理"
+    },
+    "plugins/publish": {
+      "group": "扩展与插件",
+      "title": "发布和分发插件"
+    },
+    "plugins/relevance": {
+      "group": "扩展与插件",
+      "title": "面向组织推荐插件"
+    },
+    "plugins/security": {
+      "group": "扩展与插件",
+      "title": "插件安全与信任"
+    },
+    "plugins/troubleshooting": {
+      "group": "扩展与插件",
+      "title": "插件排错"
+    },
+    "authentication": {
+      "group": "安全与权限",
+      "title": "登录与身份认证"
+    },
+    "auto-mode-config": {
+      "group": "安全与权限",
+      "title": "配置自动模式"
+    },
+    "data-usage": {
+      "group": "安全与权限",
+      "title": "数据使用说明"
+    },
+    "hipaa-setup": {
+      "group": "安全与权限",
+      "title": "HIPAA 合规设置"
+    },
+    "permission-modes": {
+      "group": "安全与权限",
+      "title": "选择权限模式"
+    },
+    "permissions": {
+      "group": "安全与权限",
+      "title": "配置权限规则"
+    },
+    "sandbox-admin-config": {
+      "group": "安全与权限",
+      "title": "为组织强制启用 Bash 沙箱"
+    },
+    "sandbox-environments": {
+      "group": "安全与权限",
+      "title": "选择沙箱环境"
+    },
+    "sandbox-reference": {
+      "group": "安全与权限",
+      "title": "Bash 沙箱配置参考"
+    },
+    "sandbox-setup": {
+      "group": "安全与权限",
+      "title": "设置 Bash 沙箱"
+    },
+    "sandbox-troubleshooting": {
+      "group": "安全与权限",
+      "title": "Bash 沙箱排错"
+    },
+    "sandboxing": {
+      "group": "安全与权限",
+      "title": "Bash 沙箱概览"
+    },
+    "security": {
+      "group": "安全与权限",
+      "title": "安全性"
+    },
+    "zero-data-retention": {
+      "group": "安全与权限",
+      "title": "零数据保留"
+    },
+    "legal-and-compliance": {
+      "group": "安全与权限",
+      "title": "法律与合规"
+    },
+    "admin-setup": {
+      "group": "组织管理",
+      "title": "为组织设置 Claude Code"
+    },
+    "analytics": {
+      "group": "组织管理",
+      "title": "团队用量分析"
+    },
+    "champion-kit": {
+      "group": "组织管理",
+      "title": "团队推广资料包"
+    },
+    "cloud-environments": {
+      "group": "组织管理",
+      "title": "云端环境配置"
+    },
+    "corporate-launcher": {
+      "group": "组织管理",
+      "title": "企业启动器"
+    },
+    "managed-mcp": {
+      "group": "组织管理",
+      "title": "管理组织的 MCP 访问权限"
+    },
+    "managed-settings": {
+      "group": "组织管理",
+      "title": "部署托管设置"
+    },
+    "monitoring-usage": {
+      "group": "组织管理",
+      "title": "用量监控与遥测"
+    },
+    "network-config": {
+      "group": "组织管理",
+      "title": "企业网络设置"
+    },
+    "self-hosted-environments": {
+      "group": "组织管理",
+      "title": "自托管环境概览"
+    },
+    "self-hosted-environments-configuration": {
+      "group": "组织管理",
+      "title": "自托管会话配置"
+    },
+    "self-hosted-environments-deploy": {
+      "group": "组织管理",
+      "title": "部署自托管环境"
+    },
+    "self-hosted-environments-identity": {
+      "group": "组织管理",
+      "title": "验证自托管会话身份"
+    },
+    "self-hosted-environments-quickstart": {
+      "group": "组织管理",
+      "title": "自托管快速入门"
+    },
+    "self-hosted-environments-reference": {
+      "group": "组织管理",
+      "title": "自托管环境参考"
+    },
+    "self-hosted-environments-testing": {
+      "group": "组织管理",
+      "title": "自托管环境端到端测试"
+    },
+    "server-managed-settings": {
+      "group": "组织管理",
+      "title": "配置服务端托管设置"
+    },
+    "third-party-integrations": {
+      "group": "组织管理",
+      "title": "企业部署概览"
+    },
+    "advisor": {
+      "group": "模型与服务",
+      "title": "使用顾问模型处理复杂问题"
+    },
+    "amazon-bedrock": {
+      "group": "模型与服务",
+      "title": "接入 Amazon Bedrock"
+    },
+    "auto-mode-classifier-billing": {
+      "group": "模型与服务",
+      "title": "自动模式分类器计费"
+    },
+    "claude-apps-gateway": {
+      "group": "模型与服务",
+      "title": "Claude 应用网关"
+    },
+    "claude-apps-gateway-config": {
+      "group": "模型与服务",
+      "title": "应用网关配置"
+    },
+    "claude-apps-gateway-deploy": {
+      "group": "模型与服务",
+      "title": "应用网关部署与运维"
+    },
+    "claude-apps-gateway-on-aws": {
+      "group": "模型与服务",
+      "title": "在 AWS 上部署应用网关"
+    },
+    "claude-apps-gateway-on-gcp": {
+      "group": "模型与服务",
+      "title": "在 Google Cloud 上部署应用网关"
+    },
+    "claude-apps-gateway-spend-limits": {
+      "group": "模型与服务",
+      "title": "应用网关支出限额"
+    },
+    "claude-models-on-google-cloud-anthropic-managed": {
+      "group": "模型与服务",
+      "title": "Google Cloud 上的 Anthropic 托管模型"
+    },
+    "claude-platform-on-aws": {
+      "group": "模型与服务",
+      "title": "接入 AWS 上的 Claude 平台"
+    },
+    "costs": {
+      "group": "模型与服务",
+      "title": "成本管理"
+    },
+    "fast-mode": {
+      "group": "模型与服务",
+      "title": "使用快速模式加速回复"
+    },
+    "gateways": {
+      "group": "模型与服务",
+      "title": "通过网关调用模型"
+    },
+    "google-vertex-ai": {
+      "group": "模型与服务",
+      "title": "接入 Google Cloud 智能体平台"
+    },
+    "llm-gateway": {
+      "group": "模型与服务",
+      "title": "其他大模型网关"
+    },
+    "llm-gateway-connect": {
+      "group": "模型与服务",
+      "title": "连接大模型网关"
+    },
+    "llm-gateway-protocol": {
+      "group": "模型与服务",
+      "title": "网关兼容性参考"
+    },
+    "llm-gateway-rollout": {
+      "group": "模型与服务",
+      "title": "面向组织部署大模型网关"
+    },
+    "microsoft-foundry": {
+      "group": "模型与服务",
+      "title": "接入 Microsoft Foundry"
+    },
+    "model-config": {
+      "group": "模型与服务",
+      "title": "配置模型与推理强度"
+    },
+    "agent-sdk/agent-loop": {
+      "group": "Agent SDK",
+      "title": "智能体循环的工作原理"
+    },
+    "agent-sdk/claude-code-features": {
+      "group": "Agent SDK",
+      "title": "在 SDK 中使用 Claude Code 功能"
+    },
+    "agent-sdk/configuration": {
+      "group": "Agent SDK",
+      "title": "配置智能体"
+    },
+    "agent-sdk/cost-tracking": {
+      "group": "Agent SDK",
+      "title": "跟踪成本与用量"
+    },
+    "agent-sdk/custom-tools": {
+      "group": "Agent SDK",
+      "title": "自定义工具"
+    },
+    "agent-sdk/examples": {
+      "group": "Agent SDK",
+      "title": "SDK 示例"
+    },
+    "agent-sdk/file-checkpointing": {
+      "group": "Agent SDK",
+      "title": "使用检查点回退文件"
+    },
+    "agent-sdk/hooks": {
+      "group": "Agent SDK",
+      "title": "使用钩子控制智能体行为"
+    },
+    "agent-sdk/hosting": {
+      "group": "Agent SDK",
+      "title": "托管 Agent SDK"
+    },
+    "agent-sdk/mcp": {
+      "group": "Agent SDK",
+      "title": "通过 MCP 连接外部工具"
+    },
+    "agent-sdk/migration-guide": {
+      "group": "Agent SDK",
+      "title": "迁移到 Claude Agent SDK"
+    },
+    "agent-sdk/modifying-system-prompts": {
+      "group": "Agent SDK",
+      "title": "修改系统提示词"
+    },
+    "agent-sdk/observability": {
+      "group": "Agent SDK",
+      "title": "通过 OpenTelemetry 监控"
+    },
+    "agent-sdk/overview": {
+      "group": "Agent SDK",
+      "title": "Agent SDK 概览"
+    },
+    "agent-sdk/permissions": {
+      "group": "Agent SDK",
+      "title": "设置智能体权限"
+    },
+    "agent-sdk/plugins": {
+      "group": "Agent SDK",
+      "title": "在 SDK 中使用插件"
+    },
+    "agent-sdk/python": {
+      "group": "Agent SDK",
+      "title": "Python SDK 参考"
+    },
+    "agent-sdk/quickstart": {
+      "group": "Agent SDK",
+      "title": "Agent SDK 快速入门"
+    },
+    "agent-sdk/secure-deployment": {
+      "group": "Agent SDK",
+      "title": "安全部署智能体"
+    },
+    "agent-sdk/session-storage": {
+      "group": "Agent SDK",
+      "title": "使用外部存储保存会话"
+    },
+    "agent-sdk/sessions": {
+      "group": "Agent SDK",
+      "title": "管理 SDK 会话"
+    },
+    "agent-sdk/skills": {
+      "group": "Agent SDK",
+      "title": "使用技能扩展智能体"
+    },
+    "agent-sdk/streaming-output": {
+      "group": "Agent SDK",
+      "title": "流式输出回复"
+    },
+    "agent-sdk/streaming-vs-single-mode": {
+      "group": "Agent SDK",
+      "title": "向运行中的智能体发送消息"
+    },
+    "agent-sdk/structured-outputs": {
+      "group": "Agent SDK",
+      "title": "获取结构化输出"
+    },
+    "agent-sdk/subagents": {
+      "group": "Agent SDK",
+      "title": "在 SDK 中使用子智能体"
+    },
+    "agent-sdk/todo-tracking": {
+      "group": "Agent SDK",
+      "title": "跟踪待办事项"
+    },
+    "agent-sdk/tool-search": {
+      "group": "Agent SDK",
+      "title": "使用工具搜索"
+    },
+    "agent-sdk/troubleshooting": {
+      "group": "Agent SDK",
+      "title": "Agent SDK 排错"
+    },
+    "agent-sdk/typescript": {
+      "group": "Agent SDK",
+      "title": "TypeScript SDK 参考"
+    },
+    "agent-sdk/typescript-v2-preview": {
+      "group": "Agent SDK",
+      "title": "TypeScript SDK V2 会话接口（已移除）"
+    },
+    "agent-sdk/user-input": {
+      "group": "Agent SDK",
+      "title": "处理审批和用户输入"
+    },
+    "debug-your-config": {
+      "group": "配置参考",
+      "title": "排查配置问题"
+    },
+    "settings": {
+      "group": "配置参考",
+      "title": "配置文件与优先级"
+    },
+    "settings-example": {
+      "group": "配置参考",
+      "title": "配置文件示例"
+    },
+    "settings-reference": {
+      "group": "配置参考",
+      "title": "全部设置项"
+    },
+    "accessibility": {
+      "group": "配置参考",
+      "title": "屏幕阅读器与无障碍"
+    },
+    "cli-reference": {
+      "group": "配置参考",
+      "title": "命令行参考"
+    },
+    "commands": {
+      "group": "配置参考",
+      "title": "会话斜杠命令"
+    },
+    "env-vars": {
+      "group": "配置参考",
+      "title": "环境变量"
+    },
+    "fullscreen": {
+      "group": "配置参考",
+      "title": "全屏渲染"
+    },
+    "keybindings": {
+      "group": "配置参考",
+      "title": "自定义键盘快捷键"
+    },
+    "output-styles": {
+      "group": "配置参考",
+      "title": "输出风格"
+    },
+    "statusline": {
+      "group": "配置参考",
+      "title": "自定义状态栏"
+    },
+    "terminal-config": {
+      "group": "配置参考",
+      "title": "终端配置"
+    },
+    "voice-dictation": {
+      "group": "配置参考",
+      "title": "语音听写"
+    }
+  },
+  "commands": {
+    "/access": "查看账户验证计划",
+    "/add-dir": "添加工作目录",
+    "/advisor": "配置顾问模型",
+    "/agents": "管理子智能体",
+    "/artifact-capabilities": "查看 Artifact 运行能力",
+    "/artifact-diagramming": "加载 Artifact 绘图指南",
+    "/artifacts": "打开或分享 Artifact",
+    "/auto-mode-setup": "设置自动模式",
+    "/autocompact": "设置自动压缩窗口",
+    "/autofix-pr": "在云端跟进并修复拉取请求",
+    "/background": "将会话转到后台",
+    "/batch": "并行执行批量变更",
+    "/branch": "创建会话分支",
+    "/btw": "在旁支临时提问",
+    "/bug": "报告问题",
+    "/cd": "切换工作目录",
+    "/changelog": "查看更新日志",
+    "/chrome": "管理 Chrome 集成",
+    "/claude-api": "使用或迁移 Claude API",
+    "/claude-approvals": "编辑或解释审批策略",
+    "/claude-in-chrome": "在 Chrome 中执行任务",
+    "/clear": "开始空白会话",
+    "/code-review": "审查代码变更",
+    "/color": "设置会话提示栏颜色",
+    "/compact": "压缩当前上下文",
+    "/config": "打开或修改配置",
+    "/context": "查看上下文占用",
+    "/copy": "复制助手回复",
+    "/cost": "查看成本与用量",
+    "/dataviz": "制作数据可视化",
+    "/debug": "排查会话问题",
+    "/deep-research": "深入研究问题",
+    "/design": "创建设计",
+    "/design-login": "登录设计服务",
+    "/design-sync": "同步设计",
+    "/desktop": "转到桌面应用",
+    "/diff": "查看代码差异",
+    "/doctor": "诊断安装与配置",
+    "/effort": "调整推理强度",
+    "/eval-builder": "构建评估",
+    "/exit": "退出会话",
+    "/export": "导出会话",
+    "/fast": "切换快速模式",
+    "/feedback": "发送反馈",
+    "/fewer-permission-prompts": "优化权限询问规则",
+    "/focus": "切换专注视图",
+    "/fork": "将对话复制到后台会话",
+    "/goal": "设置持续工作目标",
+    "/heapdump": "导出内存快照",
+    "/help": "查看帮助",
+    "/hooks": "管理事件钩子",
+    "/ide": "连接开发环境",
+    "/import": "导入其他编程助手的配置",
+    "/init": "初始化项目指令",
+    "/insights": "分析使用习惯",
+    "/install-github-app": "安装 GitHub 应用",
+    "/install-slack-app": "安装 Slack 应用",
+    "/keybindings": "编辑快捷键",
+    "/list-agents": "列出可通信的智能体",
+    "/login": "登录账户",
+    "/logout": "退出登录",
+    "/loop": "在当前会话循环执行任务",
+    "/mcp": "管理 MCP 服务器",
+    "/memory": "管理记忆和指令",
+    "/mobile": "获取移动端下载二维码",
+    "/model": "切换模型",
+    "/motion": "制作动画",
+    "/output-style": "切换输出风格",
+    "/passes": "分享体验资格",
+    "/permissions": "查看和编辑权限",
+    "/plan": "进入计划模式",
+    "/plugin": "管理插件",
+    "/plugin-authoring": "创建插件",
+    "/powerup": "浏览互动教程",
+    "/pr-comments": "查看拉取请求评论",
+    "/privacy-settings": "管理隐私设置",
+    "/radio": "收听 Claude FM",
+    "/rate-limit-options": "查看用量限制选项",
+    "/recap": "回顾会话进展",
+    "/reload-plugins": "重新加载插件",
+    "/reload-skills": "重新扫描技能和命令",
+    "/remote-control": "开启远程控制",
+    "/remote-env": "选择云环境",
+    "/rename": "重命名会话",
+    "/restart": "重启 Claude Code",
+    "/resume": "恢复历史会话",
+    "/review": "代码审查别名",
+    "/rewind": "回退对话或文件改动",
+    "/run": "运行项目并操作应用",
+    "/run-skill-generator": "生成项目运行技能",
+    "/sandbox": "配置沙箱",
+    "/schedule": "管理云端定时任务",
+    "/scroll-speed": "调整滚动速度",
+    "/security-review": "审查代码安全性",
+    "/setup-bedrock": "设置 Amazon Bedrock",
+    "/setup-vertex": "设置 Google Cloud",
+    "/ship": "提交改动并跟进拉取请求",
+    "/ship:review": "审查待发布代码",
+    "/simplify": "优化最近修改的代码",
+    "/skill-doctor": "分析技能成本和使用频率",
+    "/skills": "查看可用技能",
+    "/slides": "制作演示文稿",
+    "/stats": "查看使用统计",
+    "/status": "查看系统状态",
+    "/statusline": "自定义状态栏",
+    "/steward": "跟进拉取请求的反馈和检查",
+    "/stickers": "查询贴纸供应",
+    "/stop": "停止后台会话",
+    "/subtask": "将子任务交给后台智能体",
+    "/tags": "设置会话用量标签",
+    "/tasks": "查看后台任务",
+    "/team-onboarding": "引导团队上手",
+    "/teleport": "将云会话带回终端",
+    "/terminal-setup": "设置终端快捷键",
+    "/theme": "切换主题",
+    "/tui": "切换终端渲染模式",
+    "/ultraplan": "在云端规划任务",
+    "/ultrareview": "发起深度代码审查",
+    "/update-config": "修改配置文件",
+    "/upgrade": "升级订阅方案",
+    "/usage": "查看用量和额度",
+    "/usage-credits": "管理额外用量额度",
+    "/verify": "运行应用验证代码变更",
+    "/vim": "切换 Vim 编辑模式",
+    "/voice": "设置语音输入",
+    "/web-setup": "为云端会话连接 GitHub",
+    "/whiteboard": "制作白板",
+    "/workflow-authoring": "创建工作流",
+    "/workflows": "查看和管理工作流",
+    "/design consent": "授予或撤销设计授权"
+  },
+  "flags": {
+    "--add-dir": "添加可访问的工作目录",
+    "--advisor": "指定顾问模型",
+    "--agent": "指定会话智能体",
+    "--agents": "以 JSON 定义子智能体",
+    "--allow-account-switch": "允许切换会话账户",
+    "--allow-dangerously-skip-permissions": "允许切换到绕过权限模式",
+    "--allowedTools": "指定免询问工具",
+    "--append-subagent-system-prompt": "追加子智能体系统提示词",
+    "--append-subagent-system-prompt-file": "从文件追加子智能体提示词",
+    "--append-system-prompt": "追加系统提示词",
+    "--append-system-prompt-file": "从文件追加系统提示词",
+    "--autocompact": "设置会话压缩窗口",
+    "--ax-screen-reader": "屏幕阅读器模式",
+    "--bare": "最小加载模式",
+    "--betas": "指定 API 测试功能",
+    "--bg": "启动后台会话",
+    "--channels": "指定 MCP 消息渠道",
+    "--chrome": "启用 Chrome 集成",
+    "--cloud": "开启或连接云会话",
+    "--continue": "继续最近的会话",
+    "--correlation-id": "指定云任务关联 ID",
+    "--dangerously-load-development-channels": "加载未审批的开发渠道",
+    "--dangerously-skip-permissions": "绕过权限询问（高风险）",
+    "--debug": "启用调试模式",
+    "--debug-file": "指定调试日志文件",
+    "--desktop": "在桌面应用打开项目",
+    "--disable-slash-commands": "禁用命令和技能",
+    "--disallowedTools": "指定禁止使用的工具",
+    "--effort": "设置推理强度",
+    "--enable-auto-mode": "启用自动模式（已移除）",
+    "--environment": "指定自托管云环境",
+    "--exclude-dynamic-system-prompt-sections": "从系统提示词中分离动态内容",
+    "--exec": "启动后台命令任务",
+    "--fallback-model": "设置备用模型",
+    "--fork-session": "恢复会话时使用新 ID",
+    "--forward-subagent-text": "在输出流中转发子智能体消息",
+    "--from-pr": "根据拉取请求查找会话",
+    "--ide": "自动连接 IDE",
+    "--init": "运行初始化钩子",
+    "--init-only": "仅运行启动钩子",
+    "--include-hook-events": "输出钩子事件",
+    "--include-partial-messages": "包含流式消息片段",
+    "--input-format": "指定输入格式",
+    "--json-schema": "约束 JSON 输出结构",
+    "--maintenance": "运行维护钩子",
+    "--max-budget-usd": "限制预估 API 成本（美元）",
+    "--max-turns": "限制执行轮数",
+    "--mcp-config": "指定 MCP 配置",
+    "--metadata": "指定云会话元数据",
+    "--model": "指定会话模型",
+    "--name": "设置会话名称",
+    "--no-chrome": "禁用 Chrome 集成",
+    "--no-session-persistence": "禁止保存会话到磁盘",
+    "--output-format": "指定输出格式",
+    "--permission-mode": "指定权限模式",
+    "--permission-prompt-tool": "指定权限审批工具",
+    "--permission-prompts": "指定权限询问处理方",
+    "--plugin-dir": "从本地文件加载插件",
+    "--plugin-url": "从网址加载插件",
+    "--print": "输出回复后退出",
+    "--prompt-suggestions": "输出下一步提示词建议",
+    "--ref": "指定检出版本",
+    "--remote": "云会话别名（已弃用）",
+    "--remote-control": "启用远程控制",
+    "--remote-control-session-name-prefix": "设置远程会话名称前缀",
+    "--replay-user-messages": "回显输入消息",
+    "--restricted": "受限评估模式",
+    "--resume": "恢复指定会话",
+    "--safe-mode": "禁用自定义配置排查问题",
+    "--session-id": "指定会话 UUID",
+    "--setting-sources": "选择设置来源",
+    "--settings": "加载额外 JSON 配置",
+    "--strict-mcp-config": "仅采用指定的 MCP 配置",
+    "--system-prompt": "替换系统提示词",
+    "--system-prompt-file": "从文件替换系统提示词",
+    "--system-prompt-snapshot": "控制系统提示词快照",
+    "--teleport": "在终端恢复云会话",
+    "--teammate-mode": "设置队友显示方式",
+    "--tmux": "为工作树创建 tmux 会话",
+    "--tools": "限定可用的内置工具",
+    "--verbose": "显示完整日志",
+    "--version": "查看版本",
+    "--worktree": "在独立工作树中启动"
+  },
+  "cli": {
+    "claude": "开始交互式会话",
+    "claude \"query\"": "使用提示词开启会话",
+    "claude -p \"query\"": "输出回复后退出",
+    "cat file | claude -p \"query\"": "处理管道输入",
+    "claude -c": "继续最近的会话",
+    "claude -c -p \"query\"": "非交互式继续会话",
+    "claude -r \"<session>\" \"query\"": "恢复指定会话并提问",
+    "claude update": "更新到最新版本",
+    "claude gateway": "启动自托管网关",
+    "claude install [version]": "安装指定版本",
+    "claude auth login": "登录账户",
+    "claude auth logout": "退出登录",
+    "claude auth status": "查看认证状态",
+    "claude agents": "管理后台会话",
+    "claude attach <id|name>": "连接后台会话",
+    "claude auto-mode defaults": "查看默认自动模式规则",
+    "claude auto-mode reset": "重置自动模式设置",
+    "claude daemon logs": "跟踪后台服务日志",
+    "claude daemon run": "前台运行后台服务",
+    "claude daemon status": "查看后台服务状态",
+    "claude daemon stop --any": "停止后台服务",
+    "claude doctor": "诊断安装与设置",
+    "claude import [source]": "导入其他工具的配置",
+    "claude logs <id|name>": "查看指定会话的日志",
+    "claude mcp": "管理 MCP 服务器",
+    "claude mcp add --web <name> <url>": "添加云端 MCP 连接器",
+    "claude mcp login <name>": "登录 MCP 服务",
+    "claude mcp logout <name>": "清除 MCP 登录凭证",
+    "claude plugin": "管理插件",
+    "claude purge [path]": "清除项目本地数据",
+    "claude remote-control": "启动远程控制",
+    "claude respawn <id>": "重启后台会话",
+    "claude rm <id>": "从列表移除后台会话",
+    "claude self-hosted-runner": "启动自托管运行程序",
+    "claude setup-token": "生成长期 OAuth 令牌",
+    "claude stop <id>": "停止后台会话",
+    "claude ultrareview [target]": "非交互式深度代码审查"
+  },
+  "events": {
+    "SessionStart": "会话启动或恢复",
+    "Setup": "初始化或维护",
+    "UserPromptSubmit": "提交提示词",
+    "UserPromptExpansion": "展开命令提示词",
+    "PreSkillShellCommand": "技能执行命令前",
+    "PreToolUse": "工具调用前",
+    "PermissionRequest": "请求权限",
+    "PermissionDenied": "自动模式拒绝权限",
+    "PostToolUse": "工具调用成功",
+    "PostToolUseFailure": "工具调用失败",
+    "PostToolBatch": "一批工具调用结束",
+    "Notification": "发送通知",
+    "MessageDisplay": "显示助手消息",
+    "SubagentStart": "子智能体启动",
+    "SubagentStop": "子智能体结束",
+    "TaskCreated": "创建任务",
+    "TaskCompleted": "完成任务",
+    "Stop": "回复结束",
+    "StopFailure": "接口异常结束",
+    "Interrupt": "中断当前轮次",
+    "TeammateIdle": "队友即将空闲",
+    "InstructionsLoaded": "加载指令",
+    "ConfigChange": "配置变更",
+    "CwdChanged": "工作目录变更",
+    "DirectoryAdded": "添加工作目录",
+    "FileChanged": "文件变更",
+    "WorktreeCreate": "创建工作树",
+    "WorktreeRemove": "移除工作树",
+    "PreCompact": "上下文压缩前",
+    "PostCompact": "上下文压缩后",
+    "PreModelSwitch": "切换模型前",
+    "PostModelSwitch": "切换模型后",
+    "Elicitation": "MCP请求用户输入",
+    "ElicitationResult": "用户回复MCP请求",
+    "SessionEnd": "会话结束"
+  }
+}

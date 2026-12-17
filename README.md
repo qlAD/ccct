@@ -89,6 +89,7 @@ npm run build
 | MCP 与指令 | [MCP 服务](https://code.claude.com/docs/en/mcp)、[托管 MCP](https://code.claude.com/docs/en/managed-mcp)、[CLAUDE.md 指令与加载偏好](https://code.claude.com/docs/en/memory)。Markdown 按原文保存，不跟随文件引用 |
 | 快捷键 | [28 个上下文、142 个动作](https://code.claude.com/docs/en/keybindings)。支持按键序列和解除绑定，检查按键格式、保留键与重复映射 |
 | 启动参数 | [CLI 参数表](https://code.claude.com/docs/en/cli-reference#cli-flags) 的 83 个主选项，含旧选项提示。生成 PowerShell 或 Bash 命令，检查常见依赖和冲突。不会执行命令或保存终端参数 |
+| 参考中心 | 侧栏「参考中心」离线浏览 227 个文档主题、130 条会话命令、37 条终端命令、83 个 CLI 参数、35 个 Hook 事件和 439 个环境变量；支持按名称/描述搜索与主题筛选、一键复制示例、危险命令警示、分步操作指南，以及带预设的启动命令生成器（Bash / PowerShell） |
 
 ### 文件位置
 
