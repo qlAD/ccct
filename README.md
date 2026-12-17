@@ -1,5 +1,9 @@
 # Claude Code Configure Tool
 
+简体中文 | [English](README.en.md)
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 本地桌面应用，用于可视化管理本机 Claude Code 配置，并在打开后的「概览」首屏查看本机 Token 热力图与用量统计。配置目录、校验规则和界面随包提供，无需 API 密钥，不联网。程序是独立的第三方工具。
 
 ![常用设置与实时预览](docs/preview.png)
@@ -175,3 +179,7 @@ npm run build
 ```
 
 `scripts/catalog.mjs` 解析官方文档并输出 `data/*.json`；`scripts/reference.mjs` 生成快捷键与 CLI 参数参考。生成器在索引、字段说明或翻译缺失时报告错误，文档变化后需要同步更新 `scripts/catalog.zh.txt`、`scripts/catalog.env.zh.txt` 与测试基线。
+
+## 许可
+
+本项目采用 [MIT 许可证](LICENSE)。第三方依赖与 SchemaStore 的许可分别见 [THIRD-PARTY.txt](THIRD-PARTY.txt) 与 [data/SchemaStore-LICENSE.txt](data/SchemaStore-LICENSE.txt)。

@@ -2,6 +2,7 @@
   "name": "claude-code-configure-tool",
   "version": "2.1.1",
   "description": "Claude Code Configure Tool — Tauri 2 + Rust + React desktop configuration workbench",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {

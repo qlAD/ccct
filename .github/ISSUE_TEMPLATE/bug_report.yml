@@ -1,0 +1,96 @@
+name: 缺陷报告
+description: 报告可复现的问题或异常行为
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索现有 issue，并确认已移除配置、截图或日志中的密钥、令牌与其他敏感信息。
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 简要说明发生了什么。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开……
+        2. 切换到……
+        3. 点击……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: CCCT 版本
+      placeholder: 例如 v2.1.1
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: 操作系统
+      placeholder: 例如 Windows 11 / macOS 15 / Ubuntu 24.04 / WSL2
+    validations:
+      required: true
+  - type: input
+    id: claude-version
+    attributes:
+      label: Claude Code 版本
+      placeholder: 例如 `claude --version` 的输出
+    validations:
+      required: false
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 受影响的作用域
+      multiple: true
+      options:
+        - 用户 / 项目 / 本地设置
+        - 全局偏好 / 用户 MCP / 本地 MCP
+        - 项目 MCP / 快捷键
+        - CLAUDE.md 指令
+        - 托管策略 / 托管 MCP / 托管指令
+        - 扩展文件
+        - 概览与用量统计
+        - 方案与备份
+        - 参考中心 / CLI 参数构建器
+        - 其他
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志、截图或补充信息
+      description: 请务必脱敏，不要粘贴完整配置或任何凭据。
+      render: shell
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认清单
+      options:
+        - label: 我已搜索现有 issue，未找到相同问题
+          required: true
+        - label: 我已尝试最新的发布版本
+          required: true
+        - label: 我已移除日志和配置中的密钥、令牌与其他敏感信息
+          required: true
