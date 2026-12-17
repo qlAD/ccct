@@ -2171,6 +2171,7 @@ body:has(dialog[open]) {
   animation: usageSpin 0.8s linear infinite;
 }
 
+
 /* ------------------------------ reference guide ------------------------------ */
 .guidePage {
   padding-bottom: 50px;
@@ -2465,6 +2466,7 @@ body:has(dialog[open]) {
   gap: 10px;
   color: var(--muted);
   font-size: 13px;
+}
 
 /* ------------------------------ extension files ------------------------------ */
 .extPage {
@@ -2595,6 +2597,7 @@ body:has(dialog[open]) {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
 
 /* ------------------------------ all settings ------------------------------ */
 .summaryTools {

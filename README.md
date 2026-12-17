@@ -123,13 +123,16 @@ npm run build
 npm run test:unit      # Node 前端规则测试：catalog / core / editors / usage / window（29 项）
 npm run test:rust      # Rust 集成测试（cargo test）：校验 11 项 + 存储/迁移 19 项 + 托盘策略 12 项 + 用量统计 16 项（含 3 项单元测试）
 npm test               # 先前端测试再 Rust 测试
+npm run test:ui        # 构建前端并在无头 Chromium 中运行 UI 流程测试（可用 CHROMIUM 指定浏览器）
+npm run check:release  # 校验当前平台发布产物并运行 Linux Xvfb 桌面冒烟（--no-gui 跳过桌面启动）
 npm run build:renderer # 构建前端
 npm run build:icons    # 生成 src-tauri/icons 下 4 种尺寸图标
 ```
 
 - **Node 测试**：目录完整性、文档示例、前端即时校验规则、合并预览、CLI 参数构建器、复杂表单渲染、自绘窗口控件渲染、用量统计格式化/热力图网格/趋势聚合/范围缓存失效与概览及统计页渲染（`tests/catalog.test.mjs`、`tests/core.test.mjs`、`tests/editors.test.mjs`、`tests/usage.test.mjs`、`tests/window.test.mjs`）。
 - **Rust 测试**（`src-tauri/tests/`，使用临时目录隔离）：Schema 与行为校验（权限、Hooks、环境变量、托管 MCP、CIDR、OIDC、键位、MCP、指令）、15 作用域读取、原子写入与 stale revision、BOM/CRLF 精确恢复、`.claude.json` 三视图与隐私、无损数字、托管策略合并与只读、符号链接拒绝、方案 CRUD、备份 checksum 篡改、跨项目备份隔离、旧 JSON 迁移、设备设置与项目切换、托盘关闭/点击/菜单策略，以及用量日志解析、去重、增量扫描、磁盘对账、schema v1→v2 迁移与范围聚合（`usage_tests.rs`）。
-- **真实桌面冒烟**：在 Xvfb 下启动编译后的 Tauri 二进制（`--home`/`--project` 指向临时目录，设置 `CCCT_SMOKE_REPORT`），确认首屏通过 IPC 加载 15 个作用域并生成 SQLite 与 `device-settings.json`。
+- **UI 流程测试**（`tests/ui.mjs`）：用 Node 内置 `fetch`/`WebSocket` 通过 Chrome DevTools Protocol 驱动无头 Chromium，无需额外 npm 依赖；静态服务构建后的 `dist/`，注入模拟的 Tauri IPC（`__TAURI_INTERNALS__`，状态保存在 localStorage 以模拟重载持久化），覆盖首屏用量概览与 `frontend_ready`、常用设置修改与直接应用、重载持久化、JSON 编辑器拒绝无效内容并修正应用、导入替换与合并确认、方案保存与管理、项目作用域切换与确认应用、备份记录列表、外部链接拦截，并断言页面无脚本错误或未处理 Promise。可设置 `CHROMIUM` 指向浏览器可执行文件、`SHOTS` 目录保存截图。
+- **发布产物校验**（`scripts/check-release.mjs`）：检查当前平台的可执行文件与安装包结构（Linux ELF 与 `.deb` 内容/版本、macOS Mach-O 与 `.dmg`、Windows PE 与 MSI/NSIS），Linux 下还会在 Xvfb 中启动编译后的 Tauri 二进制（`--home`/`--project` 指向临时目录，设置 `CCCT_SMOKE_REPORT`），确认首屏通过 IPC 加载 15 个作用域并生成 SQLite 与 `device-settings.json`；发布工作流在构建后自动执行。
 
 如需手动试用而不触碰真实用户与项目配置，可同时指定两个隔离目录：
 
@@ -149,8 +152,8 @@ server/mcp.mjs          MCP 前端即时校验（浏览器安全模块）
 server/instructions.mjs 指令前端即时校验
 data/                   官方文档快照与 schema/entries/envVars/coverage（Vite 与 Rust include_str! 共用）
 public/                 mark.svg、dunes.svg、字体等静态资源
-scripts/                catalog.mjs、reference.mjs、build-icons.mjs、tauri-env.sh
-tests/                  Node 前端规则测试
+scripts/                catalog.mjs、reference.mjs、build-icons.mjs、check-release.mjs、tauri-env.sh
+tests/                  Node 前端规则测试与 tests/ui.mjs 无头浏览器 UI 流程测试
 src-tauri/              Tauri 2 + Rust 后端
   Cargo.toml / build.rs / tauri.conf.json / capabilities/default.json / icons/
   src/                  commands, store, database, validation, locations, fsutil, state, models, error
