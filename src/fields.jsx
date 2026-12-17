@@ -18,7 +18,9 @@ import { entries, categories, envVars, schema, resolveSchema } from '../shared/c
 import { standard, mcpScopes, scopeTitles, pretty, owns, instructions, object } from './core.mjs'
 import { IconBtn, Modal, Code } from './ui.jsx'
 import ComplexEditor from './editors/ComplexEditor.jsx'
+import { ModelSettings, Plugins } from './editors/Builders.jsx'
 import { KeyEditor } from './secondary.jsx'
+import { removalPrompt, summaryValue, typeLabel } from './summary.mjs'
 
 export const common = [
   ['模型与推理', Cpu, ['model', 'effortLevel', 'alwaysThinkingEnabled', 'fastMode']],
@@ -275,12 +277,13 @@ function Basic({ field, value, change, s }) {
     />
   )
 }
-function Row({ field, scope, data, setData, issues, search, navigate, autoOpen }) {
+function Row({ field, scope, data, setData, issues, search, navigate, autoOpen, summary }) {
   const { key, title, description, scopes } = field
   const s = resolveSchema(field.schema)
   const value = data[key],
     isSet = owns(data, key)
   const [info, setInfo] = useState(false)
+  const [confirm, setConfirm] = useState(false)
   const [open, setOpen] = useState(Boolean(autoOpen))
   useEffect(() => {
     if (autoOpen) setOpen(true)
@@ -298,6 +301,8 @@ function Row({ field, scope, data, setData, issues, search, navigate, autoOpen }
   const issue = issues.find((i) => i.level === 'error' && (i.path === key || i.path.startsWith(key + '.')))
   const compatible = !scopes || scopes.includes(scope)
   const children = entries.filter((e) => e.key.startsWith(key + '.'))
+  const prompt = removalPrompt(key, value, children.length > 0)
+  const scopeNames = (scopes || [scope]).map((item) => scopeTitles[item] || item).join('、')
   return (
     <div className={'field' + (issue ? ' invalid' : '')} id={'field-' + key}>
       <div className="setting">
@@ -309,15 +314,36 @@ function Row({ field, scope, data, setData, issues, search, navigate, autoOpen }
             <button className="keyName" title="查看默认值和用法" onClick={() => setInfo(true)}>
               {key}
             </button>
-            {isSet && <IconBtn icon={RotateCcw} label={'重置 ' + key} onClick={() => change(undefined)} />}
+            {!compatible && <span className="readOnlyTag">仅参考</span>}
+            {isSet && <IconBtn icon={RotateCcw} label={'重置 ' + key} onClick={() => setConfirm(true)} />}
           </div>
           <p>{description}</p>
+          {!compatible && (
+            <p className="scopeNote">
+              仅适用于{scopeNames}，在当前{scopeTitles[scope] || scope}中不会生效。
+              {isSet ? ' 当前值仍会保留，建议移除后切换到适用作用域修改。' : ''}
+            </p>
+          )}
         </div>
         {!compatible && !isSet ? (
           <button className="btn small" onClick={() => navigate(scopes[0], field.category, key)}>
             {scopeTitles[scopes[0]]}
             <ArrowUpRight size={14} />
           </button>
+        ) : summary ? (
+          <div className="summaryTools">
+            <span className={'valueSummary' + (isSet ? ' is-set' : '')}>
+              {isSet ? summaryValue(key, s, value, options[key]) : '未设置 · ' + typeLabel(s)}
+            </span>
+            <button
+              className={'btn small' + (open ? ' active' : '')}
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+            >
+              {open ? '收起' : isSet ? '编辑' : '配置'}
+              {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            </button>
+          </div>
         ) : complex ? (
           <button
             className={'btn small' + (open ? ' active' : '')}
@@ -341,8 +367,13 @@ function Row({ field, scope, data, setData, issues, search, navigate, autoOpen }
           {key === 'bindings' ? (
             <KeyEditor value={value} change={change} />
           ) : (
-            <ComplexEditor field={field} value={value} onChange={change} search={search} />
+            <ComplexEditor field={field} value={value} onChange={change} search={search} scope={scope} />
           )}
+        </div>
+      )}
+      {!complex && summary && open && (compatible || isSet) && (
+        <div className="extended summaryEdit">
+          <Basic field={field} s={s} value={value} change={change} />
         </div>
       )}
       {info && (
@@ -362,8 +393,8 @@ function Row({ field, scope, data, setData, issues, search, navigate, autoOpen }
                 <button
                   className="btn"
                   onClick={() => {
-                    change(undefined)
                     setInfo(false)
+                    setConfirm(true)
                   }}
                 >
                   移除设置
@@ -395,6 +426,32 @@ function Row({ field, scope, data, setData, issues, search, navigate, autoOpen }
               　{c.description}
             </p>
           ))}
+        </Modal>
+      )}
+      {confirm && (
+        <Modal
+          title="移除设置"
+          subtitle={key}
+          close={() => setConfirm(false)}
+          actions={
+            <>
+              <button className="btn" onClick={() => setConfirm(false)}>
+                取消
+              </button>
+              <button
+                className="btn danger"
+                onClick={() => {
+                  change(undefined)
+                  setConfirm(false)
+                }}
+              >
+                确认移除
+              </button>
+            </>
+          }
+        >
+          <p>{prompt.title}</p>
+          <p>{prompt.body}</p>
         </Modal>
       )}
     </div>
@@ -445,13 +502,25 @@ function InstructionFiles({ data, setData }) {
   )
 }
 export function Form(props) {
-  const { page, scope, data, search, navigate, focus } = props
+  const { page, scope, data, search, navigate, focus, notify } = props
   const [filter, setFilter] = useState('')
-  const [view, setView] = useState('scope')
+  const [view, setView] = useState(props.initialView || 'scope')
   const q = search.toLowerCase().trim()
   const eligible = (f) => f.scopes.includes(scope) || owns(data, f.key)
   const known = fields.filter(eligible)
-  const source = view === 'cross' ? fields : view === 'set' ? known.filter((f) => owns(data, f.key)) : known
+  const configured = known.filter((f) => owns(data, f.key))
+  const reference = fields.filter((f) => !f.scopes.includes(scope))
+  const source =
+    view === 'cross'
+      ? fields
+      : view === 'set'
+        ? configured
+        : view === 'unset'
+          ? known.filter((f) => !owns(data, f.key))
+          : view === 'reference'
+            ? reference
+            : known
+  const summary = page === 'all'
   let groups = []
   let items = []
   if (!q && instructions.includes(scope)) {
@@ -530,6 +599,9 @@ export function Form(props) {
     }
   } else {
     items = known.filter((f) => f.category === page)
+    if (page === 'plugins')
+      items = items.filter((f) => !['enabledPlugins', 'extraKnownMarketplaces'].includes(f.key))
+    if (page === 'model') items = items.filter((f) => f.key !== 'modelSettings')
   }
   if (items.length)
     groups.push([
@@ -551,7 +623,9 @@ export function Form(props) {
         <div className="filterLine">
           {[
             ['scope', '当前范围', known.length],
-            ['set', '已配置', Object.keys(data).length],
+            ['set', '已配置', configured.length],
+            ['unset', '未配置', known.length - configured.length],
+            ['reference', '仅参考', reference.length],
             ['cross', '所有范围', fields.length],
           ].map(([v, t, n]) => (
             <button
@@ -612,6 +686,10 @@ export function Form(props) {
         </div>
       )}
       {page === 'memory' && !q && ['user', 'managed'].includes(scope) && <InstructionFiles {...props} />}
+      {page === 'plugins' && !q && (
+        <Plugins data={data} setData={props.setData} scope={scope} notify={notify} />
+      )}
+      {page === 'model' && !q && <ModelSettings data={data} setData={props.setData} />}
       {mcpScopes.includes(scope) && !q && (
         <div className="filterLine">
           {mcpScopes.map((s) => (
@@ -641,6 +719,7 @@ export function Form(props) {
                   key={f.key}
                   {...props}
                   field={f}
+                  summary={summary}
                   autoOpen={
                     focus === f.key ||
                     ([
@@ -664,9 +743,23 @@ export function Form(props) {
         <section className="card empty">
           <FileJson size={26} />
           <h3>
-            {q ? '没有找到匹配的设置' : view === 'set' ? '还没有配置可识别的设置' : '此范围没有可用的设置'}
+            {q
+              ? '没有找到匹配的设置'
+              : view === 'set'
+                ? '还没有配置可识别的设置'
+                : view === 'unset'
+                  ? '当前范围的设置都已配置'
+                  : view === 'reference'
+                    ? '当前作用域没有仅参考的设置'
+                    : '此范围没有可用的设置'}
           </h3>
-          <p>{q ? '试试中文名称、JSON 键或环境变量名。' : '可切换到其他配置范围，或查看全部设置。'}</p>
+          <p>
+            {q
+              ? '试试中文名称、JSON 键或环境变量名。'
+              : view === 'reference'
+                ? '仅适用于其他作用域的设置会显示在这里。'
+                : '可切换到其他配置范围，或查看全部设置。'}
+          </p>
           <button
             className="btn"
             onClick={() => {

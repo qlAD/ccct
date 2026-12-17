@@ -821,3 +821,87 @@ fn revisions_for_missing(env: &Env, base: &str, path: &str) -> String {
     let full = root.join(path);
     ccct_lib::locations::revision(&full, &format!("ext:{base}:{kind}"), &env.loc.project_str(), None)
 }
+
+#[test]
+fn replace_text_never_overwrites_when_creating_without_expectation() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    fs::write(&path, "{\"model\":\"sonnet\"}").unwrap();
+    let err = ccct_lib::fsutil::replace_text(&path, Some("{\"model\":\"opus\"}"), None).unwrap_err();
+    assert_eq!(err.status, 409);
+    assert_eq!(fs::read_to_string(&path).unwrap(), "{\"model\":\"sonnet\"}");
+    let fresh = dir.path().join("fresh.json");
+    ccct_lib::fsutil::replace_text(&fresh, Some("{\"model\":\"haiku\"}"), None).unwrap();
+    assert_eq!(fs::read_to_string(&fresh).unwrap(), "{\"model\":\"haiku\"}");
+    let err = ccct_lib::fsutil::replace_text(&fresh, Some("{\"model\":\"opus\"}"), None).unwrap_err();
+    assert_eq!(err.status, 409);
+    assert_eq!(fs::read_to_string(&fresh).unwrap(), "{\"model\":\"haiku\"}");
+    let names: Vec<String> = fs::read_dir(dir.path())
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().to_string())
+        .collect();
+    assert_eq!(names.len(), 2);
+}
+
+#[cfg(unix)]
+#[test]
+fn fsutil_reads_reject_links_and_invalid_text() {
+    use std::os::unix::fs::symlink;
+    let dir = tempfile::tempdir().unwrap();
+    let outside = dir.path().join("outside.txt");
+    fs::write(&outside, "outside").unwrap();
+    let link = dir.path().join("link.txt");
+    symlink(&outside, &link).unwrap();
+    assert_eq!(ccct_lib::fsutil::read_text(&link, 1024).unwrap_err().status, 403);
+    let hard = dir.path().join("hard.txt");
+    fs::hard_link(&outside, &hard).unwrap();
+    assert_eq!(ccct_lib::fsutil::read_text(&hard, 1024).unwrap_err().status, 403);
+    let text = dir.path().join("text.txt");
+    fs::write(&text, b"\xff\xfe").unwrap();
+    assert_eq!(ccct_lib::fsutil::read_text(&text, 1024).unwrap_err().status, 400);
+    let big = dir.path().join("big.txt");
+    fs::write(&big, vec![b'a'; 2048]).unwrap();
+    assert_eq!(ccct_lib::fsutil::read_text(&big, 1024).unwrap_err().status, 413);
+    assert_eq!(ccct_lib::fsutil::read_text(&dir.path().join("missing.txt"), 1024).unwrap(), None);
+}
+
+#[test]
+fn project_overlapping_user_directory_blocks_project_scopes() {
+    let dir = tempfile::tempdir().unwrap();
+    let home = dir.path().join("home");
+    fs::create_dir_all(&home).unwrap();
+    let catalog = Catalog::load();
+    let loc = Locations::new(&home, Some(&home));
+    assert!(loc.project_conflicts_with_user());
+    let conn = database::open(&loc.private_dir).unwrap();
+    let store = Store::new(&conn, &loc, &catalog);
+    store.initialize().unwrap();
+    let st = serde_json::to_value(store.state().unwrap()).unwrap();
+    for scope in ["project", "local", "mcp", "localMcp", "projectMd", "dotMd", "localMd"] {
+        assert_eq!(st["scopes"][scope]["readonly"], true, "{scope}");
+        assert!(
+            st["scopes"][scope]["error"].as_str().unwrap().contains("重合"),
+            "{scope}"
+        );
+    }
+    for scope in ["user", "global", "keybindings", "userMd"] {
+        assert!(st["scopes"][scope].get("error").is_none(), "{scope}");
+    }
+    let rev = st["scopes"]["project"]["revision"].as_str().unwrap();
+    let err = store.apply("project", rev, &json!({"model": "opus"})).unwrap_err();
+    assert_eq!(err.status, 403);
+    assert!(!home.join(".claude/settings.json").exists());
+
+    let project = dir.path().join("work");
+    fs::create_dir_all(&project).unwrap();
+    let state = AppState::initialize(
+        BaseOptions { home: Some(home.clone()) },
+        Some(project.clone()),
+        catalog,
+    )
+    .unwrap();
+    let err = state.switch_project(&home).unwrap_err();
+    assert_eq!(err.status, 400);
+    assert!(err.message.contains("独立项目目录"));
+    assert_eq!(state.switch_project(&project).unwrap(), project.to_string_lossy());
+}

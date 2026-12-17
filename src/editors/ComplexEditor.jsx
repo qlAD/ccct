@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
 import { ArrowDown, ArrowUp, Check, ChevronRight, Pencil, RotateCcw, X } from 'lucide-react'
-import { entries, schema } from '../../shared/catalog.mjs'
+import { entries, ifEvents, schema } from '../../shared/catalog.mjs'
 import { Add, IconButton, PermissionRule, Remove, Select, TextControl, secretName } from './Controls'
 import Environment from './Environment'
+import { Permissions } from './Builders'
 import { eventTitles, examples, labels, matchers, modeLabels, supportsHandler } from './labels.mjs'
 import {
   changeVariant,
@@ -29,24 +30,26 @@ const isHandler = (path) => /^hooks\.[^.]+\.\d+\.hooks\.\d+$/.test(path)
 function titleFor(path) {
   const key = tail(path)
   if (key === 'timeout' && mcpEntry(path.slice(0, -8))) return '超时（毫秒）'
+  if (key === 'matcher' && /^hooks\.FileChanged\.\d+\.matcher$/.test(path))
+    return '监听文件名（用 | 分隔）'
   if (key === 'input' && path.startsWith('modelPricing.')) return '输入'
   const title = index.get(path)?.title
   return title && title !== path && title !== key ? title : own(labels, key) || key
 }
 
-export default function ComplexEditor({ field, value, onChange, search = '' }) {
+export default function ComplexEditor({ field, value, onChange, search = '', scope }) {
   const path = field.key
   const spec = mcpRoot(path)
     ? mcpSchema(path === 'managedMcpServers')
     : field.schema || own(schema.properties, path) || {}
   return (
     <div className="cx-editor" key={path}>
-      <NodeEditor {...{ spec, path, value, onChange, search }} />
+      <NodeEditor {...{ spec, path, value, onChange, search, scope }} />
     </div>
   )
 }
 
-function NodeEditor({ spec, path, value, onChange, search, depth = 0, listItem = false }) {
+function NodeEditor({ spec, path, value, onChange, search, depth = 0, listItem = false, scope }) {
   const source = resolve(spec)
   const choices = variants(source).filter(
     (choice) =>
@@ -58,7 +61,7 @@ function NodeEditor({ spec, path, value, onChange, search, depth = 0, listItem =
   const node = choices[active] || source
   const type = node.type || (node.properties ? 'object' : kind(value))
   const label = mcpEntry(path) ? '传输协议' : isHandler(path) ? '处理类型' : '值类型'
-  const common = { spec: node, path, value, onChange, depth: depth + 1, search }
+  const common = { spec: node, path, value, onChange, depth: depth + 1, search, scope }
 
   if (depth > 30) return <span className="cx-note">嵌套层级较深，请使用 JSON 编辑器修改。</span>
   if (value !== undefined && type !== kind(value) && !(type === 'integer' && typeof value === 'number')) {
@@ -73,6 +76,7 @@ function NodeEditor({ spec, path, value, onChange, search, depth = 0, listItem =
   }
   let body
   if (path === 'env') body = <Environment {...common} />
+  else if (path === 'permissions') body = <Permissions {...common} />
   else if (path === 'hooks') body = <HookEvents {...common} />
   else if (type === 'object') body = <ObjectEditor {...common} />
   else if (type === 'array') body = <ListEditor {...common} />
@@ -109,11 +113,16 @@ function Scalar({ spec, path, value, onChange, listItem }) {
   const name = tail(path)
   const [root, event] = path.split('.')
   const matcher = root === 'hooks' && name === 'matcher' && own(matchers, event)
-  const placeholder = matcher
-    ? '例如 ' + matcher[0]
-    : own(examples, path) ||
-      own(examples, name) ||
-      (spec.default !== undefined ? String(spec.default) : '输入值')
+  const hookIf = root === 'hooks' && name === 'if'
+  const placeholder = hookIf
+    ? event === 'PreSkillShellCommand'
+      ? 'Bash(git *)'
+      : 'Edit(*.ts)'
+    : matcher
+      ? '例如 ' + matcher[0]
+      : own(examples, path) ||
+        own(examples, name) ||
+        (spec.default !== undefined ? String(spec.default) : '输入值')
   if ('const' in spec || spec.type === 'null') return <code>{String(spec.const ?? null)}</code>
   if (spec.enum || spec.type === 'boolean') {
     const options = spec.enum
@@ -196,11 +205,15 @@ function Fold({ title, startOpen, children }) {
   )
 }
 
-function ObjectEditor({ spec, path, value, onChange, depth, search }) {
+function ObjectEditor({ spec, path, value, onChange, depth, search, scope }) {
   const properties = spec.properties || {}
   const defined = Object.keys(properties)
   const extra = Object.keys(value || {}).filter((k) => !Object.hasOwn(properties, k))
   const permission = path === 'permissions'
+  const handler = isHandler(path)
+  const handlerEvent = handler ? path.split('.')[1] : ''
+  const hookGroup = /^hooks\.[^.]+\.\d+$/.test(path)
+  const groupEvent = hookGroup ? path.split('.')[1] : ''
   const frequent = permission
     ? ['defaultMode', 'allow', 'ask', 'deny', 'additionalDirectories']
     : mcpEntry(path)
@@ -209,9 +222,25 @@ function ObjectEditor({ spec, path, value, onChange, depth, search }) {
         ? ['command', 'url', 'prompt', 'server', 'tool', 'input', 'timeout']
         : []
   const visible = defined.filter((k) => {
-    if (k === 'matcher' && /^hooks\.[^.]+\.\d+$/.test(path) && !own(matchers, path.split('.')[1])) {
+    if (k === 'matcher' && hookGroup && !own(matchers, groupEvent)) {
       return value?.matcher !== undefined
     }
+    if (handler && k === 'if' && !ifEvents.has(handlerEvent) && value?.if === undefined) return false
+    if (
+      handler &&
+      handlerEvent === 'Interrupt' &&
+      ['async', 'asyncRewake'].includes(k) &&
+      value?.[k] === undefined
+    )
+      return false
+    if (
+      handler &&
+      k === 'shell' &&
+      Array.isArray(value?.args) &&
+      value.args.length > 0 &&
+      value?.shell === undefined
+    )
+      return false
     if (!('const' in properties[k])) return true
     if (mcpEntry(path) && k === 'type' && properties[k].const === 'stdio' && value?.type === undefined)
       return false
@@ -253,6 +282,7 @@ function ObjectEditor({ spec, path, value, onChange, depth, search }) {
           onChange={(next) => set(key, next)}
           depth={depth}
           search={search}
+          scope={scope}
         />
       )
     const reset = current !== undefined && !required && (
@@ -294,6 +324,15 @@ function ObjectEditor({ spec, path, value, onChange, depth, search }) {
   }
   return (
     <div className="cx-stack">
+      {handler && handlerEvent === 'SessionStart' && value?.type === 'mcp_tool' && (
+        <div className="cx-note">启动时 MCP 尚未连接，只有之后重新触发的会话开始事件可用。</div>
+      )}
+      {hookGroup && groupEvent === 'FileChanged' && (
+        <div className="cx-note">匹配条件填写要监听的文件名列表，用 | 分隔。</div>
+      )}
+      {handler && Array.isArray(value?.args) && value.args.length > 0 && (
+        <div className="cx-note">填写 args 后直接启动程序，请把命令栏改为程序名，shell 不会生效。</div>
+      )}
       {main.length > 0 && <div className="cx-fields">{main.map(field)}</div>}
       {more.length > 0 && (
         <Fold
@@ -317,6 +356,7 @@ function ObjectEditor({ spec, path, value, onChange, depth, search }) {
           depth={depth}
           allowAdd={dynamic}
           search={search}
+          scope={scope}
         />
       )}
       {permission && (
@@ -326,7 +366,7 @@ function ObjectEditor({ spec, path, value, onChange, depth, search }) {
   )
 }
 
-function ListEditor({ spec, path, value, onChange, depth, search }) {
+function ListEditor({ spec, path, value, onChange, depth, search, scope }) {
   const items = value || []
   const itemSpec = resolve(spec.items)
   const listOfObjects = ['object', 'array'].includes(itemSpec.type) || !!variants(itemSpec).length
@@ -372,6 +412,7 @@ function ListEditor({ spec, path, value, onChange, depth, search }) {
             depth={depth}
             listItem
             search={search}
+            scope={scope}
             onChange={(next) =>
               onChange(items.map((v, n) => (i === n ? (next === undefined ? '' : next) : v)))
             }
@@ -413,7 +454,7 @@ function ListEditor({ spec, path, value, onChange, depth, search }) {
   )
 }
 
-function HookEvents({ spec, value = {}, onChange, depth, search }) {
+function HookEvents({ spec, value = {}, onChange, depth, search, scope }) {
   const [event, setEvent] = useState()
   const events = Object.keys(spec.properties || {})
   const names = events.filter((key) => !Object.hasOwn(value, key))
@@ -435,6 +476,7 @@ function HookEvents({ spec, value = {}, onChange, depth, search }) {
             spec={own(spec.properties, key) || {}}
             value={value[key]}
             depth={depth}
+            scope={scope}
             onChange={(next) => onChange(updateKey(value, key, next))}
           />
         </div>
@@ -462,7 +504,7 @@ function HookEvents({ spec, value = {}, onChange, depth, search }) {
   )
 }
 
-function MapEditor({ spec, path, value, keys, onChange, depth, allowAdd, search }) {
+function MapEditor({ spec, path, value, keys, onChange, depth, allowAdd, search, scope }) {
   const [draft, setDraft] = useState('')
   const [renaming, setRenaming] = useState()
   const [nextName, setNextName] = useState('')
@@ -499,6 +541,7 @@ function MapEditor({ spec, path, value, keys, onChange, depth, allowAdd, search 
             value={value[key]}
             depth={depth}
             search={search}
+            scope={scope}
             onChange={(next) => onChange(updateKey(value, key, next))}
           />
         )

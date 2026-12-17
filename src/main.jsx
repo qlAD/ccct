@@ -931,7 +931,7 @@ function App({ initial }) {
               ) : (
                 <Form
                   key={scope + '-' + page + '-' + !!q}
-                  {...{ page, scope, data, issues, navigate, focus, search }}
+                  {...{ page, scope, data, issues, navigate, focus, search, notify }}
                   setData={(v) => edit(pretty(v))}
                 />
               )}

@@ -164,6 +164,54 @@ pub fn read_text(path: &Path, max: u64) -> AppResult<Option<String>> {
             format!("文件超过 {} MiB，已停止读取。", max / MIB),
         ));
     }
+    #[cfg(unix)]
+    let bytes = {
+        use std::io::Read;
+        use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+        // Open without following links, then verify the opened descriptor still
+        // matches the metadata we checked so a concurrent swap is rejected.
+        let file = match OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+            .open(path)
+        {
+            Ok(file) => file,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(e) if e.raw_os_error() == Some(libc::ELOOP) => {
+                return Err(ApiError::new(403, "目标不是普通文件或为链接，已停止访问。"));
+            }
+            Err(e) => return Err(ApiError::new(400, format!("无法读取文件：{e}"))),
+        };
+        let opened = file
+            .metadata()
+            .map_err(|e| ApiError::new(400, format!("无法读取文件：{e}")))?;
+        if !opened.is_file()
+            || is_hard_linked(&opened)
+            || opened.dev() != info.dev()
+            || opened.ino() != info.ino()
+        {
+            return Err(ApiError::new(403, "目标不是普通文件或为链接，已停止访问。"));
+        }
+        if opened.len() > max {
+            return Err(ApiError::new(
+                413,
+                format!("文件超过 {} MiB，已停止读取。", max / MIB),
+            ));
+        }
+        let mut bytes = Vec::with_capacity(opened.len() as usize);
+        let mut handle = file.take(max + 1);
+        handle
+            .read_to_end(&mut bytes)
+            .map_err(|e| ApiError::new(400, format!("无法读取文件：{e}")))?;
+        if bytes.len() as u64 > max {
+            return Err(ApiError::new(
+                413,
+                format!("文件超过 {} MiB，已停止读取。", max / MIB),
+            ));
+        }
+        bytes
+    };
+    #[cfg(not(unix))]
     let bytes = fs::read(path).map_err(|e| ApiError::new(400, format!("无法读取文件：{e}")))?;
     match String::from_utf8(bytes) {
         Ok(s) => Ok(Some(s)),

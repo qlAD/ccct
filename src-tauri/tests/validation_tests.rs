@@ -159,7 +159,12 @@ fn hook_rules_validate_event_group_and_handler_structures() {
     let events = c.schema["properties"]["hooks"]["properties"].as_object().unwrap();
     assert_eq!(events.len(), 35);
     for event in events.keys() {
-        let v = json!({"hooks": {event: [{"hooks": [{"type": "command", "command": "echo example"}]}]}});
+        let group = if event == "FileChanged" {
+            json!({"matcher": ".envrc", "hooks": [{"type": "command", "command": "echo example"}]})
+        } else {
+            json!({"hooks": [{"type": "command", "command": "echo example"}]})
+        };
+        let v = json!({"hooks": {event: [group]}});
         assert!(errors(&validate(&v, "user", &c)).is_empty(), "{event}: {:?}", validate(&v, "user", &c));
     }
     let handler = |x: Value| json!({"hooks": {"PreToolUse": [{"hooks": [x]}]}});
@@ -186,6 +191,45 @@ fn hook_rules_validate_event_group_and_handler_structures() {
 }
 
 #[test]
+fn hook_events_constrain_matcher_kinds_and_options() {
+    let c = Catalog::load();
+    let group = |event: &str, handler: Value| json!({"hooks": {event: [{"hooks": [handler]}]}});
+    let command = json!({"type": "command", "command": "echo example"});
+    assert_eq!(
+        err_paths(&group("FileChanged", command.clone()), "user", &c),
+        vec!["hooks.FileChanged.0.matcher"]
+    );
+    let whitespace = json!({"hooks": {"FileChanged": [{"matcher": "   ", "hooks": [command.clone()]}]}});
+    assert_eq!(err_paths(&whitespace, "user", &c), vec!["hooks.FileChanged.0.matcher"]);
+    let glob = json!({"hooks": {"FileChanged": [{"matcher": "*.json", "hooks": [command.clone()]}]}});
+    assert!(errors(&validate(&glob, "user", &c)).is_empty());
+    let session = group("SessionStart", json!({"type": "mcp_tool", "server": "note", "tool": "list"}));
+    assert!(errors(&validate(&session, "user", &c)).is_empty());
+    assert!(warn_paths(&session, "user", &c).contains(&"hooks.SessionStart.0.hooks.0.type".into()));
+    let interrupt = group(
+        "Interrupt",
+        json!({"type": "command", "command": "echo example", "async": true, "asyncRewake": true}),
+    );
+    let interrupt_warnings = warn_paths(&interrupt, "user", &c);
+    assert!(interrupt_warnings.contains(&"hooks.Interrupt.0.hooks.0.async".into()));
+    assert!(interrupt_warnings.contains(&"hooks.Interrupt.0.hooks.0.asyncRewake".into()));
+    let agent = group("PermissionRequest", json!({"type": "agent", "prompt": "x"}));
+    assert!(warn_paths(&agent, "user", &c).contains(&"hooks.PermissionRequest.0.hooks.0.type".into()));
+    let prompt = group("PermissionRequest", json!({"type": "prompt", "prompt": "x"}));
+    assert!(errors(&validate(&prompt, "user", &c)).is_empty());
+    let notification_if = group(
+        "Notification",
+        json!({"type": "command", "command": "echo example", "if": "Bash(git *)"}),
+    );
+    assert!(warn_paths(&notification_if, "user", &c).contains(&"hooks.Notification.0.hooks.0.if".into()));
+    let args_shell = group(
+        "Interrupt",
+        json!({"type": "command", "command": "echo example", "args": ["x"], "shell": "bash"}),
+    );
+    assert!(warn_paths(&args_shell, "user", &c).contains(&"hooks.Interrupt.0.hooks.0.shell".into()));
+}
+
+#[test]
 fn env_allows_custom_strings_identifies_scope_exclusions_and_never_echoes_credentials() {
     let c = Catalog::load();
     let draft = json!({"env": {
@@ -205,6 +249,13 @@ fn env_allows_custom_strings_identifies_scope_exclusions_and_never_echoes_creden
     assert!(warn_paths(&draft, "local", &c).contains(&"env.CLAUDE_CONFIG_DIR".into()));
     assert!(!serde_json::to_string(&issues).unwrap().contains("never echo this"));
     assert!(warn_paths(&json!({"env": {"OTEL_LOG_USER_PROMPTS": "0"}}), "project", &c).is_empty());
+    let startup = warn_paths(
+        &json!({"env": {"CLAUDE_CODE_SESSION_ID": "x", "CLAUDECODE": "1"}}),
+        "user",
+        &c,
+    );
+    assert!(startup.contains(&"env.CLAUDE_CODE_SESSION_ID".into()));
+    assert!(startup.contains(&"env.CLAUDECODE".into()));
 }
 
 #[test]

@@ -2300,4 +2300,42 @@ body:has(dialog[open]) {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+
+/* ------------------------------ all settings ------------------------------ */
+.summaryTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-width: 0;
+}
+.valueSummary {
+  font-size: 12.5px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.valueSummary.is-set {
+  color: var(--ink);
+  background: var(--soft);
+}
+.readOnlyTag {
+  font-size: 11px;
+  color: #806146;
+  border: 1px solid #eedfcf;
+  background: #fff8ef;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.fieldInfo p.scopeNote {
+  color: #995e25;
+  font-size: 12px;
+}
+.summaryEdit {
+  padding-top: 0;
 }
